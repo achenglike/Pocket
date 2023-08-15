@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Developer Tool</title>
+    <style type="text/css">
+        body {
+            padding: 20px;
+        }
+        .block {
+            margin-top: 20px;
+            margin-bottom: 20px;
+        }
+        .flex-input {
+            width: 100%;
+            height: 40px;
+            display: flex;
+        }
+        .flex-input input {
+            flex: 1;
+        }
+        .bt {
+            margin-left: 20px;
+            padding: 12px;
+            background-color: #00a0e9;
+            border-radius: 5px;
+            text-align: center;
+            width: 140px;
+            cursor: pointer;
+        }
+
+        textarea {
+            resize: vertical;
+        }
+
+
+
+    </style>
+</head>
+<body>
+<div>
+    <!-- a input end with clear icon  -->
+    <div class="block flex-input">
+        <input id="input-url" type="text" name="input" placeholder="input url"/>
+        <span id="bt-get-html" class="bt">Get Html Content</span>
+    </div>
+    <hr/>
+    <div class="block">
+        <p id="title"></p>
+        <p id="url"></p>
+        <p id="redirect-url"></p>
+        <textarea id="html-content" readonly style="width: 100%; height: 100px;"
+                  placeholder="html content show area"></textarea>
+    </div>
+    <hr/>
+    <div class="block">
+        <textarea id="js-code" style="width: 100%; height: 100px;"
+                  placeholder="input your js code here"></textarea>
+        <div class="flex-input">
+            <input id="input-js-entry" type="text" name="input"
+                   placeholder="input js entry method name"/>
+            <span id="bt-run-js" class="bt">Run Js Code</span>
+        </div>
+    </div>
+    <hr/>
+    <div class="block">
+        <textarea id="run-code-result" style="width: 100%; height: 100px;" readonly
+                  placeholder="js run result show area"></textarea>
+        <p>result json fmt should be like this:</p>
+        <p>
+            {
+            "title": "",
+            "description": "",
+            "richText": true/false,
+            "cover": "",
+            "imgs": [],
+            "videos": ["https://www.xxxxx.com/video/bunney.mp4"],
+            "files": []
+            }
+        </p>
+    </div>
+</div>
+<script type="text/javascript">
+    var parsedNode = null;
+    document.getElementById('bt-get-html').addEventListener('click', function () {
+        var inputValue = document.getElementById('input-url').value;
+        var options = {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({url: inputValue})
+        };
+        fetch('/api/parseurl', options)
+            .then(function (response) {
+                return response.json();
+            })
+            .then(function (response) {
+                if (response.errorCode == 0) {
+                    var data = response.data;
+                    parsedNode = data;
+                    data = JSON.parse(data);
+                    document.getElementById('title').innerText = data.title;
+                    document.getElementById('url').innerText = data.url;
+                    document.getElementById('redirect-url').innerText = data.redirect_url;
+                    document.getElementById('html-content').value = data.html;
+                } else {
+                    alert(response.message);
+                }
+            });
+    });
+    // add click for bt-run-js, use  html-content、js-code、input-js-entry value as params post to /api/runjs
+    document.getElementById('bt-run-js').addEventListener('click', function () {
+        if (parsedNode == null) {
+            alert('please get html content first');
+            return;
+        }
+        var jsCode = document.getElementById('js-code').value;
+        var jsEntry = document.getElementById('input-js-entry').value;
+        var options = {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({code: jsCode, data: parsedNode, entry: jsEntry})
+        };
+        fetch('/api/runjs', options)
+            .then(function (response) {
+                return response.json();
+            })
+            .then(function (response) {
+                if (response.errorCode == 0) {
+                    var data = response.data;
+                    document.getElementById('run-code-result').value = data;
+                } else {
+                    alert(response.message);
+                }
+            });
+    });
+
+
+
+</script>
+</body>
+</html>

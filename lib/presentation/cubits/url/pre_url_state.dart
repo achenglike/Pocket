@@ -1,0 +1,19 @@
+part of 'pre_url_cubit.dart';
+
+abstract class PreUrlState extends Equatable {
+  final List<String> pending;
+  final List<String> fail;
+
+  const PreUrlState({this.pending = const [], this.fail = const []});
+
+  @override
+  List<Object> get props => [pending, fail];
+}
+
+class PreUrlInit extends PreUrlState {
+  const PreUrlInit();
+}
+
+class PreUrlValue extends PreUrlState {
+  const PreUrlValue({super.pending, super.fail});
+}

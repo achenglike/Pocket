@@ -1,0 +1,62 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter/services.dart' show rootBundle;
+import 'package:flutter_js/flutter_js.dart';
+import 'package:pocket/data/datasources/local/spider/spider_browser.dart';
+import 'package:pocket/data/datasources/local/spider/spider_resouce.dart';
+import 'package:pocket/domain/models/spider_model.dart';
+import 'package:pocket/utils/logger.dart';
+
+class SpiderService {
+  Future<void> updateSpiderSource(String url) =>
+      SpiderResource().updateSpiderSource(url);
+
+  Future<String> getSpiderSource() => SpiderResource().getSpiderSource();
+
+  Future<List<SpiderScript>> getLocalSpiderScript() =>
+      SpiderResource().getLocalSpiderScript();
+
+  Future<List<SpiderScript>> getNetSpiderScript() =>
+      SpiderResource().getNetSpiderScript();
+
+  Future<void> deleteLocalSpiderScript(SpiderScript script) {
+    return SpiderResource().deleteSpiderScript(script);
+  }
+
+  Future<void> installSpiderScript(SpiderScript script) {
+    return SpiderResource().saveSpiderScript(script);
+  }
+
+  Future<void> updateSpiderScript(SpiderScript script) {
+    return SpiderResource().saveSpiderScript(script);
+  }
+
+  Future<HtmlData> getUrlContent(String url) async {
+    var browser = SpiderBrowser(url);
+    var data = await browser.getData();
+    browser.destroy();
+    return data;
+  }
+
+  // run js code
+  Future<String> runJSCode(String jsCode, String entry, String data) async {
+    JavascriptRuntime _jsRuntime = getJavascriptRuntime();
+    // load base fetch js
+    final baseFetch =
+        await rootBundle.loadString('packages/flutter_js/assets/js/fetch.js');
+    final baseFetchResult = _jsRuntime.evaluate(baseFetch);
+    // load input js code
+    _jsRuntime.evaluate(jsCode);
+    // run js code with entry method and data
+    logger.e("""
+                ${entry.trim()}($data);
+              """);
+    var asyncResult = await _jsRuntime.evaluateAsync("""
+                ${entry.trim()}($data);
+              """);
+    _jsRuntime.executePendingJob();
+    var promiseResolved = await _jsRuntime.handlePromise(asyncResult);
+    return promiseResolved.stringResult;
+  }
+}

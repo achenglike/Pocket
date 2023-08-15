@@ -1,0 +1,148 @@
+import 'dart:io';
+
+import 'package:fluro/fluro.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_inappwebview/flutter_inappwebview.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get_storage/get_storage.dart';
+import 'package:oktoast/oktoast.dart';
+import 'package:pocket/domain/repositories/database_repository.dart';
+import 'package:pocket/domain/repositories/spider_repository.dart';
+import 'package:pocket/domain/repositories/task_repository.dart';
+import 'package:pocket/presentation/cubits/spider/spiders_local_cubit.dart';
+import 'package:pocket/presentation/cubits/spider/spiders_net_cubit.dart';
+import 'package:pocket/presentation/cubits/spider/url_content_cubit.dart';
+import 'package:pocket/presentation/cubits/tag/tags_cubit.dart';
+import 'package:pocket/presentation/cubits/tasks/fail_tasks_cubit.dart';
+import 'package:pocket/presentation/cubits/tasks/pending_tasks_cubit.dart';
+import 'package:pocket/presentation/cubits/tasks/tag_tasks_cubit.dart';
+import 'package:pocket/presentation/cubits/tasks/task_cubit.dart';
+import 'package:pocket/presentation/cubits/tasks/task_download_cubit.dart';
+import 'package:pocket/presentation/cubits/tasks/task_size_cubit.dart';
+import 'package:pocket/presentation/cubits/tasks/tasks_cubit.dart';
+import 'package:pocket/presentation/cubits/tasks/url_parsing_cubit.dart';
+import 'package:pocket/presentation/cubits/url/pre_url_cubit.dart';
+import 'package:pocket/utils/constants/color.dart';
+
+import 'config/application.dart';
+import 'config/routes.dart';
+import 'config/themes/app_theme.dart';
+import 'locator.dart';
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await initializeDependencies();
+  await GetStorage.init();
+  if (Platform.isAndroid) {
+    await AndroidInAppWebViewController.setWebContentsDebuggingEnabled(true);
+  }
+  final router = FluroRouter();
+  Routes.configureRoutes(router);
+  Application.router = router;
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (context) => TasksCubit(
+            locator<TaskRepository>(),
+          )..getSuccessTasks(),
+        ),
+        BlocProvider(
+          create: (context) => PendingTasksCubit(
+            locator<TaskRepository>(),
+          ),
+        ),
+        BlocProvider(
+          create: (context) => FailTasksCubit(
+            locator<TaskRepository>(),
+          ),
+        ),
+        BlocProvider(
+          create: (context) => TaskCubit(
+            locator<TaskRepository>(),
+          ),
+        ),
+        BlocProvider(
+          create: (context) => TaskDownloadCubit(
+            locator<TaskRepository>(),
+          ),
+        ),
+        BlocProvider(
+          create: (context) => TaskSizeCubit(
+            locator<TaskRepository>(),
+          ),
+        ),
+        BlocProvider(
+          create: (context) => UrlParsingCubit(
+            locator<TaskRepository>(),
+          ),
+        ),
+        BlocProvider(
+          create: (context) => PreUrlCubit(
+            locator<TaskRepository>(),
+          ),
+        ),
+        BlocProvider(
+          create: (context) => SpidersLocalCubit(
+            locator<SpiderRepository>(),
+          ),
+        ),
+        BlocProvider(
+          create: (context) => SpidersNetCubit(
+            locator<SpiderRepository>(),
+          ),
+        ),
+        BlocProvider(
+          create: (context) => UrlContentCubit(
+            locator<SpiderRepository>(),
+          ),
+        ),
+        BlocProvider(
+          create: (context) => TagsCubit(
+            locator<DatabaseRepository>(),
+          ),
+        ),
+        BlocProvider(
+          create: (context) => TagTasksCubit(
+            locator<DatabaseRepository>(),
+          ),
+        ),
+      ],
+      child: OKToast(
+          child: ScreenUtilInit(
+        designSize: const Size(360, 690),
+        builder: (BuildContext context, Widget? child) {
+          SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+            statusBarColor: Colors.transparent,
+            statusBarIconBrightness: Brightness.dark,
+          ));
+          return MaterialApp(
+            title: 'Pocket',
+            themeMode: ThemeMode.system,
+            debugShowCheckedModeBanner: false,
+            theme: ThemeData(
+              colorSchemeSeed: primaryColor,
+              useMaterial3: true,
+              brightness: Brightness.light,
+            ),
+            darkTheme: ThemeData(
+              colorSchemeSeed: primaryColor,
+              useMaterial3: true,
+              brightness: Brightness.dark,
+            ),
+            onGenerateRoute: Application.router.generator,
+          );
+        },
+      )),
+    );
+  }
+}

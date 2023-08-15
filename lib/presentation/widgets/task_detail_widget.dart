@@ -1,0 +1,465 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:card_swiper/card_swiper.dart';
+import 'package:fluro/fluro.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
+import 'package:media_kit/media_kit.dart';
+import 'package:media_kit_video/media_kit_video.dart';
+import 'package:pocket/config/application.dart';
+import 'package:pocket/utils/logger.dart';
+
+import '../../domain/models/task_model.dart';
+import '../../utils/html.dart';
+
+// video view
+class TaskDetailVideoWidget extends HookWidget {
+  final Task task;
+
+  const TaskDetailVideoWidget(this.task, {Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    final player = usePlayer();
+    final controller = useVideoController(player);
+    final videoWidth = useState(MediaQuery.of(context).size.width);
+    final videoHeight = useState(MediaQuery.of(context).size.height);
+
+    useEffect(() {
+      listener() {
+        var rect = controller.rect.value;
+        if (rect != null) {
+          _resetVideoSize(rect, context, videoHeight, videoWidth);
+        }
+      }
+
+      controller.rect.addListener(listener);
+      player.open(Media(task.videos.first));
+      return () {
+        controller.rect.removeListener(listener);
+        player.dispose();
+      };
+    }, []);
+
+    return Container(
+      color: Colors.black,
+      child: Stack(
+        children: [
+          Positioned(
+            top: 0,
+            left: 0,
+            bottom: 0,
+            right: 0,
+            child: Center(
+              child: SizedBox(
+                width: videoWidth.value,
+                height: videoHeight.value,
+                child: Video(controller: controller),
+              ),
+            ),
+          ),
+          _positionedTitleAndContent(
+              task.title,
+              Theme.of(context)
+                  .textTheme
+                  .titleMedium
+                  ?.copyWith(color: Colors.white),
+              task.content,
+              Theme.of(context)
+                  .textTheme
+                  .bodyMedium
+                  ?.copyWith(color: Colors.white)),
+        ],
+      ),
+    );
+  }
+
+  void _resetVideoSize(Rect rect, BuildContext context,
+      ValueNotifier<double> videoHeight, ValueNotifier<double> videoWidth) {
+    var width = rect.width;
+    var height = rect.height;
+    if (width > 0 && height > 0) {
+      var aspectRatio = width / height;
+      var screenRatio = MediaQuery.of(context).size.width /
+          MediaQuery.of(context).size.height;
+      // center in screen, keep aspect ratio
+      if (aspectRatio > screenRatio) {
+        width = MediaQuery.of(context).size.width;
+        height = width / aspectRatio;
+      } else {
+        height = MediaQuery.of(context).size.height;
+        width = height * aspectRatio;
+      }
+      videoHeight.value = height;
+      videoWidth.value = width;
+    }
+  }
+
+  Player usePlayer() {
+    return useMemoized(() {
+      MediaKit.ensureInitialized();
+      return Player();
+    }, []);
+  }
+
+  VideoController useVideoController(Player player) {
+    return useMemoized(() => VideoController(player), [player]);
+  }
+}
+
+// html view
+class TaskDetailHtmlWidget extends HookWidget {
+  final Task task;
+
+  const TaskDetailHtmlWidget(this.task, {Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: double.infinity,
+      alignment: Alignment.center,
+      padding: EdgeInsets.fromLTRB(
+          16, MediaQuery.of(context).viewPadding.top, 16, 16),
+      child: SingleChildScrollView(
+        child: HtmlWidget(
+          _fixMediaUrl(),
+          textStyle: Theme.of(context).textTheme.bodyMedium,
+        ),
+      ),
+    );
+  }
+
+  String _fixMediaUrl() {
+    var content = task.content;
+    for (var element in [...task.images, ...task.videos]) {
+      var name = getFileNameFromUrl(element);
+      content = content.replaceAll("./$name", File(element).uri.toString());
+    }
+    logger.d(content);
+    return content;
+  }
+}
+
+// full image view
+class TaskDetailFullImageWidget extends HookWidget {
+  final Task task;
+
+  const TaskDetailFullImageWidget(
+    this.task, {
+    Key? key,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        if (task.images.length == 1)
+          Positioned(
+            top: 0,
+            left: 0,
+            bottom: 0,
+            right: 0,
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: GestureDetector(
+                onTap: () => previewPhoto(context, task.images, 0),
+                child: Image.file(
+                  File(task.images.first),
+                  fit: BoxFit.fitWidth,
+                ),
+              ),
+            ),
+          ),
+        if (task.images.length > 1)
+          Positioned(
+            top: 0,
+            left: 0,
+            bottom: 0,
+            right: 0,
+            child: Swiper(
+              itemBuilder: (context, index) {
+                final image = task.images[index];
+                return Align(
+                  alignment: Alignment.topCenter,
+                  child: GestureDetector(
+                    onTap: () => previewPhoto(context, task.images, index),
+                    child: Image.file(
+                      File(image),
+                      fit: BoxFit.fitWidth,
+                    ),
+                  ),
+                );
+              },
+              indicatorLayout: PageIndicatorLayout.COLOR,
+              itemCount: task.images.length,
+              pagination: const SwiperPagination(
+                  builder: DotSwiperPaginationBuilder(
+                      size: 6, activeSize: 6, color: Colors.grey)),
+            ),
+          ),
+        _positionedTitleAndContent(
+            task.title,
+            Theme.of(context).textTheme.titleMedium,
+            task.content,
+            Theme.of(context).textTheme.bodyMedium),
+      ],
+    );
+  }
+}
+
+// mixed video and image view
+class TaskDetailMixedWidget extends HookWidget {
+  final Task task;
+
+  const TaskDetailMixedWidget(this.task, {Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    final player = usePlayer();
+    final controller = useVideoController(player);
+    final videoWidth = useState(MediaQuery.of(context).size.width);
+    final videoHeight = useState(MediaQuery.of(context).size.height);
+
+    useEffect(() {
+      listener() {
+        var rect = controller.rect.value;
+        if (rect != null) {
+          _resetVideoSize(rect, context, videoHeight, videoWidth);
+        }
+      }
+
+      controller.rect.addListener(listener);
+      player.open(Media(task.videos.first));
+      return () {
+        controller.rect.removeListener(listener);
+        player.dispose();
+      };
+    }, []);
+
+    return Container(
+      color: Colors.black,
+      child: Stack(
+        children: [
+          Positioned(
+            top: 0,
+            left: 0,
+            bottom: 0,
+            right: 0,
+            child: Swiper(
+              itemBuilder: (context, index) {
+                if (index == 0) {
+                  return Center(
+                    child: SizedBox(
+                      width: videoWidth.value,
+                      height: videoHeight.value,
+                      child: Video(controller: controller),
+                    ),
+                  );
+                } else {
+                  var image = task.images[index - 1];
+                  return Align(
+                    alignment: Alignment.topCenter,
+                    child: GestureDetector(
+                      onTap: () =>
+                          previewPhoto(context, task.images, index - 1),
+                      child: Image.file(
+                        File(image),
+                        fit: BoxFit.fitWidth,
+                      ),
+                    ),
+                  );
+                }
+              },
+              indicatorLayout: PageIndicatorLayout.COLOR,
+              itemCount: 1 + task.images.length,
+              pagination: const SwiperPagination(
+                  builder: DotSwiperPaginationBuilder(
+                      size: 6, activeSize: 6, color: Colors.grey)),
+              onIndexChanged: (index) {
+                if (index == 0) {
+                  player.play();
+                } else {
+                  player.pause();
+                }
+              },
+            ),
+          ),
+          _positionedTitleAndContent(
+              task.title,
+              Theme.of(context).textTheme.titleMedium,
+              task.content,
+              Theme.of(context).textTheme.bodyMedium),
+        ],
+      ),
+    );
+  }
+
+  void _resetVideoSize(Rect rect, BuildContext context,
+      ValueNotifier<double> videoHeight, ValueNotifier<double> videoWidth) {
+    var width = rect.width;
+    var height = rect.height;
+    if (width > 0 && height > 0) {
+      var aspectRatio = width / height;
+      var screenRatio = MediaQuery.of(context).size.width /
+          MediaQuery.of(context).size.height;
+      // center in screen, keep aspect ratio
+      if (aspectRatio > screenRatio) {
+        width = MediaQuery.of(context).size.width;
+        height = width / aspectRatio;
+      } else {
+        height = MediaQuery.of(context).size.height;
+        width = height * aspectRatio;
+      }
+      videoHeight.value = height;
+      videoWidth.value = width;
+    }
+  }
+
+  Player usePlayer() {
+    return useMemoized(() {
+      MediaKit.ensureInitialized();
+      return Player();
+    }, []);
+  }
+
+  VideoController useVideoController(Player player) {
+    return useMemoized(() => VideoController(player), [player]);
+  }
+}
+
+// image swiper view(large content)
+class TaskDetailNormalWidget extends HookWidget {
+  final Task task;
+
+  const TaskDetailNormalWidget(
+    this.task, {
+    Key? key,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      child: Column(
+        children: [
+          if (task.images.length == 1)
+            GestureDetector(
+              onTap: () => previewPhoto(context, task.images, 0),
+              child: Image.file(
+                File(task.images.first),
+                fit: BoxFit.fitWidth,
+              ),
+            ),
+          if (task.images.length > 1)
+            ConstrainedBox(
+              constraints: const BoxConstraints.expand(height: 300),
+              child: Swiper(
+                itemBuilder: (context, index) {
+                  final image = task.images[index];
+                  return GestureDetector(
+                    onTap: () => previewPhoto(context, task.images, index),
+                    child: Image.file(
+                      File(image),
+                      fit: BoxFit.fitWidth,
+                    ),
+                  );
+                },
+                indicatorLayout: PageIndicatorLayout.COLOR,
+                itemCount: task.images.length,
+                pagination: const SwiperPagination(
+                    builder: DotSwiperPaginationBuilder(
+                        size: 6, activeSize: 6, color: Colors.grey)),
+              ),
+            ),
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      task.title,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                  ),
+                ),
+                if (task.content != task.title)
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: HtmlWidget(
+                      task.content,
+                      textStyle: Theme.of(context).textTheme.bodyMedium,
+                      customStylesBuilder: (element) {
+                        if (element.localName == "img") {
+                          return {
+                            "width": "14px",
+                            "height": "14px",
+                          };
+                        }
+                        return null;
+                      },
+                    ),
+                  )
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+Widget _positionedTitleAndContent(String title, TextStyle? titleStyle,
+    String content, TextStyle? contentStyle) {
+  return Positioned(
+    bottom: 0,
+    left: 0,
+    right: 0,
+    child: Padding(
+      padding: const EdgeInsets.only(left: 16, top: 8, right: 16, bottom: 24),
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                title,
+                style: titleStyle,
+              ),
+            ),
+          ),
+          if (content.isNotEmpty && content != title)
+            Align(
+                alignment: Alignment.centerLeft,
+                child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxHeight: 200),
+                    child: SingleChildScrollView(
+                      child: HtmlWidget(
+                        content,
+                        textStyle: contentStyle,
+                        customStylesBuilder: (element) {
+                          if (element.localName == "img") {
+                            return {
+                              "width": "14px",
+                              "height": "14px",
+                            };
+                          }
+                          return null;
+                        },
+                      ),
+                    )))
+        ],
+      ),
+    ),
+  );
+}
+
+void previewPhoto(BuildContext context, List<String> imgs, int position) {
+  var join = base64.encode(utf8.encode(imgs.join("&")));
+  Application.router.navigateTo(context, "/photo_view/$position/$join",
+      transition: TransitionType.fadeIn);
+}
