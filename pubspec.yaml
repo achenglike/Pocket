@@ -129,11 +129,12 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^1.0.0
-  lint: ^2.0.1
+  lint: ^1.8.2
   retrofit_generator: 4.1.2
   build_runner: 2.3.3
   isar_generator: 3.1.0+1
   flutter_launcher_icons: 0.11.0
+  flutter_native_splash: 2.2.9
 
 flutter_icons:
   image_path: "assets/images/logo-bg-white.png"
@@ -146,6 +147,14 @@ flutter_icons:
   min_sdk_android: 21 # android min sdk min:16, default 21
   remove_alpha_ios: true
   background_color_ios: "#ffffff"
+
+flutter_native_splash:
+  image: "assets/images/logo-bg-transparent.png"
+  color: "#ffffff"
+  color_dark: "#000000"
+  image_dark: "assets/images/logo-dark-bg-transparent.png"
+  android: true
+  ios: true
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
