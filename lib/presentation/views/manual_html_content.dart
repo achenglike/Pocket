@@ -63,7 +63,6 @@ class ManualHtmlContent extends HookWidget {
         serverCompleter.future.then((server) {
           server.close();
           logger.i('Server closed.');
-          serving.value = false;
         });
       };
     }, []);

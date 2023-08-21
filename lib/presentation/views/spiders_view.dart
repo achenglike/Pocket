@@ -32,7 +32,7 @@ class SpidersView extends HookWidget {
         ),
         actions: [
           IconButton(
-            icon: const Icon(Ionicons.refresh),
+            icon: const Icon(Ionicons.settings_outline),
             onPressed: () async {
               var nowUrl = await spidersNetCubit.getSpiderSource();
               var url = await _spiderSourceSet(context, nowUrl);

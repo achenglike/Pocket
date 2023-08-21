@@ -3,11 +3,10 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:pocket/domain/models/spider_model.dart';
 import 'package:pocket/utils/constants/strings.dart';
-import 'package:pocket/utils/logger.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class SpiderResource {
   final StreamController<List<SpiderScript>> _localSpiders =
@@ -115,14 +114,12 @@ class SpiderResource {
   }
 
   Future<void> updateSpiderSource(String url) async {
-    var prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_prefUrlKey, url);
+    await GetStorage().write(_prefUrlKey, url);
     return;
   }
 
   Future<String> getSpiderSource() async {
-    var prefs = await SharedPreferences.getInstance();
-    var url = prefs.getString(_prefUrlKey);
+    var url = await GetStorage().read(_prefUrlKey);
     if (url == null || url.isEmpty) {
       url = appConfig;
     }

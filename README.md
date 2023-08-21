@@ -13,8 +13,8 @@ Save your favorite content to Pocket.
 
 ## Roadmap
 
-* get_storage or shared_preferences, use one
 * Add search feature.
+* add two initial note.
 * Add theme switching.
 
 If you'd like to propose a feature, submit a feature request [here](https://github.com/achenglike/Pocket/issues/new?assignees=&labels=&template=feature_request.yaml&title=%5BFR%5D+) <br/>
