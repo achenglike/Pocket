@@ -32,4 +32,10 @@ class TaskBean {
   DateTime? dueDate;
 
   final tags = IsarLinks<TagBean>();
+
+  @ignore
+  String? content;
+
+  @Index(type: IndexType.value, caseSensitive: false)
+  List<String> contentWords = [];
 }

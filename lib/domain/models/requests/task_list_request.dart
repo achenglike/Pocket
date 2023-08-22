@@ -15,3 +15,11 @@ class TagTaskListRequest {
 
   TagTaskListRequest(this.page, this.pageSize, {this.tag});
 }
+
+class TaskSearchRequest {
+  final int page;
+  final int pageSize;
+  final String search;
+
+  TaskSearchRequest(this.page, this.pageSize, this.search);
+}

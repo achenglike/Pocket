@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:isar/isar.dart';
+import 'package:jieba_flutter/analysis/jieba_segmenter.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:pocket/data/datasources/local/database/beans.dart';
 import 'package:pocket/domain/models/tag_model.dart';
@@ -8,9 +10,15 @@ import 'package:pocket/domain/models/tag_model.dart';
 class DatabaseService {
   final Isar _isar;
   late Stream<List<TagBean>> _tagStream;
+  final Completer<void> _segmentCompletion = Completer<void>();
+  late JiebaSegmenter _jiebaSegmenter;
 
   DatabaseService(this._isar) {
     _tagStream = _isar.tagBeans.where().watch(fireImmediately: true);
+    JiebaSegmenter.init().then((value) {
+      _jiebaSegmenter = JiebaSegmenter();
+      _segmentCompletion.complete();
+    });
   }
 
   Stream<List<TagBean>> allTag() {
@@ -25,6 +33,15 @@ class DatabaseService {
     return _isar.tagBeans.delete(tagBean.isarId);
   }
 
+  Future<void> addTask(TaskBean taskBean) async {
+    taskBean.contentWords =
+        await _segment("${taskBean.title} ${taskBean.content}");
+    await _isar.writeTxn(() async {
+      await _isar.taskBeans.put(taskBean);
+    });
+    return;
+  }
+
   Future<void> taskUpdateTags(TaskBean taskBean, List<TagBean> list) async {
     final saved = await _isar.taskBeans
         .where()
@@ -32,7 +49,6 @@ class DatabaseService {
         .persistenceIdEqualTo(taskBean.persistenceId)
         .findFirst();
     if (saved != null) {
-
       var oldTags = saved.tags;
       var removeTags = [];
       for (var tag in oldTags) {
@@ -50,7 +66,9 @@ class DatabaseService {
         await saved.tags.save();
       });
     } else {
-
+      // should not reach here
+      taskBean.contentWords =
+          await _segment("${taskBean.title} ${taskBean.content}");
       await _isar.writeTxn(() async {
         await _isar.taskBeans.put(taskBean);
         await _isar.tagBeans.putAll(list);
@@ -71,12 +89,35 @@ class DatabaseService {
         .findAll();
   }
 
+  Future<List<TaskBean>> searchTask(int page, int count, String word) {
+    return _isar.taskBeans
+        .where()
+        .contentWordsElementEqualTo(word)
+        .offset(page * count)
+        .limit(count)
+        .findAll();
+  }
+
   Future<List<TagBean>> taskTags(TaskBean taskBean) {
     return _isar.tagBeans
         .where()
         .filter()
         .tasks((q) => q.isarIdEqualTo(taskBean.isarId))
         .findAll();
+  }
+
+  String _filterChineseCharacters(String input) {
+    final pattern = RegExp(r'[\u4e00-\u9fa5]');
+    return input.replaceAll(pattern, '');
+  }
+
+  Future<List<String>> _segment(String text) async {
+    await _segmentCompletion.future;
+    var chinese = _jiebaSegmenter
+        .process(text, SegMode.SEARCH)
+        .map((e) => e.word)
+        .toList();
+    return Isar.splitWords(_filterChineseCharacters(text))..addAll(chinese);
   }
 
   static Future<Isar> initDatabase() async {

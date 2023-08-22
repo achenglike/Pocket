@@ -23,6 +23,7 @@ import '../../domain/models/task_model.dart';
 import '../cubits/tasks/task_size_cubit.dart';
 import '../cubits/tasks/tasks_state.dart';
 import '../widgets/task_item_widget.dart';
+import '../widgets/task_list_widget.dart';
 
 class TasksView extends HookWidget {
   final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
@@ -82,6 +83,14 @@ class TasksView extends HookWidget {
               });
             }
           }),
+          // add search button
+          IconButton(
+            icon: const Icon(Icons.search),
+            onPressed: () {
+              Application.router.navigateTo(context, "/search",
+                  transition: TransitionType.inFromRight);
+            },
+          ),
         ],
       ),
       body: BlocBuilder<TasksCubit, TasksState>(
@@ -92,16 +101,13 @@ class TasksView extends HookWidget {
             case TasksFailed:
               return const Center(child: Icon(Ionicons.refresh));
             case TasksSuccess:
-              return RefreshIndicator(
-                onRefresh: () async {
+              return taskGridView(
+                scrollController,
+                state.tasks,
+                state.noMoreData,
+                () async {
                   await tasksCubit.refresh();
                 },
-                // _taskListView()
-                child: _taskGridView(
-                  scrollController,
-                  state.tasks,
-                  state.noMoreData,
-                ),
               );
 
             default:
@@ -175,80 +181,6 @@ class TasksView extends HookWidget {
   }
 }
 
-Widget _taskGridView(
-  ScrollController scrollController,
-  List<Task> tasks,
-  bool noMoreData,
-) {
-  if (tasks.isEmpty && noMoreData) {
-    return const Center(
-      child: Text('no data'),
-    );
-  }
-  return Padding(
-    padding: const EdgeInsets.only(left: 8, right: 8),
-    child: CustomScrollView(
-      controller: scrollController,
-      physics: const AlwaysScrollableScrollPhysics(),
-      slivers: [
-        SliverMasonryGrid.extent(
-          mainAxisSpacing: 2,
-          crossAxisSpacing: 2,
-          maxCrossAxisExtent: 300,
-          // Set your desired maximum width here
-          childCount: tasks.length,
-          itemBuilder: (context, index) {
-            if (index >= tasks.length) {
-              return const SizedBox();
-            } else {
-              return TaskGridItemWidget(
-                task: tasks[index],
-                onTaskPressed: (e) => {
-                  Application.router.navigateTo(context, "/detail_task/${e.id}",
-                      transition: TransitionType.inFromRight)
-                },
-                onLongPressed: (e) {
-                  showDialog(
-                      context: context,
-                      builder: (BuildContext context) {
-                        return AlertDialog(
-                          title: const Text('delete task'),
-                          content: const Text('are you sure?'),
-                          actions: [
-                            TextButton(
-                              onPressed: () {
-                                Navigator.of(context).pop();
-                              },
-                              child: const Text('cancel'),
-                            ),
-                            TextButton(
-                              onPressed: () {
-                                Navigator.of(context).pop();
-                                BlocProvider.of<TasksCubit>(context)
-                                    .removeTask(e);
-                              },
-                              child: const Text('ok'),
-                            ),
-                          ],
-                        );
-                      });
-                },
-              );
-            }
-          },
-        ),
-        if (!noMoreData)
-          const SliverToBoxAdapter(
-            child: Padding(
-              padding: EdgeInsets.only(top: 14, bottom: 32),
-              child: CupertinoActivityIndicator(),
-            ),
-          )
-      ],
-    ),
-  );
-}
-
 class TagTasksView extends HookWidget {
   final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
   final Tag tag;
@@ -286,17 +218,14 @@ class TagTasksView extends HookWidget {
             case TasksFailed:
               return const Center(child: Icon(Ionicons.refresh));
             case TasksSuccess:
-              return RefreshIndicator(
-                onRefresh: () async {
-                  await tasksCubit.refresh();
-                },
-                child: _taskGridView(
+              return taskGridView(
                   scrollController,
                   state.tasks,
                   state.noMoreData,
-                ),
+                      () async {
+                    await tasksCubit.refresh();
+                  }
               );
-
             default:
               return const SizedBox();
           }

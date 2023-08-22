@@ -8,11 +8,17 @@ import 'package:pocket/domain/repositories/database_repository.dart';
 import 'package:pocket/utils/logger.dart';
 import 'package:pocket/utils/resources/data_state.dart';
 
+import '../datasources/local/database/beans.dart';
+
 class DatabaseRepositoryImpl extends DatabaseRepository {
   final DatabaseService _databaseService;
   final TaskService _taskService;
 
-  DatabaseRepositoryImpl(this._databaseService, this._taskService);
+  DatabaseRepositoryImpl(this._databaseService, this._taskService) {
+    _taskService.setAppendTaskCallback((task) {
+      _databaseService.addTask(task.toTaskBean());
+    });
+  }
 
   @override
   Stream<List<Tag>> allTag() {
@@ -40,19 +46,36 @@ class DatabaseRepositoryImpl extends DatabaseRepository {
   @override
   Future<DataState<List<Task>>> taskByTag(TagTaskListRequest request) async {
     try {
-      var tasks =
-      await _databaseService.taskByTag(request.page, request.pageSize, request.tag);
-      List<String> taskIds = tasks
-          .map((e) => e.persistenceId)
-          .where((element) => element != null)
-          .cast<String>()
-          .toList();
-      var result = _taskService.tasksByIds(taskIds);
+      var tasks = await _databaseService.taskByTag(
+          request.page, request.pageSize, request.tag);
+      var result = _taskBeansToTasks(tasks);
       return DataSuccess(result);
     } on Exception catch (e, stacktrace) {
       logger.e(stacktrace);
       return DataFailed(e);
     }
+  }
+
+  @override
+  Future<DataState<List<Task>>> searchTask(TaskSearchRequest request) async {
+    try {
+      var tasks = await _databaseService.searchTask(
+          request.page, request.pageSize, request.search);
+      var result = _taskBeansToTasks(tasks);
+      return DataSuccess(result);
+    } on Exception catch (e, stacktrace) {
+      logger.e(stacktrace);
+      return DataFailed(e);
+    }
+  }
+
+  _taskBeansToTasks(List<TaskBean> taskBeans) {
+    List<String> taskIds = taskBeans
+        .map((e) => e.persistenceId)
+        .where((element) => element != null)
+        .cast<String>()
+        .toList();
+    return _taskService.tasksByIds(taskIds);
   }
 
   @override

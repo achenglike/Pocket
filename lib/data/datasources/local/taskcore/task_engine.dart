@@ -9,6 +9,8 @@ import 'package:pocket/utils/logger.dart';
 import '../../../../domain/models/task_model.dart';
 import '../../../../utils/html.dart';
 
+typedef AppendTaskCall = void Function(Task task);
+
 class TaskEngine {
   final String _taskPrefixName = "taskcell";
   final String _jsonName = "config.json";
@@ -24,6 +26,7 @@ class TaskEngine {
   final List<Task> failTasks = [];
   late Directory _taskFolder;
   Completer<void>? _taskCompletion;
+  AppendTaskCall? appendTaskCall;
 
   TaskEngine._internal();
 
@@ -106,6 +109,7 @@ class TaskEngine {
     }
     // 3 append task to queue
     pendingTasks.insert(0, task);
+    appendTaskCall?.call(task);
     _updateTaskSize();
 
     if (_taskCompletion != null && !_taskCompletion!.isCompleted) {

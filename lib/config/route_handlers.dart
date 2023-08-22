@@ -6,6 +6,7 @@ import 'package:pocket/domain/models/tag_model.dart';
 import 'package:pocket/presentation/views/manual_html_content.dart';
 import 'package:pocket/presentation/views/pending_tasks_view.dart';
 import 'package:pocket/presentation/views/photo_view.dart';
+import 'package:pocket/presentation/views/search_view.dart';
 import 'package:pocket/presentation/views/spiders_view.dart';
 import 'package:pocket/presentation/views/task_view.dart';
 
@@ -50,6 +51,11 @@ var photoViewHandler = Handler(
 
   int position = int.parse(params["position"]?.first ?? "0");
   return PhotoView(paths, position);
+});
+
+var searchHandler = Handler(
+    handlerFunc: (BuildContext? context, Map<String, List<String>> params) {
+  return SearchView();
 });
 
 var developerHandler = Handler(

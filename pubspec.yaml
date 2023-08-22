@@ -103,6 +103,8 @@ dependencies:
   # nosql database Apache-2.0
   isar: 3.1.0+1
   isar_flutter_libs: 3.1.0+1
+  # text segmenter GPL-3.0
+  jieba_flutter: 0.1.1
 
   # Icons
   ionicons: 0.2.2

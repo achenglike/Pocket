@@ -98,4 +98,8 @@ class TaskService {
   List<Task> tasksByIds(List<String> list) {
     return TaskEngine().tasksByIds(list);
   }
+
+  setAppendTaskCallback(AppendTaskCall callback) {
+    TaskEngine().appendTaskCall = callback;
+  }
 }

@@ -17,8 +17,13 @@ const TagBeanSchema = CollectionSchema(
   name: r'TagBean',
   id: 1508414652947946453,
   properties: {
-    r'name': PropertySchema(
+    r'hashCode': PropertySchema(
       id: 0,
+      name: r'hashCode',
+      type: IsarType.long,
+    ),
+    r'name': PropertySchema(
+      id: 1,
       name: r'name',
       type: IsarType.string,
     )
@@ -66,7 +71,8 @@ void _tagBeanSerialize(
   List<int> offsets,
   Map<Type, List<int>> allOffsets,
 ) {
-  writer.writeString(offsets[0], object.name);
+  writer.writeLong(offsets[0], object.hashCode);
+  writer.writeString(offsets[1], object.name);
 }
 
 TagBean _tagBeanDeserialize(
@@ -76,7 +82,7 @@ TagBean _tagBeanDeserialize(
   Map<Type, List<int>> allOffsets,
 ) {
   final object = TagBean();
-  object.name = reader.readStringOrNull(offsets[0]);
+  object.name = reader.readStringOrNull(offsets[1]);
   return object;
 }
 
@@ -88,6 +94,8 @@ P _tagBeanDeserializeProp<P>(
 ) {
   switch (propertyId) {
     case 0:
+      return (reader.readLong(offset)) as P;
+    case 1:
       return (reader.readStringOrNull(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -184,6 +192,59 @@ extension TagBeanQueryWhere on QueryBuilder<TagBean, TagBean, QWhereClause> {
 
 extension TagBeanQueryFilter
     on QueryBuilder<TagBean, TagBean, QFilterCondition> {
+  QueryBuilder<TagBean, TagBean, QAfterFilterCondition> hashCodeEqualTo(
+      int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'hashCode',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<TagBean, TagBean, QAfterFilterCondition> hashCodeGreaterThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'hashCode',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<TagBean, TagBean, QAfterFilterCondition> hashCodeLessThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'hashCode',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<TagBean, TagBean, QAfterFilterCondition> hashCodeBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'hashCode',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
   QueryBuilder<TagBean, TagBean, QAfterFilterCondition> isarIdEqualTo(
       Id value) {
     return QueryBuilder.apply(this, (query) {
@@ -447,6 +508,18 @@ extension TagBeanQueryLinks
 }
 
 extension TagBeanQuerySortBy on QueryBuilder<TagBean, TagBean, QSortBy> {
+  QueryBuilder<TagBean, TagBean, QAfterSortBy> sortByHashCode() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'hashCode', Sort.asc);
+    });
+  }
+
+  QueryBuilder<TagBean, TagBean, QAfterSortBy> sortByHashCodeDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'hashCode', Sort.desc);
+    });
+  }
+
   QueryBuilder<TagBean, TagBean, QAfterSortBy> sortByName() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'name', Sort.asc);
@@ -462,6 +535,18 @@ extension TagBeanQuerySortBy on QueryBuilder<TagBean, TagBean, QSortBy> {
 
 extension TagBeanQuerySortThenBy
     on QueryBuilder<TagBean, TagBean, QSortThenBy> {
+  QueryBuilder<TagBean, TagBean, QAfterSortBy> thenByHashCode() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'hashCode', Sort.asc);
+    });
+  }
+
+  QueryBuilder<TagBean, TagBean, QAfterSortBy> thenByHashCodeDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'hashCode', Sort.desc);
+    });
+  }
+
   QueryBuilder<TagBean, TagBean, QAfterSortBy> thenByIsarId() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'isarId', Sort.asc);
@@ -489,6 +574,12 @@ extension TagBeanQuerySortThenBy
 
 extension TagBeanQueryWhereDistinct
     on QueryBuilder<TagBean, TagBean, QDistinct> {
+  QueryBuilder<TagBean, TagBean, QDistinct> distinctByHashCode() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'hashCode');
+    });
+  }
+
   QueryBuilder<TagBean, TagBean, QDistinct> distinctByName(
       {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
@@ -502,6 +593,12 @@ extension TagBeanQueryProperty
   QueryBuilder<TagBean, int, QQueryOperations> isarIdProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'isarId');
+    });
+  }
+
+  QueryBuilder<TagBean, int, QQueryOperations> hashCodeProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'hashCode');
     });
   }
 
@@ -523,18 +620,23 @@ const TaskBeanSchema = CollectionSchema(
   name: r'TaskBean',
   id: -4205154504594794134,
   properties: {
-    r'dueDate': PropertySchema(
+    r'contentWords': PropertySchema(
       id: 0,
+      name: r'contentWords',
+      type: IsarType.stringList,
+    ),
+    r'dueDate': PropertySchema(
+      id: 1,
       name: r'dueDate',
       type: IsarType.dateTime,
     ),
     r'persistenceId': PropertySchema(
-      id: 1,
+      id: 2,
       name: r'persistenceId',
       type: IsarType.string,
     ),
     r'title': PropertySchema(
-      id: 2,
+      id: 3,
       name: r'title',
       type: IsarType.string,
     )
@@ -544,7 +646,21 @@ const TaskBeanSchema = CollectionSchema(
   deserialize: _taskBeanDeserialize,
   deserializeProp: _taskBeanDeserializeProp,
   idName: r'isarId',
-  indexes: {},
+  indexes: {
+    r'contentWords': IndexSchema(
+      id: -9211142823111558917,
+      name: r'contentWords',
+      unique: false,
+      replace: false,
+      properties: [
+        IndexPropertySchema(
+          name: r'contentWords',
+          type: IndexType.value,
+          caseSensitive: false,
+        )
+      ],
+    )
+  },
   links: {
     r'tags': LinkSchema(
       id: -3751673081385072313,
@@ -566,6 +682,13 @@ int _taskBeanEstimateSize(
   Map<Type, List<int>> allOffsets,
 ) {
   var bytesCount = offsets.last;
+  bytesCount += 3 + object.contentWords.length * 3;
+  {
+    for (var i = 0; i < object.contentWords.length; i++) {
+      final value = object.contentWords[i];
+      bytesCount += value.length * 3;
+    }
+  }
   {
     final value = object.persistenceId;
     if (value != null) {
@@ -587,9 +710,10 @@ void _taskBeanSerialize(
   List<int> offsets,
   Map<Type, List<int>> allOffsets,
 ) {
-  writer.writeDateTime(offsets[0], object.dueDate);
-  writer.writeString(offsets[1], object.persistenceId);
-  writer.writeString(offsets[2], object.title);
+  writer.writeStringList(offsets[0], object.contentWords);
+  writer.writeDateTime(offsets[1], object.dueDate);
+  writer.writeString(offsets[2], object.persistenceId);
+  writer.writeString(offsets[3], object.title);
 }
 
 TaskBean _taskBeanDeserialize(
@@ -599,9 +723,10 @@ TaskBean _taskBeanDeserialize(
   Map<Type, List<int>> allOffsets,
 ) {
   final object = TaskBean();
-  object.dueDate = reader.readDateTimeOrNull(offsets[0]);
-  object.persistenceId = reader.readStringOrNull(offsets[1]);
-  object.title = reader.readStringOrNull(offsets[2]);
+  object.contentWords = reader.readStringList(offsets[0]) ?? [];
+  object.dueDate = reader.readDateTimeOrNull(offsets[1]);
+  object.persistenceId = reader.readStringOrNull(offsets[2]);
+  object.title = reader.readStringOrNull(offsets[3]);
   return object;
 }
 
@@ -613,10 +738,12 @@ P _taskBeanDeserializeProp<P>(
 ) {
   switch (propertyId) {
     case 0:
-      return (reader.readDateTimeOrNull(offset)) as P;
+      return (reader.readStringList(offset) ?? []) as P;
     case 1:
-      return (reader.readStringOrNull(offset)) as P;
+      return (reader.readDateTimeOrNull(offset)) as P;
     case 2:
+      return (reader.readStringOrNull(offset)) as P;
+    case 3:
       return (reader.readStringOrNull(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -639,6 +766,14 @@ extension TaskBeanQueryWhereSort on QueryBuilder<TaskBean, TaskBean, QWhere> {
   QueryBuilder<TaskBean, TaskBean, QAfterWhere> anyIsarId() {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(const IdWhereClause.any());
+    });
+  }
+
+  QueryBuilder<TaskBean, TaskBean, QAfterWhere> anyContentWordsElement() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        const IndexWhereClause.any(indexName: r'contentWords'),
+      );
     });
   }
 }
@@ -710,10 +845,376 @@ extension TaskBeanQueryWhere on QueryBuilder<TaskBean, TaskBean, QWhereClause> {
       ));
     });
   }
+
+  QueryBuilder<TaskBean, TaskBean, QAfterWhereClause>
+      contentWordsElementEqualTo(String contentWordsElement) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(IndexWhereClause.equalTo(
+        indexName: r'contentWords',
+        value: [contentWordsElement],
+      ));
+    });
+  }
+
+  QueryBuilder<TaskBean, TaskBean, QAfterWhereClause>
+      contentWordsElementNotEqualTo(String contentWordsElement) {
+    return QueryBuilder.apply(this, (query) {
+      if (query.whereSort == Sort.asc) {
+        return query
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'contentWords',
+              lower: [],
+              upper: [contentWordsElement],
+              includeUpper: false,
+            ))
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'contentWords',
+              lower: [contentWordsElement],
+              includeLower: false,
+              upper: [],
+            ));
+      } else {
+        return query
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'contentWords',
+              lower: [contentWordsElement],
+              includeLower: false,
+              upper: [],
+            ))
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'contentWords',
+              lower: [],
+              upper: [contentWordsElement],
+              includeUpper: false,
+            ));
+      }
+    });
+  }
+
+  QueryBuilder<TaskBean, TaskBean, QAfterWhereClause>
+      contentWordsElementGreaterThan(
+    String contentWordsElement, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(IndexWhereClause.between(
+        indexName: r'contentWords',
+        lower: [contentWordsElement],
+        includeLower: include,
+        upper: [],
+      ));
+    });
+  }
+
+  QueryBuilder<TaskBean, TaskBean, QAfterWhereClause>
+      contentWordsElementLessThan(
+    String contentWordsElement, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(IndexWhereClause.between(
+        indexName: r'contentWords',
+        lower: [],
+        upper: [contentWordsElement],
+        includeUpper: include,
+      ));
+    });
+  }
+
+  QueryBuilder<TaskBean, TaskBean, QAfterWhereClause>
+      contentWordsElementBetween(
+    String lowerContentWordsElement,
+    String upperContentWordsElement, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(IndexWhereClause.between(
+        indexName: r'contentWords',
+        lower: [lowerContentWordsElement],
+        includeLower: includeLower,
+        upper: [upperContentWordsElement],
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<TaskBean, TaskBean, QAfterWhereClause>
+      contentWordsElementStartsWith(String ContentWordsElementPrefix) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(IndexWhereClause.between(
+        indexName: r'contentWords',
+        lower: [ContentWordsElementPrefix],
+        upper: ['$ContentWordsElementPrefix\u{FFFFF}'],
+      ));
+    });
+  }
+
+  QueryBuilder<TaskBean, TaskBean, QAfterWhereClause>
+      contentWordsElementIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(IndexWhereClause.equalTo(
+        indexName: r'contentWords',
+        value: [''],
+      ));
+    });
+  }
+
+  QueryBuilder<TaskBean, TaskBean, QAfterWhereClause>
+      contentWordsElementIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      if (query.whereSort == Sort.asc) {
+        return query
+            .addWhereClause(IndexWhereClause.lessThan(
+              indexName: r'contentWords',
+              upper: [''],
+            ))
+            .addWhereClause(IndexWhereClause.greaterThan(
+              indexName: r'contentWords',
+              lower: [''],
+            ));
+      } else {
+        return query
+            .addWhereClause(IndexWhereClause.greaterThan(
+              indexName: r'contentWords',
+              lower: [''],
+            ))
+            .addWhereClause(IndexWhereClause.lessThan(
+              indexName: r'contentWords',
+              upper: [''],
+            ));
+      }
+    });
+  }
 }
 
 extension TaskBeanQueryFilter
     on QueryBuilder<TaskBean, TaskBean, QFilterCondition> {
+  QueryBuilder<TaskBean, TaskBean, QAfterFilterCondition>
+      contentWordsElementEqualTo(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'contentWords',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<TaskBean, TaskBean, QAfterFilterCondition>
+      contentWordsElementGreaterThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'contentWords',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<TaskBean, TaskBean, QAfterFilterCondition>
+      contentWordsElementLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'contentWords',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<TaskBean, TaskBean, QAfterFilterCondition>
+      contentWordsElementBetween(
+    String lower,
+    String upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'contentWords',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<TaskBean, TaskBean, QAfterFilterCondition>
+      contentWordsElementStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'contentWords',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<TaskBean, TaskBean, QAfterFilterCondition>
+      contentWordsElementEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'contentWords',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<TaskBean, TaskBean, QAfterFilterCondition>
+      contentWordsElementContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'contentWords',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<TaskBean, TaskBean, QAfterFilterCondition>
+      contentWordsElementMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'contentWords',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<TaskBean, TaskBean, QAfterFilterCondition>
+      contentWordsElementIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'contentWords',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<TaskBean, TaskBean, QAfterFilterCondition>
+      contentWordsElementIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'contentWords',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<TaskBean, TaskBean, QAfterFilterCondition>
+      contentWordsLengthEqualTo(int length) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'contentWords',
+        length,
+        true,
+        length,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<TaskBean, TaskBean, QAfterFilterCondition>
+      contentWordsIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'contentWords',
+        0,
+        true,
+        0,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<TaskBean, TaskBean, QAfterFilterCondition>
+      contentWordsIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'contentWords',
+        0,
+        false,
+        999999,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<TaskBean, TaskBean, QAfterFilterCondition>
+      contentWordsLengthLessThan(
+    int length, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'contentWords',
+        0,
+        true,
+        length,
+        include,
+      );
+    });
+  }
+
+  QueryBuilder<TaskBean, TaskBean, QAfterFilterCondition>
+      contentWordsLengthGreaterThan(
+    int length, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'contentWords',
+        length,
+        include,
+        999999,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<TaskBean, TaskBean, QAfterFilterCondition>
+      contentWordsLengthBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'contentWords',
+        lower,
+        includeLower,
+        upper,
+        includeUpper,
+      );
+    });
+  }
+
   QueryBuilder<TaskBean, TaskBean, QAfterFilterCondition> dueDateIsNull() {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(const FilterCondition.isNull(
@@ -1288,6 +1789,12 @@ extension TaskBeanQuerySortThenBy
 
 extension TaskBeanQueryWhereDistinct
     on QueryBuilder<TaskBean, TaskBean, QDistinct> {
+  QueryBuilder<TaskBean, TaskBean, QDistinct> distinctByContentWords() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'contentWords');
+    });
+  }
+
   QueryBuilder<TaskBean, TaskBean, QDistinct> distinctByDueDate() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'dueDate');
@@ -1315,6 +1822,13 @@ extension TaskBeanQueryProperty
   QueryBuilder<TaskBean, int, QQueryOperations> isarIdProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'isarId');
+    });
+  }
+
+  QueryBuilder<TaskBean, List<String>, QQueryOperations>
+      contentWordsProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'contentWords');
     });
   }
 

@@ -16,5 +16,7 @@ abstract class DatabaseRepository {
 
   Future<DataState<List<Task>>> taskByTag(TagTaskListRequest request);
 
+  Future<DataState<List<Task>>> searchTask(TaskSearchRequest request);
+
   Future<List<Tag>> taskTags(Task task);
 }
