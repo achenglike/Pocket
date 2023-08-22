@@ -29,7 +29,8 @@ class TagsView extends HookWidget {
                 ),
                 // horizontal scroll view of selected tags, tag to tag has 10 space or padding
 
-                Padding(
+                Container(
+                  width: double.infinity,
                   padding: const EdgeInsets.symmetric(horizontal: 16.0),
                   child: Wrap(
                     spacing: 10.0,
