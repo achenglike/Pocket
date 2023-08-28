@@ -54,6 +54,8 @@ dependencies:
   dio: 4.0.6
   # http logger MIT
   dio_logger: 4.0.0+7
+  # dio cookie manager MIT
+  dio_cookie_manager: 2.0.0
   # crypto BSD-3-Clause
   crypto: 3.0.2
   # BSD-3-Clause

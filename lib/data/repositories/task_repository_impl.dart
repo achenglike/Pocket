@@ -9,6 +9,7 @@ import 'package:pocket/utils/logger.dart';
 import 'package:pocket/utils/resources/data_state.dart';
 import 'package:tuple/tuple.dart';
 
+import '../datasources/local/database/beans.dart';
 import '../datasources/local/database_service.dart';
 
 class TaskRepositoryImpl extends TaskRepository {
@@ -18,11 +19,11 @@ class TaskRepositoryImpl extends TaskRepository {
   TaskRepositoryImpl(this.taskService, this.databaseService);
 
   @override
-  Future<DataState<List<Task>>> getSuccessTasks(TaskListRequest request) async {
+  Future<DataState<List<Task>>> getTasks(PageRequest request) async {
     try {
       var tasks =
-          await taskService.successTasks(request.prevId, request.pageSize);
-      return DataSuccess(tasks);
+          await databaseService.tasks(request.page, request.pageSize);
+      return DataSuccess(taskBeansToTasks(taskService, tasks));
     } on Exception catch (e, stacktrace) {
       logger.e(stacktrace);
       return DataFailed(e);
@@ -94,4 +95,14 @@ class TaskRepositoryImpl extends TaskRepository {
   void retryUrl(String url) {
     return taskService.retryUrl(url);
   }
+}
+
+// todo refactor to load task sync, not by TaskService init load
+taskBeansToTasks(TaskService taskService, List<TaskBean> taskBeans) {
+  List<String> taskIds = taskBeans
+      .map((e) => e.persistenceId)
+      .where((element) => element != null)
+      .cast<String>()
+      .toList();
+  return taskService.tasksByIds(taskIds);
 }

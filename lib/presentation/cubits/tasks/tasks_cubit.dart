@@ -12,20 +12,20 @@ class TasksCubit extends BaseCubit<TasksState, List<Task>> {
 
   TasksCubit(this._taskRepository) : super(const TasksLoading(), []);
 
-  String? _prev;
+  int _page = 0;
 
   Future<void> getSuccessTasks() async {
     if (isBusy) return;
     if (state is TasksSuccess && state.noMoreData) return;
     await run(() async {
       final DataState<List<Task>> response = await _taskRepository
-          .getSuccessTasks(TaskListRequest(_prev ?? "", defaultPageSize));
+          .getTasks(PageRequest(_page, defaultPageSize));
       if (response is DataSuccess) {
         final tasks = response.data;
         final noMoreData = (tasks?.length ?? 0) < defaultPageSize;
 
         data.addAll(tasks ?? []);
-        _prev = data.isEmpty ? null : data.last.id;
+        _page++;
         emit(TasksSuccess(tasks: data, noMoreData: noMoreData));
       } else if (response is DataFailed) {
         emit(TasksFailed(error: response.error));
@@ -36,7 +36,7 @@ class TasksCubit extends BaseCubit<TasksState, List<Task>> {
   Future<void> refresh() async {
     if (isBusy) return;
     data.clear();
-    _prev = null;
+    _page = 0;
     emit(const TasksLoading());
     await getSuccessTasks();
   }

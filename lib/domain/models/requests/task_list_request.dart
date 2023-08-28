@@ -1,11 +1,10 @@
 import 'package:pocket/domain/models/tag_model.dart';
 
-class TaskListRequest {
-  final String prevId;
+class PageRequest {
+  final int page;
   final int pageSize;
-  final String? search;
 
-  TaskListRequest(this.prevId, this.pageSize, {this.search});
+  PageRequest(this.page, this.pageSize);
 }
 
 class TagTaskListRequest {

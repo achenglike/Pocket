@@ -89,6 +89,15 @@ class DatabaseService {
         .findAll();
   }
 
+  Future<List<TaskBean>> tasks(int page, int count) {
+    return _isar.taskBeans
+        .where()
+        .sortByDueDateDesc()
+        .offset(page * count)
+        .limit(count)
+        .findAll();
+  }
+
   Future<List<TaskBean>> searchTask(int page, int count, String word) {
     return _isar.taskBeans
         .where()
