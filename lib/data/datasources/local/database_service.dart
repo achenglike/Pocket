@@ -6,6 +6,7 @@ import 'package:jieba_flutter/analysis/jieba_segmenter.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:pocket/data/datasources/local/database/beans.dart';
 import 'package:pocket/domain/models/tag_model.dart';
+import 'package:pocket/domain/models/task_model.dart';
 
 class DatabaseService {
   final Isar _isar;
@@ -33,12 +34,50 @@ class DatabaseService {
     return _isar.tagBeans.delete(tagBean.isarId);
   }
 
-  Future<void> addTask(TaskBean taskBean) async {
-    taskBean.contentWords =
-        await _segment("${taskBean.title} ${taskBean.content}");
-    await _isar.writeTxn(() async {
-      await _isar.taskBeans.put(taskBean);
+  Stream<TaskSize> taskSize() {
+    return _isar.taskBeans.watchLazy().asyncMap((event) async {
+      var finish =
+          await _isar.taskBeans.filter().stateEqualTo(taskStateFinish).count();
+      var pending = await _isar.taskBeans
+          .filter()
+          .stateBetween(taskStateWaiting, taskStateLoading)
+          .count();
+      var fail =
+          await _isar.taskBeans.filter().stateEqualTo(taskStateFail).count();
+      return TaskSize(finish, pending, fail);
     });
+  }
+
+  Stream<List<TaskBean>> failTaskStream() {
+    return _isar.taskBeans.where().filter().stateEqualTo(taskStateFail).watch(fireImmediately: true);
+  }
+
+  Stream<List<TaskBean>> pendingTaskStream() {
+    return _isar.taskBeans
+        .where()
+        .filter()
+        .stateBetween(taskStateWaiting, taskStateLoading)
+        .watch(fireImmediately: true);
+  }
+
+  Future<void> updateTask(TaskBean taskBean) async {
+    final saved = await _isar.taskBeans
+        .where()
+        .filter()
+        .persistenceIdEqualTo(taskBean.persistenceId)
+        .findFirst();
+    if (saved != null) {
+      saved.state = taskBean.state;
+      await _isar.writeTxn(() async {
+        await _isar.taskBeans.put(saved);
+      });
+    } else {
+      taskBean.contentWords =
+          await _segment("${taskBean.title} ${taskBean.content}");
+      await _isar.writeTxn(() async {
+        await _isar.taskBeans.put(taskBean);
+      });
+    }
     return;
   }
 
@@ -89,9 +128,10 @@ class DatabaseService {
         .findAll();
   }
 
-  Future<List<TaskBean>> tasks(int page, int count) {
+  Future<List<TaskBean>> tasks(int page, int count, int state) {
     return _isar.taskBeans
-        .where()
+        .filter()
+        .stateEqualTo(state)
         .sortByDueDateDesc()
         .offset(page * count)
         .limit(count)

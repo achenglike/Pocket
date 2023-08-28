@@ -64,8 +64,6 @@ class PendingTasksView extends HookWidget {
       List<Task> tasks,
       List<Task> failedTasks,
       BuildContext context) {
-    tasks.sort((a, b) => a.createTime.compareTo(b.createTime));
-
     if (pendingUrl.isEmpty &&
         failedUrl.isEmpty &&
         tasks.isEmpty &&

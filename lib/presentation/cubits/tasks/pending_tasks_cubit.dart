@@ -11,7 +11,8 @@ class PendingTasksCubit extends Cubit<PendingTasksState> {
   final TaskRepository _taskRepository;
 
   PendingTasksCubit(this._taskRepository) : super(const PendingTasksInit()) {
-    _taskRepository.pendingTaskStream().stream.listen((event) {
+    _taskRepository.pendingTaskStream().listen((event) {
+      logger.e("find pending tasks: $event");
       emit(PendingTasksValue(tasks: event));
     });
   }

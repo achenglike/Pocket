@@ -17,39 +17,10 @@ class TaskService {
         .then((value) => {_initCompleter.complete()});
   }
 
-  StreamController<TaskSize> taskCount() {
-    return TaskEngine().taskSize;
-  }
-
-  StreamController<List<Task>> pendingTaskStream() {
-    return TaskEngine().pendingTaskStream;
-  }
-
-  StreamController<List<Task>> failTaskStream() {
-    return TaskEngine().failTaskStream;
-  }
-
   StreamController<Tuple2<List<String>, List<String>>> pendingUrlStream() {
     return SpiderEngine().pendingUrlStream();
   }
 
-  // success tasks
-  Future<List<Task>> successTasks(String startId, int count) async {
-    if (!_initCompleter.isCompleted) {
-      await _initCompleter.future;
-    }
-    var tasks = TaskEngine().successTasks;
-    var idx = max(0, tasks.indexWhere((element) => element.id == startId));
-    return _parseLocalMedia(
-        tasks.sublist(idx, min(idx + count, tasks.length)));
-  }
-
-  List<Task> _parseLocalMedia(List<Task> tasks) {
-    for (var task in tasks) {
-      _parseSingleLocalMedia(task);
-    }
-    return tasks;
-  }
 
   Task _parseSingleLocalMedia(Task task) {
     task.images = TaskEngine().taskLocalMedias(task, task.images);
@@ -70,9 +41,7 @@ class TaskService {
   }
 
   Future<Task> taskDetail(String id) async {
-    var tasks = [...TaskEngine().successTasks, ...TaskEngine().pendingTasks, ...TaskEngine().failTasks];
-    var task = tasks.firstWhere((element) => element.id == id);
-    return _parseSingleLocalMedia(task);
+    return TaskEngine().readTask(id);
   }
 
   StreamController<DownNow?> downNow() {
@@ -95,11 +64,11 @@ class TaskService {
     SpiderEngine().retryUrl(url);
   }
 
-  List<Task> tasksByIds(List<String> list) {
-    return TaskEngine().tasksByIds(list);
+  Future<List<Task>> tasksByIds(List<String> list) {
+    return TaskEngine().readTasks(list);
   }
 
-  setAppendTaskCallback(AppendTaskCall callback) {
-    TaskEngine().appendTaskCall = callback;
+  setUpdateTaskCallback(UpdateTaskCall callback) {
+    TaskEngine().updateTaskCall = callback;
   }
 }

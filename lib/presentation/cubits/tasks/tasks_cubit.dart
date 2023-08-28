@@ -19,7 +19,7 @@ class TasksCubit extends BaseCubit<TasksState, List<Task>> {
     if (state is TasksSuccess && state.noMoreData) return;
     await run(() async {
       final DataState<List<Task>> response = await _taskRepository
-          .getTasks(PageRequest(_page, defaultPageSize));
+          .getFinishTasks(PageRequest(_page, defaultPageSize));
       if (response is DataSuccess) {
         final tasks = response.data;
         final noMoreData = (tasks?.length ?? 0) < defaultPageSize;

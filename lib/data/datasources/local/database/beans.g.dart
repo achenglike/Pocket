@@ -635,8 +635,13 @@ const TaskBeanSchema = CollectionSchema(
       name: r'persistenceId',
       type: IsarType.string,
     ),
-    r'title': PropertySchema(
+    r'state': PropertySchema(
       id: 3,
+      name: r'state',
+      type: IsarType.long,
+    ),
+    r'title': PropertySchema(
+      id: 4,
       name: r'title',
       type: IsarType.string,
     )
@@ -713,7 +718,8 @@ void _taskBeanSerialize(
   writer.writeStringList(offsets[0], object.contentWords);
   writer.writeDateTime(offsets[1], object.dueDate);
   writer.writeString(offsets[2], object.persistenceId);
-  writer.writeString(offsets[3], object.title);
+  writer.writeLong(offsets[3], object.state);
+  writer.writeString(offsets[4], object.title);
 }
 
 TaskBean _taskBeanDeserialize(
@@ -726,7 +732,8 @@ TaskBean _taskBeanDeserialize(
   object.contentWords = reader.readStringList(offsets[0]) ?? [];
   object.dueDate = reader.readDateTimeOrNull(offsets[1]);
   object.persistenceId = reader.readStringOrNull(offsets[2]);
-  object.title = reader.readStringOrNull(offsets[3]);
+  object.state = reader.readLongOrNull(offsets[3]);
+  object.title = reader.readStringOrNull(offsets[4]);
   return object;
 }
 
@@ -744,6 +751,8 @@ P _taskBeanDeserializeProp<P>(
     case 2:
       return (reader.readStringOrNull(offset)) as P;
     case 3:
+      return (reader.readLongOrNull(offset)) as P;
+    case 4:
       return (reader.readStringOrNull(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -1489,6 +1498,75 @@ extension TaskBeanQueryFilter
     });
   }
 
+  QueryBuilder<TaskBean, TaskBean, QAfterFilterCondition> stateIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'state',
+      ));
+    });
+  }
+
+  QueryBuilder<TaskBean, TaskBean, QAfterFilterCondition> stateIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'state',
+      ));
+    });
+  }
+
+  QueryBuilder<TaskBean, TaskBean, QAfterFilterCondition> stateEqualTo(
+      int? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'state',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<TaskBean, TaskBean, QAfterFilterCondition> stateGreaterThan(
+    int? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'state',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<TaskBean, TaskBean, QAfterFilterCondition> stateLessThan(
+    int? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'state',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<TaskBean, TaskBean, QAfterFilterCondition> stateBetween(
+    int? lower,
+    int? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'state',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
   QueryBuilder<TaskBean, TaskBean, QAfterFilterCondition> titleIsNull() {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(const FilterCondition.isNull(
@@ -1723,6 +1801,18 @@ extension TaskBeanQuerySortBy on QueryBuilder<TaskBean, TaskBean, QSortBy> {
     });
   }
 
+  QueryBuilder<TaskBean, TaskBean, QAfterSortBy> sortByState() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'state', Sort.asc);
+    });
+  }
+
+  QueryBuilder<TaskBean, TaskBean, QAfterSortBy> sortByStateDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'state', Sort.desc);
+    });
+  }
+
   QueryBuilder<TaskBean, TaskBean, QAfterSortBy> sortByTitle() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'title', Sort.asc);
@@ -1774,6 +1864,18 @@ extension TaskBeanQuerySortThenBy
     });
   }
 
+  QueryBuilder<TaskBean, TaskBean, QAfterSortBy> thenByState() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'state', Sort.asc);
+    });
+  }
+
+  QueryBuilder<TaskBean, TaskBean, QAfterSortBy> thenByStateDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'state', Sort.desc);
+    });
+  }
+
   QueryBuilder<TaskBean, TaskBean, QAfterSortBy> thenByTitle() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'title', Sort.asc);
@@ -1809,6 +1911,12 @@ extension TaskBeanQueryWhereDistinct
     });
   }
 
+  QueryBuilder<TaskBean, TaskBean, QDistinct> distinctByState() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'state');
+    });
+  }
+
   QueryBuilder<TaskBean, TaskBean, QDistinct> distinctByTitle(
       {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
@@ -1841,6 +1949,12 @@ extension TaskBeanQueryProperty
   QueryBuilder<TaskBean, String?, QQueryOperations> persistenceIdProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'persistenceId');
+    });
+  }
+
+  QueryBuilder<TaskBean, int?, QQueryOperations> stateProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'state');
     });
   }
 

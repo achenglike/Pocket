@@ -19,11 +19,10 @@ class TaskRepositoryImpl extends TaskRepository {
   TaskRepositoryImpl(this.taskService, this.databaseService);
 
   @override
-  Future<DataState<List<Task>>> getTasks(PageRequest request) async {
+  Future<DataState<List<Task>>> getFinishTasks(PageRequest request) async {
     try {
-      var tasks =
-          await databaseService.tasks(request.page, request.pageSize);
-      return DataSuccess(taskBeansToTasks(taskService, tasks));
+      var tasks = await databaseService.tasks(request.page, request.pageSize, taskStateFinish);
+      return DataSuccess(await taskBeansToTasks(taskService, tasks));
     } on Exception catch (e, stacktrace) {
       logger.e(stacktrace);
       return DataFailed(e);
@@ -31,13 +30,17 @@ class TaskRepositoryImpl extends TaskRepository {
   }
 
   @override
-  StreamController<List<Task>> pendingTaskStream() {
-    return taskService.pendingTaskStream();
+  Stream<List<Task>> pendingTaskStream() {
+    return databaseService
+        .pendingTaskStream()
+        .asyncMap((event) => taskBeansToTasks(taskService, event));
   }
 
   @override
-  StreamController<List<Task>> failTaskStream() {
-    return taskService.failTaskStream();
+  Stream<List<Task>> failTaskStream() {
+    return databaseService
+        .failTaskStream()
+        .asyncMap((event) => taskBeansToTasks(taskService, event));
   }
 
   @override
@@ -61,8 +64,8 @@ class TaskRepositoryImpl extends TaskRepository {
   }
 
   @override
-  StreamController<TaskSize> taskSize() {
-    return taskService.taskCount();
+  Stream<TaskSize> taskSize() {
+    return databaseService.taskSize();
   }
 
   @override
@@ -97,8 +100,8 @@ class TaskRepositoryImpl extends TaskRepository {
   }
 }
 
-// todo refactor to load task sync, not by TaskService init load
-taskBeansToTasks(TaskService taskService, List<TaskBean> taskBeans) {
+Future<List<Task>> taskBeansToTasks(
+    TaskService taskService, List<TaskBean> taskBeans) {
   List<String> taskIds = taskBeans
       .map((e) => e.persistenceId)
       .where((element) => element != null)

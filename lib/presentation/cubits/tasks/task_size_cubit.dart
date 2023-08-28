@@ -10,7 +10,7 @@ class TaskSizeCubit extends Cubit<TaskSizeState> {
   final TaskRepository _taskRepository;
 
   TaskSizeCubit(this._taskRepository) : super(const TaskSizeInit()) {
-    _taskRepository.taskSize().stream.listen((event) {
+    _taskRepository.taskSize().listen((event) {
       emit(TaskSizeValue(taskSize: event));
     });
   }

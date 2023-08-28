@@ -22,6 +22,7 @@ extension TaskConverter on Task {
     return TaskBean()
       ..persistenceId = id
       ..title = title
+      ..state = state
       ..dueDate = DateTime.fromMillisecondsSinceEpoch(createTime);
   }
 }

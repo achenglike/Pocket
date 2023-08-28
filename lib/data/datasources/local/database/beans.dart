@@ -31,6 +31,8 @@ class TaskBean {
 
   DateTime? dueDate;
 
+  int? state;
+
   final tags = IsarLinks<TagBean>();
 
   @ignore

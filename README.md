@@ -13,7 +13,7 @@ Save your favorite content to Pocket.
 
 ## Roadmap
 
-* Add search feature.
+* update task state to db. remove task init load.
 * add two initial note.
 * Add theme switching.
 

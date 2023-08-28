@@ -15,8 +15,8 @@ class DatabaseRepositoryImpl extends DatabaseRepository {
   final TaskService _taskService;
 
   DatabaseRepositoryImpl(this._databaseService, this._taskService) {
-    _taskService.setAppendTaskCallback((task) {
-      _databaseService.addTask(task.toTaskBean());
+    _taskService.setUpdateTaskCallback((task) {
+      _databaseService.updateTask(task.toTaskBean());
     });
   }
 
@@ -48,7 +48,7 @@ class DatabaseRepositoryImpl extends DatabaseRepository {
     try {
       var tasks = await _databaseService.taskByTag(
           request.page, request.pageSize, request.tag);
-      var result = taskBeansToTasks(_taskService, tasks);
+      var result = await taskBeansToTasks(_taskService, tasks);
       return DataSuccess(result);
     } on Exception catch (e, stacktrace) {
       logger.e(stacktrace);
@@ -61,7 +61,7 @@ class DatabaseRepositoryImpl extends DatabaseRepository {
     try {
       var tasks = await _databaseService.searchTask(
           request.page, request.pageSize, request.search);
-      var result = taskBeansToTasks(_taskService, tasks);
+      var result = await taskBeansToTasks(_taskService, tasks);
       return DataSuccess(result);
     } on Exception catch (e, stacktrace) {
       logger.e(stacktrace);

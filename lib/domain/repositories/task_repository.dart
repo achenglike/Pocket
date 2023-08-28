@@ -7,7 +7,7 @@ import 'package:tuple/tuple.dart';
 import '../../utils/resources/data_state.dart';
 
 abstract class TaskRepository {
-  Future<DataState<List<Task>>> getTasks(PageRequest request);
+  Future<DataState<List<Task>>> getFinishTasks(PageRequest request);
 
   void commitTaskUrl(String url);
 
@@ -15,11 +15,11 @@ abstract class TaskRepository {
 
   StreamController<DownNow?> downNow();
 
-  StreamController<TaskSize> taskSize();
+  Stream<TaskSize> taskSize();
 
-  StreamController<List<Task>> pendingTaskStream();
+  Stream<List<Task>> pendingTaskStream();
 
-  StreamController<List<Task>> failTaskStream();
+  Stream<List<Task>> failTaskStream();
 
   StreamController<String?> urlParsing();
 
