@@ -124,11 +124,21 @@ class TaskDetailHtmlWidget extends HookWidget {
           16, MediaQuery.of(context).viewPadding.top, 16, 16),
       child: SingleChildScrollView(
         child: HtmlWidget(
-          _fixMediaUrl(),
+          _insertTitle(_fixMediaUrl()),
           textStyle: Theme.of(context).textTheme.bodyMedium,
         ),
       ),
     );
+  }
+
+  String _insertTitle(String content) {
+    var title = task.title;
+    var titleHtml = "<h2 style='padding-top: 40px; text-align: center;'>$title</h2>";
+    var index = content.indexOf("<body>");
+    if (index > 0) {
+      return content.replaceRange(index + 6, index + 6, titleHtml);
+    }
+    return content;
   }
 
   String _fixMediaUrl() {
