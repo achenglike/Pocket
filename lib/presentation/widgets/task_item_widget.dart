@@ -226,9 +226,9 @@ String _desc(Task task) {
 }
 
 String? _cover(Task task) {
-  return task.cover.isNotEmpty
+  return task.cover.isNotEmpty && File(task.cover).existsSync()
       ? task.cover
-      : task.images.firstWhereOrNull((e) => isImageUrl(e));
+      : task.images.firstWhereOrNull((e) => File(e).existsSync() && isImageUrl(e));
 }
 
 extension _StringX on String {

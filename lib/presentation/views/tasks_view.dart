@@ -4,7 +4,6 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:ionicons/ionicons.dart';
 import 'package:oktoast/oktoast.dart';
 import 'package:percent_indicator/circular_percent_indicator.dart';
@@ -19,10 +18,8 @@ import 'package:pocket/utils/extensions/scroll_controller_extensions.dart';
 import 'package:pocket/utils/string.dart';
 import 'package:shimmer/shimmer.dart';
 
-import '../../domain/models/task_model.dart';
 import '../cubits/tasks/task_size_cubit.dart';
 import '../cubits/tasks/tasks_state.dart';
-import '../widgets/task_item_widget.dart';
 import '../widgets/task_list_widget.dart';
 
 class TasksView extends HookWidget {

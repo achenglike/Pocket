@@ -9,7 +9,6 @@ import 'package:pocket/presentation/cubits/tasks/task_cubit.dart';
 import 'package:pocket/presentation/views/select_tag_view.dart';
 import 'package:pocket/presentation/widgets/task_detail_widget.dart';
 import 'package:pocket/utils/extensions/task_type_extensions.dart';
-import 'package:pocket/utils/logger.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../domain/models/task_model.dart';

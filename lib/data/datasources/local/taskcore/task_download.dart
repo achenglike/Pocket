@@ -29,7 +29,11 @@ Future<bool> download(
       // if already exist
       var file = "${taskFolder.path}/$name";
       if (!File(file).existsSync()) {
-        await _dio.download(task.cover, file, options: options);
+        try {
+          await _dio.download(task.cover, file, options: options);
+        } catch (e) {
+          logger.e("download cover error: $e");
+        }
       }
     }
   }
