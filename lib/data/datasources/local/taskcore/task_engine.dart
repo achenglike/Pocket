@@ -178,10 +178,11 @@ class TaskEngine {
       if (task.cover.isNotEmpty) {
         task.cover = TaskEngine().taskLocalMedias(task, [task.cover]).first;
       }
-      return task;
-    } else {
+    }
+    if (task == null) {
       throw Exception("task $taskId not found");
     }
+    return task;
   }
 
   List<String> taskLocalMedias(Task task, List<String> files) {

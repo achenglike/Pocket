@@ -12,8 +12,9 @@ class FailTasksCubit extends Cubit<FailTasksState> {
 
   FailTasksCubit(this._taskRepository) : super(const FailTasksInit()) {
     _taskRepository.failTaskStream().listen((event) {
-      logger.e("find fail tasks: $event");
       emit(FailTasksValue(tasks: event));
+    }, onError: (e) {
+      logger.e(e);
     });
   }
 }

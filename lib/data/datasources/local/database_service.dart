@@ -49,7 +49,11 @@ class DatabaseService {
   }
 
   Stream<List<TaskBean>> failTaskStream() {
-    return _isar.taskBeans.where().filter().stateEqualTo(taskStateFail).watch(fireImmediately: true);
+    return _isar.taskBeans
+        .where()
+        .filter()
+        .stateEqualTo(taskStateFail)
+        .watch(fireImmediately: true);
   }
 
   Stream<List<TaskBean>> pendingTaskStream() {
