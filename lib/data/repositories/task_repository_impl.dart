@@ -19,9 +19,9 @@ class TaskRepositoryImpl extends TaskRepository {
   TaskRepositoryImpl(this.taskService, this.databaseService);
 
   @override
-  Future<DataState<List<Task>>> getFinishTasks(PageRequest request) async {
+  Future<DataState<List<Task>>> getFinishTasks(TaskListRequest request) async {
     try {
-      var tasks = await databaseService.tasks(request.page, request.pageSize, taskStateFinish);
+      var tasks = await databaseService.tasks(request.prevId, request.pageSize, taskStateFinish);
       return DataSuccess(await taskBeansToTasks(taskService, tasks));
     } on Exception catch (e, stacktrace) {
       logger.e(stacktrace);

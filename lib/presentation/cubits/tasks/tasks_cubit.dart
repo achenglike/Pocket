@@ -12,20 +12,20 @@ class TasksCubit extends BaseCubit<TasksState, List<Task>> {
 
   TasksCubit(this._taskRepository) : super(const TasksLoading(), []);
 
-  int _page = 0;
+  String? _prev;
 
   Future<void> getSuccessTasks() async {
     if (isBusy) return;
     if (state is TasksSuccess && state.noMoreData) return;
     await run(() async {
       final DataState<List<Task>> response = await _taskRepository
-          .getFinishTasks(PageRequest(_page, defaultPageSize));
+          .getFinishTasks(TaskListRequest(_prev, defaultPageSize));
       if (response is DataSuccess) {
         final tasks = response.data;
         final noMoreData = (tasks?.length ?? 0) < defaultPageSize;
 
         data.addAll(tasks ?? []);
-        _page++;
+        _prev = data.isEmpty ? null : data.last.id;
         emit(TasksSuccess(tasks: data, noMoreData: noMoreData));
       } else if (response is DataFailed) {
         emit(TasksFailed(error: response.error));
@@ -36,7 +36,7 @@ class TasksCubit extends BaseCubit<TasksState, List<Task>> {
   Future<void> refresh() async {
     if (isBusy) return;
     data.clear();
-    _page = 0;
+    _prev = null;
     emit(const TasksLoading());
     await getSuccessTasks();
   }
@@ -47,6 +47,9 @@ class TasksCubit extends BaseCubit<TasksState, List<Task>> {
 
   void removeTask(Task task) {
     data.remove(task);
+    if (_prev == task.id) {
+      _prev = data.isEmpty ? null : data.last.id;
+    }
     emit(const TasksLoading());
     emit(TasksSuccess(tasks: [...data], noMoreData: state.noMoreData));
     _taskRepository.removeTask(task);

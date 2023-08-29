@@ -7,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:pocket/data/datasources/local/database/beans.dart';
 import 'package:pocket/domain/models/tag_model.dart';
 import 'package:pocket/domain/models/task_model.dart';
+import 'package:pocket/utils/logger.dart';
 
 class DatabaseService {
   final Isar _isar;
@@ -138,14 +139,31 @@ class DatabaseService {
         .findAll();
   }
 
-  Future<List<TaskBean>> tasks(int page, int count, int state) {
-    return _isar.taskBeans
-        .filter()
-        .stateEqualTo(state)
-        .sortByDueDateDesc()
-        .offset(page * count)
-        .limit(count)
-        .findAll();
+  Future<List<TaskBean>> tasks(String? taskId, int count, int state) async {
+    if (taskId != null) {
+      final anchor = await _isar.taskBeans
+          .where()
+          .filter()
+          .persistenceIdEqualTo(taskId)
+          .findFirst();
+      if (anchor == null || anchor.dueDate == null) {
+        throw Exception("task not found");
+      }
+      return _isar.taskBeans
+          .filter()
+          .stateEqualTo(state)
+          .dueDateLessThan(anchor.dueDate)
+          .sortByDueDateDesc()
+          .limit(count)
+          .findAll();
+    } else {
+      return _isar.taskBeans
+          .filter()
+          .stateEqualTo(state)
+          .sortByDueDateDesc()
+          .limit(count)
+          .findAll();
+    }
   }
 
   Future<List<TaskBean>> searchTask(int page, int count, String word) {

@@ -7,6 +7,13 @@ class PageRequest {
   PageRequest(this.page, this.pageSize);
 }
 
+class TaskListRequest {
+  final String? prevId;
+  final int pageSize;
+
+  TaskListRequest(this.prevId, this.pageSize);
+}
+
 class TagTaskListRequest {
   final int page;
   final int pageSize;

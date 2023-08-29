@@ -7,7 +7,7 @@ import 'package:tuple/tuple.dart';
 import '../../utils/resources/data_state.dart';
 
 abstract class TaskRepository {
-  Future<DataState<List<Task>>> getFinishTasks(PageRequest request);
+  Future<DataState<List<Task>>> getFinishTasks(TaskListRequest request);
 
   void commitTaskUrl(String url);
 
