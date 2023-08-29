@@ -80,8 +80,12 @@ class TaskRepositoryImpl extends TaskRepository {
 
   @override
   Future<void> removeTask(Task task) async {
-    await databaseService.taskUpdateTags(task.toTaskBean(), []);
-    return taskService.removeTask(task);
+    bool removed = await databaseService.taskDelete(task.toTaskBean());
+    if (removed) {
+      return taskService.removeTask(task);
+    } else {
+      throw Exception("remove task failed");
+    }
   }
 
   @override

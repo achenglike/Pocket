@@ -80,7 +80,11 @@ class SpiderCutBrowser {
             getArticle();
           """;
           var result = await controller.evaluateJavascript(source: source);
-          _completer.complete(CutData(url?.toString() ?? "", result['title'], result['content']));
+          var title = result['title'].toString();
+          if (title.isEmpty) {
+            title = await controller.getTitle() ?? "";
+          }
+          _completer.complete(CutData(url?.toString() ?? "", title, result['content']));
         },
         onLoadError: (controller, url, code, message) async {
           logger.d("onLoadError: $message");

@@ -85,6 +85,12 @@ class DatabaseService {
     return;
   }
 
+  Future<bool> taskDelete(TaskBean taskBean) async {
+    return await _isar.writeTxn(() async {
+      return await _isar.taskBeans.delete(taskBean.isarId);
+    });
+  }
+
   Future<void> taskUpdateTags(TaskBean taskBean, List<TagBean> list) async {
     final saved = await _isar.taskBeans
         .where()
