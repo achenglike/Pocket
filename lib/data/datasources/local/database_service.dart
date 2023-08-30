@@ -166,6 +166,17 @@ class DatabaseService {
     }
   }
 
+  Future<List<TaskBean>> getUnFinishTask() {
+    return _isar.taskBeans
+        .filter()
+        .stateEqualTo(taskStateWaiting)
+        .or()
+        .stateEqualTo(taskStateLoading)
+        .or()
+        .stateEqualTo(taskStateFail)
+        .findAll();
+  }
+
   Future<List<TaskBean>> searchTask(int page, int count, String word) {
     return _isar.taskBeans
         .where()

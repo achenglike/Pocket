@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_js/flutter_js.dart';
@@ -7,8 +6,16 @@ import 'package:pocket/data/datasources/local/spider/spider_browser.dart';
 import 'package:pocket/data/datasources/local/spider/spider_resouce.dart';
 import 'package:pocket/domain/models/spider_model.dart';
 import 'package:pocket/utils/logger.dart';
+import 'package:tuple/tuple.dart';
+
+import 'spider/spider_engine.dart';
 
 class SpiderService {
+
+  SpiderService() {
+    SpiderEngine();
+  }
+
   Future<void> updateSpiderSource(String url) =>
       SpiderResource().updateSpiderSource(url);
 
@@ -30,6 +37,30 @@ class SpiderService {
 
   Future<void> updateSpiderScript(SpiderScript script) {
     return SpiderResource().saveSpiderScript(script);
+  }
+
+  setParseResultCallback(ParseResultCall callback) {
+    SpiderEngine().parseResultCall = callback;
+  }
+
+  StreamController<String?> urlParsing() {
+    return SpiderEngine().spiderParsing;
+  }
+
+  void commitTaskUrl(String url) {
+    SpiderEngine().process(url);
+  }
+
+  StreamController<Tuple2<List<String>, List<String>>> pendingUrlStream() {
+    return SpiderEngine().pendingUrlStream();
+  }
+
+  void removeUrl(String url) {
+    SpiderEngine().removeUrl(url);
+  }
+
+  void retryUrl(String url) {
+    SpiderEngine().retryUrl(url);
   }
 
   Future<HtmlData> getUrlContent(String url) async {

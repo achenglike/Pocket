@@ -84,12 +84,12 @@ class MyApp extends StatelessWidget {
         ),
         BlocProvider(
           create: (context) => UrlParsingCubit(
-            locator<TaskRepository>(),
+            locator<SpiderRepository>(),
           ),
         ),
         BlocProvider(
           create: (context) => PreUrlCubit(
-            locator<TaskRepository>(),
+            locator<SpiderRepository>(),
           ),
         ),
         BlocProvider(

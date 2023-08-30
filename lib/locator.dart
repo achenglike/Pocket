@@ -33,6 +33,6 @@ Future<void> initializeDependencies() async {
   );
 
   locator.registerSingleton<DatabaseRepository>(
-    DatabaseRepositoryImpl(locator<DatabaseService>(), locator<TaskService>()),
+    DatabaseRepositoryImpl(locator<DatabaseService>(), locator<TaskService>(), locator<SpiderService>()),
   );
 }

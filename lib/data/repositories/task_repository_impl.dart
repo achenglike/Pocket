@@ -7,7 +7,6 @@ import 'package:pocket/domain/models/task_model.dart';
 import 'package:pocket/domain/repositories/task_repository.dart';
 import 'package:pocket/utils/logger.dart';
 import 'package:pocket/utils/resources/data_state.dart';
-import 'package:tuple/tuple.dart';
 
 import '../datasources/local/database/beans.dart';
 import '../datasources/local/database_service.dart';
@@ -44,11 +43,6 @@ class TaskRepositoryImpl extends TaskRepository {
   }
 
   @override
-  void commitTaskUrl(String url) {
-    taskService.commitTaskUrl(url);
-  }
-
-  @override
   Future<DataState<Task>> taskDetail(String id) async {
     try {
       var task = await taskService.taskDetail(id);
@@ -69,16 +63,6 @@ class TaskRepositoryImpl extends TaskRepository {
   }
 
   @override
-  StreamController<String?> urlParsing() {
-    return taskService.urlParsing();
-  }
-
-  @override
-  StreamController<Tuple2<List<String>, List<String>>> pendingUrlStream() {
-    return taskService.pendingUrlStream();
-  }
-
-  @override
   Future<void> removeTask(Task task) async {
     bool removed = await databaseService.taskDelete(task.toTaskBean());
     if (removed) {
@@ -91,16 +75,6 @@ class TaskRepositoryImpl extends TaskRepository {
   @override
   void retryTask(Task task) {
     return taskService.retryTask(task);
-  }
-
-  @override
-  void removeUrl(String url) {
-    return taskService.removeUrl(url);
-  }
-
-  @override
-  void retryUrl(String url) {
-    return taskService.retryUrl(url);
   }
 }
 

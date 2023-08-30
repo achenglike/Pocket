@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:tuple/tuple.dart';
+
 import '../../data/datasources/local/spider/spider_browser.dart';
 import '../../utils/resources/data_state.dart';
 import '../models/spider_model.dart';
@@ -14,6 +16,16 @@ abstract class SpiderRepository {
   Future<void> updateSpiderScript(SpiderScript script);
 
   Future<void> installSpiderScript(SpiderScript script);
+
+  StreamController<String?> urlParsing();
+
+  void commitTaskUrl(String url);
+
+  StreamController<Tuple2<List<String>, List<String>>> pendingUrlStream();
+
+  void removeUrl(String url);
+
+  void retryUrl(String url);
 
   Future<HtmlData> getUrlContent(String url);
 

@@ -41,10 +41,6 @@ class TasksCubit extends BaseCubit<TasksState, List<Task>> {
     await getSuccessTasks();
   }
 
-  void commitTaskUrl(String url) {
-    _taskRepository.commitTaskUrl(url);
-  }
-
   void removeTask(Task task) {
     data.remove(task);
     if (_prev == task.id) {

@@ -121,7 +121,7 @@ class TasksView extends HookWidget {
           } else {
             bool? collect = await _showConfirmDialog(context, info);
             if (collect == true) {
-              tasksCubit.commitTaskUrl(url);
+              BlocProvider.of<UrlParsingCubit>(context).commitTaskUrl(url);
               showToast('collect to task');
             }
           }

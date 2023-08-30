@@ -9,8 +9,6 @@ import '../../utils/resources/data_state.dart';
 abstract class TaskRepository {
   Future<DataState<List<Task>>> getFinishTasks(TaskListRequest request);
 
-  void commitTaskUrl(String url);
-
   Future<DataState<Task>> taskDetail(String id);
 
   StreamController<DownNow?> downNow();
@@ -21,15 +19,7 @@ abstract class TaskRepository {
 
   Stream<List<Task>> failTaskStream();
 
-  StreamController<String?> urlParsing();
-
-  StreamController<Tuple2<List<String>, List<String>>> pendingUrlStream();
-
   Future<void> removeTask(Task task);
 
   void retryTask(Task task);
-
-  void removeUrl(String url);
-
-  void retryUrl(String url);
 }

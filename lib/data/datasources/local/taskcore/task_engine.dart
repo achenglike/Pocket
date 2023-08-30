@@ -24,25 +24,12 @@ class TaskEngine {
   Completer<void>? _taskCompletion;
   UpdateTaskCall? updateTaskCall;
 
-  TaskEngine._internal();
-
-  Future<void> init() async {
-    var directory = await getApplicationSupportDirectory();
-    _taskFolder = Directory(directory.path + "/" + _taskFolderSub);
-    await _taskFolder.create(recursive: true);
-    // load tasks from local storage
-    var paths = _taskFolder.listSync().map((e) => e.path);
-    await Future.forEach<String>(paths, (path) async {
-      var task = await _readTaskConfig(path);
-      if (task != null) {
-        // todo 从数据库中读取任务状态
-        if (task.state != taskStateFinish) {
-          pendingTasks.add(task);
-        }
-      }
+  TaskEngine._internal() {
+    getApplicationSupportDirectory().then((directory) {
+      _taskFolder = Directory(directory.path + "/" + _taskFolderSub);
+      _taskFolder.createSync(recursive: true);
+      _startProcessing();
     });
-    pendingTasks.sort((a, b) => b.createTime.compareTo(a.createTime));
-    _startProcessing();
   }
 
   Future<void> _startProcessing() async {
@@ -78,21 +65,16 @@ class TaskEngine {
 
   static late final TaskEngine _instance = TaskEngine._internal();
 
-  Future<bool> appendTask(
-      String url, String redirectUrl, String title, String content,
-      {bool richText = false,
-      String cover = "",
-      List<String> images = const [],
-      List<String> videos = const [],
-      List<String> files = const []}) async {
-    // 1 create task
-    Task task = newTask(url, redirectUrl, title, content,
-        cover: cover,
-        richText: richText,
-        images: images,
-        videos: videos,
-        files: files);
-    // 2 create task local config
+  startPendingTasks(List<Task> tasks) {
+    pendingTasks.addAll(tasks);
+    pendingTasks.sort((a, b) => b.createTime.compareTo(a.createTime));
+    if (_taskCompletion != null && !_taskCompletion!.isCompleted) {
+      _taskCompletion?.complete();
+    }
+    logger.i("insert pending tasks length: ${tasks.length}");
+  }
+
+  Future<bool> appendNewTask(Task task) async {
     var localSuccess = await _updateConfigLocal(task);
     if (!localSuccess) {
       return false;
@@ -103,7 +85,7 @@ class TaskEngine {
     if (_taskCompletion != null && !_taskCompletion!.isCompleted) {
       _taskCompletion?.complete();
     }
-    logger.i("insert task: $title, complete completer");
+    logger.i("insert task: ${task.title}, complete completer");
     return true;
   }
 

@@ -9,17 +9,20 @@ import 'package:pocket/data/datasources/local/spider/spider_cut_browser.dart';
 import 'package:pocket/data/datasources/local/spider/spider_queue.dart';
 import 'package:pocket/data/datasources/local/spider/spider_resouce.dart';
 import 'package:pocket/domain/models/spider_model.dart';
-import 'package:pocket/data/datasources/local/taskcore/task_engine.dart';
+import 'package:pocket/domain/models/task_model.dart';
 import 'package:pocket/utils/logger.dart';
 import 'package:tuple/tuple.dart';
 
 import '../../../../utils/html.dart';
+
+typedef ParseResultCall = void Function(Task task);
 
 class SpiderEngine {
   StreamController<String?> spiderParsing = StreamController();
   late final JavascriptRuntime _jsRuntime = getJavascriptRuntime();
   final List<Regex2JS> _regex2JSs = [];
   late final SpiderQueue _queue;
+  ParseResultCall? parseResultCall;
 
   SpiderEngine._internal() {
     _init()
@@ -36,7 +39,8 @@ class SpiderEngine {
       await Future.forEach<SpiderScript>(scripts, (node) async {
         var localPath = node.localPath;
         if (localPath != null) {
-          await _loadJS(RegExp(node.triggerRegex), node.localPath!, node.entryMethod);
+          await _loadJS(
+              RegExp(node.triggerRegex), node.localPath!, node.entryMethod);
         }
       });
     });
@@ -58,21 +62,22 @@ class SpiderEngine {
           logger.d(promiseResolved.stringResult);
           var map = jsonDecode(promiseResolved.stringResult);
           //  {"title":"","description":"","richText": false, "cover":"", "media":["","",""]}
-          TaskEngine().appendTask(url, data.redirectUrl, map["title"], map["description"],
-              richText: map["richText"] ?? false,
-              cover: map["cover"] ?? "",
-              images: map["imgs"]?.map<String>((element) {
-                    return element.toString();
-                  }).toList() ??
-                  [],
-              videos: map["videos"]?.map<String>((element) {
-                    return element.toString();
-                  }).toList() ??
-                  [],
-              files: map["files"]?.map<String>((element) {
-                    return element.toString();
-                  }).toList() ??
-                  []);
+          parseResultCall?.call(
+              newTask(url, data.redirectUrl, map["title"], map["description"],
+                  richText: map["richText"] ?? false,
+                  cover: map["cover"] ?? "",
+                  images: map["imgs"]?.map<String>((element) {
+                        return element.toString();
+                      }).toList() ??
+                      [],
+                  videos: map["videos"]?.map<String>((element) {
+                        return element.toString();
+                      }).toList() ??
+                      [],
+                  files: map["files"]?.map<String>((element) {
+                        return element.toString();
+                      }).toList() ??
+                      []));
           processed = true;
           break;
         }
@@ -89,12 +94,13 @@ class SpiderEngine {
         for (var element in [...images, ...videos]) {
           htmlContent = htmlContent.replaceAll(
               element, "./${getFileNameFromUrl(element)}");
-          htmlContent = htmlContent.replaceAll(
-              element.replaceAll("&", "&amp;"), "./${getFileNameFromUrl(element)}");
+          htmlContent = htmlContent.replaceAll(element.replaceAll("&", "&amp;"),
+              "./${getFileNameFromUrl(element)}");
           logger.d(element.replaceAll("&", "&amp;"));
         }
-        TaskEngine()
-            .appendTask(url, cutData.redirectUrl, cutData.title, htmlContent, richText: true, images: images, videos: videos);
+        parseResultCall?.call(newTask(
+            url, cutData.redirectUrl, cutData.title, htmlContent,
+            richText: true, images: images, videos: videos));
       }
       spiderParsing.add(null);
     });

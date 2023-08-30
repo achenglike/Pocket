@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:pocket/domain/models/spider_model.dart';
 import 'package:pocket/domain/repositories/spider_repository.dart';
+import 'package:tuple/tuple.dart';
 
 import '../../utils/logger.dart';
 import '../../utils/resources/data_state.dart';
@@ -51,6 +52,31 @@ class SpiderRepositoryImpl extends SpiderRepository {
   @override
   Future<void> updateSpiderScript(SpiderScript script) {
     return spiderService.updateSpiderScript(script);
+  }
+
+  @override
+  StreamController<String?> urlParsing() {
+    return spiderService.urlParsing();
+  }
+
+  @override
+  void commitTaskUrl(String url) {
+    spiderService.commitTaskUrl(url);
+  }
+
+  @override
+  StreamController<Tuple2<List<String>, List<String>>> pendingUrlStream() {
+    return spiderService.pendingUrlStream();
+  }
+
+  @override
+  void removeUrl(String url) {
+    return spiderService.removeUrl(url);
+  }
+
+  @override
+  void retryUrl(String url) {
+    return spiderService.retryUrl(url);
   }
 
   @override

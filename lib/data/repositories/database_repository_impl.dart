@@ -1,5 +1,6 @@
 import 'package:pocket/data/datasources/local/database/convert/bean_convert.dart';
 import 'package:pocket/data/datasources/local/database_service.dart';
+import 'package:pocket/data/datasources/local/spider_service.dart';
 import 'package:pocket/data/datasources/local/task_service.dart';
 import 'package:pocket/data/repositories/task_repository_impl.dart';
 import 'package:pocket/domain/models/requests/task_list_request.dart';
@@ -13,11 +14,21 @@ import 'package:pocket/utils/resources/data_state.dart';
 class DatabaseRepositoryImpl extends DatabaseRepository {
   final DatabaseService _databaseService;
   final TaskService _taskService;
+  final SpiderService _spiderService;
 
-  DatabaseRepositoryImpl(this._databaseService, this._taskService) {
+  DatabaseRepositoryImpl(this._databaseService, this._taskService, this._spiderService) {
     _taskService.setUpdateTaskCallback((task) {
       _databaseService.updateTask(task.toTaskBean());
     });
+    _spiderService.setParseResultCallback((task) async {
+      await _databaseService.updateTask(task.toTaskBean());
+      await _taskService.appendNewTask(task);
+    });
+    // resume pending task
+    _databaseService
+        .getUnFinishTask()
+        .then((taskBeans) => taskBeansToTasks(_taskService, taskBeans))
+        .then((tasks) => _taskService.startPendingTasks(tasks));
   }
 
   @override
