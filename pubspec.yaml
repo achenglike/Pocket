@@ -107,6 +107,8 @@ dependencies:
   jieba_flutter: 0.1.1
   # async lib BSD-3-Clause
   async: 2.11.0
+  # front background observe MIT
+  flutter_fgbg: 0.3.0
 
   # Icons
   ionicons: 0.2.2

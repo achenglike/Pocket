@@ -11,6 +11,7 @@ import 'package:oktoast/oktoast.dart';
 import 'package:pocket/domain/repositories/tag_repository.dart';
 import 'package:pocket/domain/repositories/spider_repository.dart';
 import 'package:pocket/domain/repositories/task_repository.dart';
+import 'package:pocket/presentation/cubits/clipboard/clipboard_cubit.dart';
 import 'package:pocket/presentation/cubits/spider/spiders_local_cubit.dart';
 import 'package:pocket/presentation/cubits/spider/spiders_net_cubit.dart';
 import 'package:pocket/presentation/cubits/spider/url_content_cubit.dart';
@@ -29,7 +30,6 @@ import 'package:pocket/utils/constants/color.dart';
 
 import 'config/application.dart';
 import 'config/routes.dart';
-import 'config/themes/app_theme.dart';
 import 'locator.dart';
 
 void main() async {
@@ -52,6 +52,9 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
+        BlocProvider(
+          create: (context) => ClipboardCubit(),
+        ),
         BlocProvider(
           create: (context) => TasksCubit(
             locator<TaskRepository>(),

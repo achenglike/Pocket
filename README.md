@@ -13,7 +13,8 @@ Save your favorite content to Pocket.
 
 ## Roadmap
 
-* update task state to db. remove task init load.
+* task cover snapshot size
+* media url data add header option
 * add two initial note.
 * Add theme switching.
 

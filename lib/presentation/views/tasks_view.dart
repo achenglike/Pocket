@@ -20,6 +20,7 @@ import 'package:shimmer/shimmer.dart';
 
 import '../cubits/tasks/task_size_cubit.dart';
 import '../cubits/tasks/tasks_state.dart';
+import '../widgets/clipboard_listen_widget.dart';
 import '../widgets/task_list_widget.dart';
 
 class TasksView extends HookWidget {
@@ -119,11 +120,12 @@ class TasksView extends HookWidget {
           if (url == null) {
             showToast('extract url fail');
           } else {
-            bool? collect = await _showConfirmDialog(context, info);
-            if (collect == true) {
-              BlocProvider.of<UrlParsingCubit>(context).commitTaskUrl(url);
-              showToast('collect to task');
-            }
+            confirmCollect(context, info, url);
+            // bool? collect = await _showConfirmDialog(context, info);
+            // if (collect == true) {
+            //   BlocProvider.of<UrlParsingCubit>(context).commitTaskUrl(url);
+            //   showToast('collect to task');
+            // }
           }
         },
         tooltip: 'Increment',

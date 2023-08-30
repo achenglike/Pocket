@@ -9,12 +9,13 @@ import 'package:pocket/presentation/views/photo_view.dart';
 import 'package:pocket/presentation/views/search_view.dart';
 import 'package:pocket/presentation/views/spiders_view.dart';
 import 'package:pocket/presentation/views/task_view.dart';
+import 'package:pocket/presentation/views/tasks_view.dart';
+import 'package:pocket/presentation/widgets/clipboard_listen_widget.dart';
 
-import '../presentation/views/tasks_view.dart';
 
 var rootHandler = Handler(
     handlerFunc: (BuildContext? context, Map<String, List<String>> params) {
-  return TasksView();
+  return ClipboardListenWidget(TasksView());
 });
 
 var tagTasksHandler = Handler(
