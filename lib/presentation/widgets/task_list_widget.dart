@@ -5,15 +5,17 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:pocket/config/application.dart';
 import 'package:pocket/domain/models/task_model.dart';
+import 'package:pocket/presentation/models/task_view_model.dart';
 
 import '../cubits/tasks/tasks_cubit.dart';
 import 'task_item_widget.dart';
 
 Widget taskGridView(
   ScrollController scrollController,
-  List<Task> tasks,
+  List<TaskView> tasks,
   bool noMoreData,
   Future<void> Function() onRefresh,
+  { bool removable = false}
 ) {
   return Stack(
     children: [
@@ -47,6 +49,9 @@ Widget taskGridView(
                             transition: TransitionType.inFromRight)
                       },
                       onLongPressed: (e) {
+                        if (!removable) {
+                          return;
+                        }
                         showDialog(
                             context: context,
                             builder: (BuildContext context) {

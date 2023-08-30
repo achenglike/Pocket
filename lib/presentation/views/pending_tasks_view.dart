@@ -9,7 +9,6 @@ import 'package:pocket/presentation/widgets/task_item_widget.dart';
 import 'package:pocket/presentation/widgets/url_item_widget.dart';
 
 import '../../domain/models/task_model.dart';
-import '../cubits/tasks/tasks_cubit.dart';
 
 class PendingTasksView extends HookWidget {
   const PendingTasksView({super.key});
@@ -119,7 +118,7 @@ class PendingTasksView extends HookWidget {
                 task: item,
                 fail: false,
                 onRemove: (e) => {
-                  BlocProvider.of<TasksCubit>(context).removeTask(e),
+                  BlocProvider.of<PendingTasksCubit>(context).removeTask(e),
                 },
               );
             },
@@ -170,10 +169,10 @@ class PendingTasksView extends HookWidget {
                 task: item,
                 fail: true,
                 onRemove: (e) => {
-                  BlocProvider.of<TasksCubit>(context).removeTask(e),
+                  BlocProvider.of<PendingTasksCubit>(context).removeTask(e),
                 },
                 onRetry: (e) => {
-                  BlocProvider.of<TasksCubit>(context).retryTask(e),
+                  BlocProvider.of<PendingTasksCubit>(context).retryTask(e),
                 }
               );
             },

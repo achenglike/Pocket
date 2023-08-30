@@ -5,9 +5,10 @@ import 'package:pocket/presentation/cubits/base/base_cubit.dart';
 
 import '../../../domain/models/task_model.dart';
 import '../../../utils/resources/data_state.dart';
+import '../../models/task_view_model.dart';
 import 'tasks_state.dart';
 
-class TagTasksCubit extends BaseCubit<TasksState, List<Task>> {
+class TagTasksCubit extends BaseCubit<TasksState, List<TaskView>> {
   final TaskRepository _taskRepository;
   final defaultPageSize = 20;
 
@@ -27,10 +28,10 @@ class TagTasksCubit extends BaseCubit<TasksState, List<Task>> {
       final DataState<List<Task>> response = await _taskRepository
           .taskByTag(TagTaskListRequest(_page, defaultPageSize, tag: tag));
       if (response is DataSuccess) {
-        final tasks = response.data;
-        final noMoreData = (tasks?.length ?? 0) < defaultPageSize;
+        final tasks = await from(response.data ?? []);
+        final noMoreData = tasks.length < defaultPageSize;
 
-        data.addAll(tasks ?? []);
+        data.addAll(tasks);
         _page++;
         emit(TasksSuccess(tasks: data, noMoreData: noMoreData));
       } else if (response is DataFailed) {
@@ -43,7 +44,6 @@ class TagTasksCubit extends BaseCubit<TasksState, List<Task>> {
     if (isBusy) return;
     data.clear();
     _page = 0;
-    emit(const TasksLoading());
     await getTagTasks();
   }
 }

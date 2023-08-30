@@ -106,6 +106,7 @@ class TasksView extends HookWidget {
                 () async {
                   await tasksCubit.refresh();
                 },
+                removable: true
               );
 
             default:

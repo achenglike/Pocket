@@ -17,4 +17,12 @@ class PendingTasksCubit extends Cubit<PendingTasksState> {
       logger.e(e);
     });
   }
+
+  void removeTask(Task task) {
+    _taskRepository.removeTask(task);
+  }
+
+  retryTask(Task task) {
+    _taskRepository.retryTask(task);
+  }
 }

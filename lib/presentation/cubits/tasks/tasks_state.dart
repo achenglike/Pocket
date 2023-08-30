@@ -1,9 +1,9 @@
 
 import 'package:equatable/equatable.dart';
-import 'package:pocket/domain/models/task_model.dart';
+import 'package:pocket/presentation/models/task_view_model.dart';
 
 abstract class TasksState extends Equatable {
-  final List<Task> tasks;
+  final List<TaskView> tasks;
   final bool noMoreData;
   final Exception? error;
 

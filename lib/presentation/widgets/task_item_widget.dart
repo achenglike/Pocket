@@ -7,15 +7,16 @@ import 'package:flutter_js/quickjs/ffi.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:intl/intl.dart';
 import 'package:percent_indicator/linear_percent_indicator.dart';
+import 'package:pocket/presentation/models/task_view_model.dart';
 import 'package:pocket/utils/string.dart';
 
 import '../../domain/models/task_model.dart';
 import '../cubits/tasks/task_download_cubit.dart';
 
 class TaskGridItemWidget extends HookWidget {
-  final Task task;
-  final void Function(Task task)? onTaskPressed;
-  final void Function(Task task)? onLongPressed;
+  final TaskView task;
+  final void Function(TaskView task)? onTaskPressed;
+  final void Function(TaskView task)? onLongPressed;
 
   const TaskGridItemWidget({
     Key? key,
@@ -33,7 +34,7 @@ class TaskGridItemWidget extends HookWidget {
       child: Card(
         child: Column(
           children: [
-            if (_cover(task) != null)
+            if (task.cover != null)
               ClipRRect(
                 borderRadius: const BorderRadius.only(
                     topLeft: Radius.circular(12.0),
@@ -42,17 +43,22 @@ class TaskGridItemWidget extends HookWidget {
                   decoration: BoxDecoration(
                     color: Theme.of(context).colorScheme.surface,
                   ),
-                  child: Image.file(
-                    File(_cover(task) ?? ''),
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) {
-                      return const Center(
-                        child: Text(
-                          '404\nNOT FOUND',
-                          textAlign: TextAlign.center,
-                        ),
-                      );
-                    },
+                  child: AspectRatio(
+                    aspectRatio: task.coverHeight <= 0
+                        ? 16.0 / 9.0
+                        : task.coverWidth / task.coverHeight,
+                    child: Image.file(
+                      File(task.cover ?? ''),
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) {
+                        return const Center(
+                          child: Text(
+                            '404\nNOT FOUND',
+                            textAlign: TextAlign.center,
+                          ),
+                        );
+                      },
+                    ),
                   ),
                 ),
               ),

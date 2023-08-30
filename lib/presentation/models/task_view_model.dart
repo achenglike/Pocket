@@ -1,0 +1,64 @@
+import 'dart:io';
+
+import 'package:flutter/cupertino.dart';
+import 'package:flutter_js/quickjs/ffi.dart';
+import 'package:image_size_getter/file_input.dart';
+import 'package:image_size_getter/image_size_getter.dart';
+import 'package:intl/intl.dart';
+import 'package:pocket/domain/models/task_model.dart';
+import 'package:pocket/utils/logger.dart';
+import 'package:pocket/utils/string.dart';
+
+class TaskView {
+  final Task task;
+  int coverWidth = 0;
+  int coverHeight = 0;
+
+  TaskView._internal(this.task);
+
+  String get id {
+    return task.id;
+  }
+
+  String get title {
+    return task.title;
+  }
+
+  String get desc {
+    return task.richText ? task.content.sample() : task.content.sample();
+  }
+
+  String get createTime {
+    return fmtTime(task.createTime);
+  }
+
+  String? get cover {
+    return task.cover.isNotEmpty && File(task.cover).existsSync()
+        ? task.cover
+        : task.images
+            .firstWhereOrNull((e) => File(e).existsSync() && isImageUrl(e));
+  }
+}
+
+Future<TaskView> _from(Task task) async {
+  var result = TaskView._internal(task);
+  var cover = result.cover;
+  if (cover != null) {
+    // read image size
+    var size = ImageSizeGetter.getSize(FileInput(File(cover)));
+    result
+      ..coverHeight = size.height
+      ..coverWidth = size.width;
+  }
+  return result;
+}
+
+Future<List<TaskView>> from(List<Task> tasks) async {
+  return await Future.wait(tasks.map((i) => _from(i)));
+}
+
+extension _StringX on String {
+  String sample() {
+    return Bidi.stripHtmlIfNeeded(this).trimLeft();
+  }
+}

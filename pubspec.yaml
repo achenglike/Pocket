@@ -109,6 +109,8 @@ dependencies:
   async: 2.11.0
   # front background observe MIT
   flutter_fgbg: 0.3.0
+  # image get size only Apache-2.0
+  image_size_getter: 2.1.2
 
   # Icons
   ionicons: 0.2.2
