@@ -45,4 +45,10 @@ class SearchTasksCubit extends BaseCubit<TasksState, List<Task>> {
     emit(const TasksLoading());
     await getTagTasks();
   }
+
+  Future<void> reset() async {
+    data.clear();
+    _page = 0;
+    emit(const TasksLoading());
+  }
 }

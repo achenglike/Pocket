@@ -16,17 +16,21 @@ class SearchView extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tasksCubit = BlocProvider.of<SearchTasksCubit>(context);
-    final scrollController = useMemoized(() => ScrollController(), []);
-    final editController = useTextEditingController();
+    final _tasksCubit = BlocProvider.of<SearchTasksCubit>(context);
+    final _scrollController = useMemoized(() => ScrollController(), []);
+    final _editController = useTextEditingController();
+    final _focus = useState(true);
 
     useEffect(() {
-      scrollController.onScrollEndsListener(() {
-        tasksCubit.getTagTasks();
+      _scrollController.onScrollEndsListener(() {
+        _tasksCubit.getTagTasks();
       });
 
-      return scrollController.dispose;
-    }, [scrollController]);
+      return () {
+        _tasksCubit.reset();
+        _scrollController.dispose();
+      };
+    }, [_scrollController]);
 
     return Scaffold(
       key: scaffoldKey,
@@ -42,15 +46,20 @@ class SearchView extends HookWidget {
               color: Colors.grey[200],
             ),
             child: TextField(
-              controller: editController,
+              controller: _editController,
+              autofocus: _focus.value,
               decoration: const InputDecoration(
                 hintText: 'Search...',
                 border: InputBorder.none,
               ),
               onSubmitted: (value) {
+                _focus.value = false;
                 BlocProvider.of<SearchTasksCubit>(context)
                   ..word = value
                   ..refresh();
+              },
+              onTap: () {
+                _focus.value = true;
               },
             ),
           ),
@@ -60,7 +69,7 @@ class SearchView extends HookWidget {
         builder: (_, state) {
           switch (state.runtimeType) {
             case TasksLoading:
-              if (editController.text.isEmpty) {
+              if (_editController.text.isEmpty) {
                 return const Center(
                   child: Text('no data'),
                 );
@@ -70,8 +79,8 @@ class SearchView extends HookWidget {
               return const Center(child: Icon(Ionicons.refresh));
             case TasksSuccess:
               return taskGridView(
-                  scrollController, state.tasks, state.noMoreData, () async {
-                await tasksCubit.refresh();
+                  _scrollController, state.tasks, state.noMoreData, () async {
+                await _tasksCubit.refresh();
               });
 
             default:
