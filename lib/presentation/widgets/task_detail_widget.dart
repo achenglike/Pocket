@@ -147,7 +147,6 @@ class TaskDetailHtmlWidget extends HookWidget {
       var name = getFileNameFromUrl(element);
       content = content.replaceAll("./$name", File(element).uri.toString());
     }
-    logger.d(content);
     return content;
   }
 }

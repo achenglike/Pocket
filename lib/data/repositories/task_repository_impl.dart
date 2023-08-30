@@ -12,16 +12,43 @@ import '../datasources/local/database/beans.dart';
 import '../datasources/local/database_service.dart';
 
 class TaskRepositoryImpl extends TaskRepository {
-  final TaskService taskService;
-  final DatabaseService databaseService;
+  final TaskService _taskService;
+  final DatabaseService _databaseService;
 
-  TaskRepositoryImpl(this.taskService, this.databaseService);
+  TaskRepositoryImpl(this._taskService, this._databaseService);
+
+
+  @override
+  Future<DataState<List<Task>>> taskByTag(TagTaskListRequest request) async {
+    try {
+      var tasks = await _databaseService.taskByTag(
+          request.page, request.pageSize, request.tag);
+      var result = await taskBeansToTasks(_taskService, tasks);
+      return DataSuccess(result);
+    } on Exception catch (e, stacktrace) {
+      logger.e(stacktrace);
+      return DataFailed(e);
+    }
+  }
+
+  @override
+  Future<DataState<List<Task>>> searchTask(TaskSearchRequest request) async {
+    try {
+      var tasks = await _databaseService.searchTask(
+          request.page, request.pageSize, request.search);
+      var result = await taskBeansToTasks(_taskService, tasks);
+      return DataSuccess(result);
+    } on Exception catch (e, stacktrace) {
+      logger.e(stacktrace);
+      return DataFailed(e);
+    }
+  }
 
   @override
   Future<DataState<List<Task>>> getFinishTasks(TaskListRequest request) async {
     try {
-      var tasks = await databaseService.tasks(request.prevId, request.pageSize, taskStateFinish);
-      return DataSuccess(await taskBeansToTasks(taskService, tasks));
+      var tasks = await _databaseService.tasks(request.prevId, request.pageSize, taskStateFinish);
+      return DataSuccess(await taskBeansToTasks(_taskService, tasks));
     } on Exception catch (e, stacktrace) {
       logger.e(stacktrace);
       return DataFailed(e);
@@ -30,22 +57,22 @@ class TaskRepositoryImpl extends TaskRepository {
 
   @override
   Stream<List<Task>> pendingTaskStream() {
-    return databaseService
+    return _databaseService
         .pendingTaskStream()
-        .asyncMap((event) => taskBeansToTasks(taskService, event));
+        .asyncMap((event) => taskBeansToTasks(_taskService, event));
   }
 
   @override
   Stream<List<Task>> failTaskStream() {
-    return databaseService
+    return _databaseService
         .failTaskStream()
-        .asyncMap((event) => taskBeansToTasks(taskService, event));
+        .asyncMap((event) => taskBeansToTasks(_taskService, event));
   }
 
   @override
   Future<DataState<Task>> taskDetail(String id) async {
     try {
-      var task = await taskService.taskDetail(id);
+      var task = await _taskService.taskDetail(id);
       return DataSuccess(task);
     } on Exception catch (e) {
       return DataFailed(e);
@@ -54,19 +81,19 @@ class TaskRepositoryImpl extends TaskRepository {
 
   @override
   StreamController<DownNow?> downNow() {
-    return taskService.downNow();
+    return _taskService.downNow();
   }
 
   @override
   Stream<TaskSize> taskSize() {
-    return databaseService.taskSize();
+    return _databaseService.taskSize();
   }
 
   @override
   Future<void> removeTask(Task task) async {
-    bool removed = await databaseService.taskDelete(task.toTaskBean());
+    bool removed = await _databaseService.taskDelete(task.toTaskBean());
     if (removed) {
-      return taskService.removeTask(task);
+      return _taskService.removeTask(task);
     } else {
       throw Exception("remove task failed");
     }
@@ -74,7 +101,7 @@ class TaskRepositoryImpl extends TaskRepository {
 
   @override
   void retryTask(Task task) {
-    return taskService.retryTask(task);
+    return _taskService.retryTask(task);
   }
 }
 

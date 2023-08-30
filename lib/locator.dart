@@ -5,7 +5,7 @@ import 'package:pocket/data/datasources/local/task_service.dart';
 import 'package:pocket/data/repositories/spider_repository_impl.dart';
 import 'package:pocket/data/repositories/task_repository_impl.dart';
 import 'package:pocket/data/repositories/database_repository_impl.dart';
-import 'package:pocket/domain/repositories/database_repository.dart';
+import 'package:pocket/domain/repositories/tag_repository.dart';
 import 'package:pocket/domain/repositories/spider_repository.dart';
 import 'package:pocket/domain/repositories/task_repository.dart';
 
@@ -32,7 +32,7 @@ Future<void> initializeDependencies() async {
     SpiderRepositoryImpl(locator<SpiderService>()),
   );
 
-  locator.registerSingleton<DatabaseRepository>(
-    DatabaseRepositoryImpl(locator<DatabaseService>(), locator<TaskService>(), locator<SpiderService>()),
+  locator.registerSingleton<TagRepository>(
+    TagRepositoryImpl(locator<DatabaseService>(), locator<TaskService>(), locator<SpiderService>()),
   );
 }

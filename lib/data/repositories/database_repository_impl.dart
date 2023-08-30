@@ -3,20 +3,17 @@ import 'package:pocket/data/datasources/local/database_service.dart';
 import 'package:pocket/data/datasources/local/spider_service.dart';
 import 'package:pocket/data/datasources/local/task_service.dart';
 import 'package:pocket/data/repositories/task_repository_impl.dart';
-import 'package:pocket/domain/models/requests/task_list_request.dart';
 import 'package:pocket/domain/models/tag_model.dart';
 import 'package:pocket/domain/models/task_model.dart';
-import 'package:pocket/domain/repositories/database_repository.dart';
-import 'package:pocket/utils/logger.dart';
-import 'package:pocket/utils/resources/data_state.dart';
+import 'package:pocket/domain/repositories/tag_repository.dart';
 
 
-class DatabaseRepositoryImpl extends DatabaseRepository {
+class TagRepositoryImpl extends TagRepository {
   final DatabaseService _databaseService;
   final TaskService _taskService;
   final SpiderService _spiderService;
 
-  DatabaseRepositoryImpl(this._databaseService, this._taskService, this._spiderService) {
+  TagRepositoryImpl(this._databaseService, this._taskService, this._spiderService) {
     _taskService.setUpdateTaskCallback((task) {
       _databaseService.updateTask(task.toTaskBean());
     });
@@ -52,32 +49,6 @@ class DatabaseRepositoryImpl extends DatabaseRepository {
   Future<void> taskUpdateTags(Task task, List<Tag> tags) {
     return _databaseService.taskUpdateTags(
         task.toTaskBean(), tags.map((e) => e.toTagBean()).toList());
-  }
-
-  @override
-  Future<DataState<List<Task>>> taskByTag(TagTaskListRequest request) async {
-    try {
-      var tasks = await _databaseService.taskByTag(
-          request.page, request.pageSize, request.tag);
-      var result = await taskBeansToTasks(_taskService, tasks);
-      return DataSuccess(result);
-    } on Exception catch (e, stacktrace) {
-      logger.e(stacktrace);
-      return DataFailed(e);
-    }
-  }
-
-  @override
-  Future<DataState<List<Task>>> searchTask(TaskSearchRequest request) async {
-    try {
-      var tasks = await _databaseService.searchTask(
-          request.page, request.pageSize, request.search);
-      var result = await taskBeansToTasks(_taskService, tasks);
-      return DataSuccess(result);
-    } on Exception catch (e, stacktrace) {
-      logger.e(stacktrace);
-      return DataFailed(e);
-    }
   }
 
   @override

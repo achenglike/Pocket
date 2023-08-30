@@ -1,5 +1,5 @@
 import 'package:pocket/domain/models/requests/task_list_request.dart';
-import 'package:pocket/domain/repositories/database_repository.dart';
+import 'package:pocket/domain/repositories/task_repository.dart';
 import 'package:pocket/presentation/cubits/base/base_cubit.dart';
 
 import '../../../domain/models/task_model.dart';
@@ -7,10 +7,10 @@ import '../../../utils/resources/data_state.dart';
 import 'tasks_state.dart';
 
 class SearchTasksCubit extends BaseCubit<TasksState, List<Task>> {
-  final DatabaseRepository _databaseRepository;
+  final TaskRepository _taskRepository;
   final defaultPageSize = 20;
 
-  SearchTasksCubit(this._databaseRepository) : super(const TasksLoading(), []);
+  SearchTasksCubit(this._taskRepository) : super(const TasksLoading(), []);
 
   int _page = 0;
   String? word;
@@ -23,7 +23,7 @@ class SearchTasksCubit extends BaseCubit<TasksState, List<Task>> {
     if (isBusy) return;
     if (state is TasksSuccess && state.noMoreData) return;
     await run(() async {
-      final DataState<List<Task>> response = await _databaseRepository
+      final DataState<List<Task>> response = await _taskRepository
           .searchTask(TaskSearchRequest(_page, defaultPageSize, word ?? ""));
       if (response is DataSuccess) {
         final tasks = response.data;

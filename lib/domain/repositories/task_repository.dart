@@ -7,6 +7,11 @@ import 'package:tuple/tuple.dart';
 import '../../utils/resources/data_state.dart';
 
 abstract class TaskRepository {
+
+  Future<DataState<List<Task>>> taskByTag(TagTaskListRequest request);
+
+  Future<DataState<List<Task>>> searchTask(TaskSearchRequest request);
+
   Future<DataState<List<Task>>> getFinishTasks(TaskListRequest request);
 
   Future<DataState<Task>> taskDetail(String id);

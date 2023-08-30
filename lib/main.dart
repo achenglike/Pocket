@@ -8,7 +8,7 @@ import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:oktoast/oktoast.dart';
-import 'package:pocket/domain/repositories/database_repository.dart';
+import 'package:pocket/domain/repositories/tag_repository.dart';
 import 'package:pocket/domain/repositories/spider_repository.dart';
 import 'package:pocket/domain/repositories/task_repository.dart';
 import 'package:pocket/presentation/cubits/spider/spiders_local_cubit.dart';
@@ -109,17 +109,17 @@ class MyApp extends StatelessWidget {
         ),
         BlocProvider(
           create: (context) => TagsCubit(
-            locator<DatabaseRepository>(),
+            locator<TagRepository>(),
           ),
         ),
         BlocProvider(
           create: (context) => TagTasksCubit(
-            locator<DatabaseRepository>(),
+            locator<TaskRepository>(),
           ),
         ),
         BlocProvider(
           create: (context) => SearchTasksCubit(
-            locator<DatabaseRepository>(),
+            locator<TaskRepository>(),
           ),
         ),
       ],

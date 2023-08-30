@@ -1,6 +1,6 @@
 import 'package:pocket/domain/models/requests/task_list_request.dart';
 import 'package:pocket/domain/models/tag_model.dart';
-import 'package:pocket/domain/repositories/database_repository.dart';
+import 'package:pocket/domain/repositories/task_repository.dart';
 import 'package:pocket/presentation/cubits/base/base_cubit.dart';
 
 import '../../../domain/models/task_model.dart';
@@ -8,10 +8,10 @@ import '../../../utils/resources/data_state.dart';
 import 'tasks_state.dart';
 
 class TagTasksCubit extends BaseCubit<TasksState, List<Task>> {
-  final DatabaseRepository _databaseRepository;
+  final TaskRepository _taskRepository;
   final defaultPageSize = 20;
 
-  TagTasksCubit(this._databaseRepository) : super(const TasksLoading(), []);
+  TagTasksCubit(this._taskRepository) : super(const TasksLoading(), []);
 
   int _page = 0;
   Tag? tag;
@@ -24,7 +24,7 @@ class TagTasksCubit extends BaseCubit<TasksState, List<Task>> {
     if (isBusy) return;
     if (state is TasksSuccess && state.noMoreData) return;
     await run(() async {
-      final DataState<List<Task>> response = await _databaseRepository
+      final DataState<List<Task>> response = await _taskRepository
           .taskByTag(TagTaskListRequest(_page, defaultPageSize, tag: tag));
       if (response is DataSuccess) {
         final tasks = response.data;
