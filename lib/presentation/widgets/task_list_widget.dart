@@ -42,6 +42,7 @@ Widget taskGridView(
                     return const SizedBox();
                   } else {
                     return TaskGridItemWidget(
+                      key: Key(tasks[index].id),
                       task: tasks[index],
                       onTaskPressed: (e) => {
                         Application.router.navigateTo(
