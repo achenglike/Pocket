@@ -17,6 +17,23 @@ class Routes {
     router.define("/pendings", handler: pendingHandler);
     router.define("/spiders", handler: spidersHandler);
     router.define("/detail_task/:id", handler: taskHandler);
-    router.define("/photo_view/:position/:path", handler: photoViewHandler);
+    router.define("/photo_view/:position/:path",
+      handler: photoViewHandler,
+      transitionType: TransitionType.custom,
+      transitionBuilder: _scaleTransition(),
+    );
   }
+}
+
+// scale animation
+RouteTransitionsBuilder _scaleTransition() {
+  return (BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation, Widget child) {
+    return ScaleTransition(
+      scale: Tween<double>(
+        begin: 0.1,
+        end: 1.0,
+      ).animate(animation),
+      child: child,
+    );
+  };
 }
