@@ -3,13 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:ionicons/ionicons.dart';
+import 'package:pocket/config/routes.dart';
 import 'package:pocket/domain/models/tag_model.dart';
 import 'package:pocket/presentation/cubits/tag/tags_cubit.dart';
 import 'package:pocket/presentation/cubits/tasks/task_cubit.dart';
 import 'package:pocket/presentation/views/select_tag_view.dart';
 import 'package:pocket/presentation/widgets/task_detail_widget.dart';
 import 'package:pocket/utils/extensions/task_type_extensions.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../domain/models/task_model.dart';
 
@@ -61,7 +61,7 @@ class TaskView extends HookWidget {
             ),
           ),
           IconButton(
-            onPressed: () => _launchUrl(state.task?.url ?? ""),
+            onPressed: () => openUrl(state.task?.url ?? ""),
             icon: const Icon(
               Ionicons.chevron_forward_circle_outline,
             ),
@@ -106,13 +106,6 @@ class TaskView extends HookWidget {
         }
       default:
         return const SizedBox();
-    }
-  }
-
-  Future<void> _launchUrl(String url) async {
-    if (!await launchUrl(Uri.parse(url),
-        mode: LaunchMode.externalApplication)) {
-      throw Exception('Could not launch $url');
     }
   }
 }

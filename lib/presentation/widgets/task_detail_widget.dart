@@ -1,15 +1,12 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:card_swiper/card_swiper.dart';
-import 'package:fluro/fluro.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
-import 'package:pocket/config/application.dart';
-import 'package:pocket/utils/logger.dart';
+import 'package:pocket/config/routes.dart';
 
 import '../../domain/models/task_model.dart';
 import '../../utils/html.dart';
@@ -126,6 +123,9 @@ class TaskDetailHtmlWidget extends HookWidget {
         child: HtmlWidget(
           _insertTitle(_fixMediaUrl()),
           textStyle: Theme.of(context).textTheme.bodyMedium,
+          onTapImage: (metadata) => previewPhoto(context,
+              metadata.sources.map((e) => e.url).toList(), 0),
+          onTapUrl: (url) => openUrl(url),
         ),
       ),
     );
@@ -465,10 +465,4 @@ Widget _positionedTitleAndContent(String title, TextStyle? titleStyle,
       ),
     ),
   );
-}
-
-void previewPhoto(BuildContext context, List<String> imgs, int position) {
-  var join = base64.encode(utf8.encode(imgs.join("&")));
-  Application.router.navigateTo(context, "/photo_view/$position/$join",
-      transition: TransitionType.fadeIn);
 }

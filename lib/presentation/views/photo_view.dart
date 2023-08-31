@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:photo_view/photo_view.dart';
 import 'package:photo_view/photo_view_gallery.dart';
+import 'package:pocket/utils/logger.dart';
 
 class PhotoView extends HookWidget {
   final List<String> imgs;
@@ -15,6 +16,7 @@ class PhotoView extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
+    logger.e(imgs[0]);
     _controller  = PageController(initialPage: position);
     final currentIndex = useState(position);
 
@@ -27,7 +29,7 @@ class PhotoView extends HookWidget {
             scrollPhysics: const BouncingScrollPhysics(),
             builder: (BuildContext context, int index) {
               return PhotoViewGalleryPageOptions(
-                imageProvider: FileImage(File(imgs[index])),
+                imageProvider: imgs[index].imageProvider(),
                 initialScale: PhotoViewComputedScale.contained,
                 heroAttributes: PhotoViewHeroAttributes(tag: imgs[index]),
               );
@@ -65,3 +67,16 @@ class PhotoView extends HookWidget {
     );
   }
 }
+extension _ImageProvider on String {
+  ImageProvider imageProvider () {
+    if (startsWith("http")) {
+      return NetworkImage(this);
+    } else if (startsWith("file://")) {
+      return FileImage(File(Uri.parse(this).toFilePath()));
+    } else {
+      return FileImage(File(this));
+    }
+
+  }
+}
+

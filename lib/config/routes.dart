@@ -1,7 +1,10 @@
+import 'dart:convert';
 import 'package:fluro/fluro.dart';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import './route_handlers.dart';
+import 'application.dart';
 
 class Routes {
   static void configureRoutes(FluroRouter router) {
@@ -36,4 +39,18 @@ RouteTransitionsBuilder _scaleTransition() {
       child: child,
     );
   };
+}
+
+void previewPhoto(BuildContext context, List<String> imgs, int position) {
+  var join = base64.encode(utf8.encode(imgs.join("&")));
+  Application.router.navigateTo(context, "/photo_view/$position/$join",
+      transition: TransitionType.fadeIn);
+}
+
+Future<bool> openUrl(String url) async {
+  if (!await launchUrl(Uri.parse(url),
+      mode: LaunchMode.externalApplication)) {
+    return false;
+  }
+  return true;
 }
