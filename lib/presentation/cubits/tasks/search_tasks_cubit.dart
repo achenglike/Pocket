@@ -41,6 +41,7 @@ class SearchTasksCubit extends BaseCubit<TasksState, List<TaskView>> {
 
   Future<void> refresh() async {
     if (isBusy) return;
+    emit(TasksSuccess(tasks: [...data], noMoreData: false));
     data.clear();
     _page = 0;
     await getTagTasks();
