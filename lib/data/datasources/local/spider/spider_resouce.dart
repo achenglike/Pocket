@@ -7,6 +7,7 @@ import 'package:get_storage/get_storage.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:pocket/domain/models/spider_model.dart';
 import 'package:pocket/utils/constants/strings.dart';
+import 'package:pocket/utils/extensions/github_proxy_extensions.dart';
 
 class SpiderResource {
   final StreamController<List<SpiderScript>> _localSpiders =
@@ -44,7 +45,7 @@ class SpiderResource {
         File(scriptFolder.path + '/${_fmtScriptNodeName(script.id)}');
     await jsonFile.writeAsString(script.toJson());
     // sync save script assets net resource to local
-    var response = await _dio.get<List<int>>(script.parseAsset,
+    var response = await _dio.get<List<int>>(await script.parseAsset.proxy(),
         options: Options(responseType: ResponseType.bytes));
     if (response.statusCode == HttpStatus.ok) {
       var file = File(scriptFolder.path + '/' + _fmtScriptName(script.id));
@@ -67,7 +68,8 @@ class SpiderResource {
   }
 
   Future<List<SpiderScript>> getNetSpiderScript() async {
-    var response = await _dio.get<String>(await getSpiderSource(),
+    var response = await _dio.get<String>(
+        (await getSpiderSource().then((value) => value.proxy())),
         options: Options(
             responseType: ResponseType.plain,
             sendTimeout: 10000,
