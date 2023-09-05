@@ -15,7 +15,7 @@ class SpiderResource {
   final String _spiderConfigExt = "spider.node.json";
   final String _spiderFolder = "parseScript";
   final String _prefUrlKey = "spider_source_url";
-  final _dio = Dio();
+  final _dio = Dio()..interceptors.add(LogInterceptor());
 
   factory SpiderResource() => _instance;
 

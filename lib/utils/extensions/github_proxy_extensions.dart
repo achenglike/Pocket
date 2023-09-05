@@ -4,11 +4,13 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:pocket/utils/logger.dart';
 
+import '../constants/strings.dart';
+
 bool? flag;
 
 Future<bool> isGithubBlocked() async {
   try {
-    final response = await Dio().get("https://github.com",
+    final response = await Dio().get(appConfig,
         options: Options(sendTimeout: 5000, receiveTimeout: 5000));
     logger.d("get github.com response status: ${response.statusCode}");
     if (response.statusCode == HttpStatus.ok) {
