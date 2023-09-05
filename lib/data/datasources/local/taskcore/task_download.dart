@@ -8,8 +8,7 @@ import 'package:pocket/utils/logger.dart';
 import '../../../../utils/html.dart';
 
 final _dio = Dio()
-  ..interceptors.add(LogInterceptor())
-  ..options.receiveTimeout = 20000;
+  ..interceptors.add(LogInterceptor());
 
 _getHeaders(Media media, String pageUrl) {
   var headers = Map<String, String>.from(media.headers);
