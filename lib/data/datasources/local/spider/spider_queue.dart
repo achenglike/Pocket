@@ -6,7 +6,7 @@ import 'package:get_storage/get_storage.dart';
 import 'package:pocket/utils/logger.dart';
 import 'package:tuple/tuple.dart';
 
-typedef TaskHandler = Future<void> Function(String);
+typedef TaskHandler = Future<bool> Function(String);
 
 const String _localTaskKey = "localTask";
 
@@ -56,7 +56,7 @@ class SpiderQueue {
     while (true) {
       if (tasks.isNotEmpty) {
         String url = tasks.first;
-        bool success = await _processTask(url);
+        bool success = await _taskHandler(url);
         if (!success) {
           failTask.add(url);
         }
@@ -67,11 +67,6 @@ class SpiderQueue {
         await _taskCompletion?.future;
       }
     }
-  }
-
-  Future<bool> _processTask(String url) async {
-    await _taskHandler(url);
-    return true;
   }
 
   void _sync() {

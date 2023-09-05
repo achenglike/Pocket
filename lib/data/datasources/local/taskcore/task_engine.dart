@@ -157,8 +157,8 @@ class TaskEngine {
       task.images = TaskEngine().taskLocalMedias(task, task.images);
       task.videos = TaskEngine().taskLocalMedias(task, task.videos);
       task.files = TaskEngine().taskLocalMedias(task, task.files);
-      if (task.cover.isNotEmpty) {
-        task.cover = TaskEngine().taskLocalMedias(task, [task.cover]).first;
+      if (task.cover != null) {
+        task.cover = TaskEngine().taskLocalMedias(task, [task.cover!]).first;
       }
     }
     if (task == null) {
@@ -167,12 +167,12 @@ class TaskEngine {
     return task;
   }
 
-  List<String> taskLocalMedias(Task task, List<String> files) {
+  List<Media> taskLocalMedias(Task task, List<Media> files) {
     var folder = _localFolder(task.id).path + "/";
     return files
-        .map((url) => getFileNameFromUrl(url))
+        .map((e) => getFileNameFromUrl(e.url))
         .where((element) => element != null)
-        .map((e) => folder + e!)
+        .map((e) => Media(folder + e!))
         .toList();
   }
 }

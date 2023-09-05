@@ -49,60 +49,72 @@ class SpiderEngine {
     _queue = SpiderQueue((String url) async {
       spiderParsing.add(url);
       bool processed = false;
-      for (var node in _regex2JSs) {
-        if (node.regex.hasMatch(url)) {
-          var browser = SpiderBrowser(url);
-          var data = await browser.getData();
-          browser.destroy();
-          var asyncResult = await _jsRuntime.evaluateAsync("""
+      try {
+        for (var node in _regex2JSs) {
+          if (node.regex.hasMatch(url)) {
+            var browser = SpiderBrowser(url);
+            var data = await browser.getData();
+            browser.destroy();
+            var asyncResult = await _jsRuntime.evaluateAsync("""
                 ${node.jsEntry}(${data.str()});
               """);
-          _jsRuntime.executePendingJob();
-          final promiseResolved = await _jsRuntime.handlePromise(asyncResult);
-          logger.d(promiseResolved.stringResult);
-          var map = jsonDecode(promiseResolved.stringResult);
-          //  {"title":"","description":"","richText": false, "cover":"", "media":["","",""]}
-          parseResultCall?.call(
-              newTask(url, data.redirectUrl, map["title"], map["description"],
-                  richText: map["richText"] ?? false,
-                  cover: map["cover"] ?? "",
-                  images: map["imgs"]?.map<String>((element) {
-                        return element.toString();
-                      }).toList() ??
-                      [],
-                  videos: map["videos"]?.map<String>((element) {
-                        return element.toString();
-                      }).toList() ??
-                      [],
-                  files: map["files"]?.map<String>((element) {
-                        return element.toString();
-                      }).toList() ??
-                      []));
+            _jsRuntime.executePendingJob();
+            final promiseResolved = await _jsRuntime.handlePromise(asyncResult);
+            if (promiseResolved.isError) {
+              spiderParsing.add(null);
+              throw JSError(promiseResolved.stringResult);
+            }
+            logger.d(promiseResolved.stringResult);
+            var map = jsonDecode(promiseResolved.stringResult);
+            logger.d(jsonEncode(map['images']));
+            // {"title":"","description":"","richText":true,"cover":{"url":"https://www.xxxxx.com/video/bunney.jpeg","headers":{"user-agent":"Mozilla/5.0...","accept":"*/*","accept-language":"zh-CN,zh..."}},"imgs":[],"videos":[{"url":"https://www.xxxxx.com/video/bunney.mp4","headers":{"user-agent":"Mozilla/5.0...","accept":"*/*","accept-language":"zh-CN,zh..."}}],"files":[]}
+            parseResultCall?.call(newTask(
+                url, data.redirectUrl, map["title"], map["description"],
+                richText: map["richText"] ?? false,
+                cover: map['cover'] is Map ? Media.fromJson(map['cover']) : null,
+                images: (map['imgs'] as List? ?? [])
+                    .map((e) => Media.fromJson(e))
+                    .toList(),
+                videos: (map['videos'] as List? ?? [])
+                    .map((e) => Media.fromJson(e))
+                    .toList(),
+                files: (map['files'] as List? ?? [])
+                    .map((e) => Media.fromJson(e))
+                    .toList()));
+            processed = true;
+            break;
+          }
+        }
+        if (!processed) {
+          logger.d("no match for $url");
+          var cutBrowser = SpiderCutBrowser(url);
+          var cutData = await cutBrowser.getData();
+          cutBrowser.destroy();
+          var htmlContent = imgSrcFix(cutData.content);
+          var images = extractImageUrl(htmlContent);
+          var videos = extractVideoUrl(htmlContent);
+          logger.d(images);
+          for (var element in [...images, ...videos]) {
+            htmlContent = htmlContent.replaceAll(
+                element, "./${getFileNameFromUrl(element)}");
+            htmlContent = htmlContent.replaceAll(element.replaceAll("&", "&amp;"),
+                "./${getFileNameFromUrl(element)}");
+            logger.d(element.replaceAll("&", "&amp;"));
+          }
+          parseResultCall?.call(newTask(
+              url, cutData.redirectUrl, cutData.title, htmlContent,
+              richText: true,
+              images: images.map((e) => Media(e)).toList(),
+              videos: videos.map((e) => Media(e)).toList()));
           processed = true;
-          break;
         }
+      } catch(e, stack) {
+        logger.e(e);
+        logger.e(stack);
+      } finally {
+        spiderParsing.add(null);
       }
-      if (!processed) {
-        logger.d("no match for $url");
-        var cutBrowser = SpiderCutBrowser(url);
-        var cutData = await cutBrowser.getData();
-        cutBrowser.destroy();
-        var htmlContent = imgSrcFix(cutData.content);
-        var images = extractImageUrl(htmlContent);
-        var videos = extractVideoUrl(htmlContent);
-        logger.d(images);
-        for (var element in [...images, ...videos]) {
-          htmlContent = htmlContent.replaceAll(
-              element, "./${getFileNameFromUrl(element)}");
-          htmlContent = htmlContent.replaceAll(element.replaceAll("&", "&amp;"),
-              "./${getFileNameFromUrl(element)}");
-          logger.d(element.replaceAll("&", "&amp;"));
-        }
-        parseResultCall?.call(newTask(
-            url, cutData.redirectUrl, cutData.title, htmlContent,
-            richText: true, images: images, videos: videos));
-      }
-      spiderParsing.add(null);
+      return processed;
     });
   }
 

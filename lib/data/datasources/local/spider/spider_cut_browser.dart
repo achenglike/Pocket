@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
+import 'package:pocket/utils/constants/strings.dart';
 import 'package:pocket/utils/logger.dart';
 
 class SpiderCutBrowser {
@@ -11,6 +12,7 @@ class SpiderCutBrowser {
   SpiderCutBrowser(this.url) {
     _webView = HeadlessInAppWebView(
         initialUrlRequest: URLRequest(url: Uri.parse(url)),
+        initialOptions: InAppWebViewGroupOptions(crossPlatform: InAppWebViewOptions(userAgent: globalUserAgent)),
         onWebViewCreated: (controller) {},
         onConsoleMessage: (controller, consoleMessage) {
           logger.i("console: ${consoleMessage.message}");

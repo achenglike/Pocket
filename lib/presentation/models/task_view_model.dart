@@ -33,10 +33,11 @@ class TaskView {
   }
 
   String? get cover {
-    return task.cover.isNotEmpty && File(task.cover).existsSync()
-        ? task.cover
-        : task.images
-            .firstWhereOrNull((e) => File(e).existsSync() && isImageUrl(e));
+    return (task.cover != null && File(task.cover!.url).existsSync()
+            ? task.cover
+            : task.images.firstWhereOrNull(
+                (e) => File(e.url).existsSync() && isImageUrl(e.url)))
+        ?.url;
   }
 }
 

@@ -8,12 +8,12 @@ import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 import 'package:pocket/config/routes.dart';
 
-import '../../domain/models/task_model.dart';
+import '../../domain/models/task_model.dart' as task_model;
 import '../../utils/html.dart';
 
 // video view
 class TaskDetailVideoWidget extends HookWidget {
-  final Task task;
+  final task_model.Task task;
 
   const TaskDetailVideoWidget(this.task, {Key? key}) : super(key: key);
 
@@ -33,7 +33,7 @@ class TaskDetailVideoWidget extends HookWidget {
       }
 
       controller.rect.addListener(listener);
-      player.open(Media(task.videos.first));
+      player.open(Media(task.videos.first.url));
       return () {
         controller.rect.removeListener(listener);
         player.dispose();
@@ -108,7 +108,7 @@ class TaskDetailVideoWidget extends HookWidget {
 
 // html view
 class TaskDetailHtmlWidget extends HookWidget {
-  final Task task;
+  final task_model.Task task;
 
   const TaskDetailHtmlWidget(this.task, {Key? key}) : super(key: key);
 
@@ -144,8 +144,8 @@ class TaskDetailHtmlWidget extends HookWidget {
   String _fixMediaUrl() {
     var content = task.content;
     for (var element in [...task.images, ...task.videos]) {
-      var name = getFileNameFromUrl(element);
-      content = content.replaceAll("./$name", File(element).uri.toString());
+      var name = getFileNameFromUrl(element.url);
+      content = content.replaceAll("./$name", File(element.url).uri.toString());
     }
     return content;
   }
@@ -153,7 +153,7 @@ class TaskDetailHtmlWidget extends HookWidget {
 
 // full image view
 class TaskDetailFullImageWidget extends HookWidget {
-  final Task task;
+  final task_model.Task task;
 
   const TaskDetailFullImageWidget(
     this.task, {
@@ -173,9 +173,9 @@ class TaskDetailFullImageWidget extends HookWidget {
             child: Align(
               alignment: Alignment.topCenter,
               child: GestureDetector(
-                onTap: () => previewPhoto(context, task.images, 0),
+                onTap: () => previewPhoto(context, task.images.map((e) => e.url).toList(), 0),
                 child: Image.file(
-                  File(task.images.first),
+                  File(task.images.first.url),
                   fit: BoxFit.fitWidth,
                 ),
               ),
@@ -193,9 +193,9 @@ class TaskDetailFullImageWidget extends HookWidget {
                 return Align(
                   alignment: Alignment.topCenter,
                   child: GestureDetector(
-                    onTap: () => previewPhoto(context, task.images, index),
+                    onTap: () => previewPhoto(context, task.images.map((e) => e.url).toList(), index),
                     child: Image.file(
-                      File(image),
+                      File(image.url),
                       fit: BoxFit.fitWidth,
                     ),
                   ),
@@ -220,7 +220,7 @@ class TaskDetailFullImageWidget extends HookWidget {
 
 // mixed video and image view
 class TaskDetailMixedWidget extends HookWidget {
-  final Task task;
+  final task_model.Task task;
 
   const TaskDetailMixedWidget(this.task, {Key? key}) : super(key: key);
 
@@ -240,7 +240,7 @@ class TaskDetailMixedWidget extends HookWidget {
       }
 
       controller.rect.addListener(listener);
-      player.open(Media(task.videos.first));
+      player.open(Media(task.videos.first.url));
       return () {
         controller.rect.removeListener(listener);
         player.dispose();
@@ -272,9 +272,9 @@ class TaskDetailMixedWidget extends HookWidget {
                     alignment: Alignment.topCenter,
                     child: GestureDetector(
                       onTap: () =>
-                          previewPhoto(context, task.images, index - 1),
+                          previewPhoto(context, task.images.map((e) => e.url).toList(), index - 1),
                       child: Image.file(
-                        File(image),
+                        File(image.url),
                         fit: BoxFit.fitWidth,
                       ),
                     ),
@@ -340,7 +340,7 @@ class TaskDetailMixedWidget extends HookWidget {
 
 // image swiper view(large content)
 class TaskDetailNormalWidget extends HookWidget {
-  final Task task;
+  final task_model.Task task;
 
   const TaskDetailNormalWidget(
     this.task, {
@@ -354,9 +354,9 @@ class TaskDetailNormalWidget extends HookWidget {
         children: [
           if (task.images.length == 1)
             GestureDetector(
-              onTap: () => previewPhoto(context, task.images, 0),
+              onTap: () => previewPhoto(context, task.images.map((e) => e.url).toList(), 0),
               child: Image.file(
-                File(task.images.first),
+                File(task.images.first.url),
                 fit: BoxFit.fitWidth,
               ),
             ),
@@ -367,9 +367,9 @@ class TaskDetailNormalWidget extends HookWidget {
                 itemBuilder: (context, index) {
                   final image = task.images[index];
                   return GestureDetector(
-                    onTap: () => previewPhoto(context, task.images, index),
+                    onTap: () => previewPhoto(context, task.images.map((e) => e.url).toList(), index),
                     child: Image.file(
-                      File(image),
+                      File(image.url),
                       fit: BoxFit.fitWidth,
                     ),
                   );
