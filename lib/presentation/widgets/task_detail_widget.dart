@@ -62,12 +62,22 @@ class TaskDetailVideoWidget extends HookWidget {
               Theme.of(context)
                   .textTheme
                   .titleMedium
-                  ?.copyWith(color: Colors.white),
+                  ?.copyWith(color: Colors.white, shadows: [
+                const Shadow(
+                    offset: Offset(1.0, 1.0), // 阴影偏移
+                    blurRadius: 1.0, // 模糊半径
+                    color: Colors.black45)
+              ]),
               task.content,
               Theme.of(context)
                   .textTheme
                   .bodyMedium
-                  ?.copyWith(color: Colors.white)),
+                  ?.copyWith(color: Colors.white, shadows: [
+                const Shadow(
+                    offset: Offset(1.0, 1.0), // 阴影偏移
+                    blurRadius: 1.0, // 模糊半径
+                    color: Colors.black45)
+              ])),
         ],
       ),
     );
@@ -123,8 +133,8 @@ class TaskDetailHtmlWidget extends HookWidget {
         child: HtmlWidget(
           _insertTitle(_fixMediaUrl()),
           textStyle: Theme.of(context).textTheme.bodyMedium,
-          onTapImage: (metadata) => previewPhoto(context,
-              metadata.sources.map((e) => e.url).toList(), 0),
+          onTapImage: (metadata) => previewPhoto(
+              context, metadata.sources.map((e) => e.url).toList(), 0),
           onTapUrl: (url) => openUrl(url),
         ),
       ),
@@ -133,7 +143,8 @@ class TaskDetailHtmlWidget extends HookWidget {
 
   String _insertTitle(String content) {
     var title = task.title;
-    var titleHtml = "<h2 style='padding-top: 40px; text-align: center;'>$title</h2>";
+    var titleHtml =
+        "<h2 style='padding-top: 40px; text-align: center;'>$title</h2>";
     var index = content.indexOf("<body>");
     if (index > 0) {
       return content.replaceRange(index + 6, index + 6, titleHtml);
@@ -162,58 +173,77 @@ class TaskDetailFullImageWidget extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        if (task.images.length == 1)
-          Positioned(
-            top: 0,
-            left: 0,
-            bottom: 0,
-            right: 0,
-            child: Align(
-              alignment: Alignment.topCenter,
-              child: GestureDetector(
-                onTap: () => previewPhoto(context, task.images.map((e) => e.url).toList(), 0),
-                child: Image.file(
-                  File(task.images.first.url),
-                  fit: BoxFit.fitWidth,
+    return Container(
+      color: Colors.black,
+      child: Stack(
+        children: [
+          if (task.images.length == 1)
+            Positioned(
+              top: 0,
+              left: 0,
+              bottom: 0,
+              right: 0,
+              child: Center(
+                child: GestureDetector(
+                  onTap: () => previewPhoto(
+                      context, task.images.map((e) => e.url).toList(), 0),
+                  child: Image.file(
+                    File(task.images.first.url),
+                    fit: BoxFit.fitWidth,
+                  ),
                 ),
               ),
             ),
-          ),
-        if (task.images.length > 1)
-          Positioned(
-            top: 0,
-            left: 0,
-            bottom: 0,
-            right: 0,
-            child: Swiper(
-              itemBuilder: (context, index) {
-                final image = task.images[index];
-                return Align(
-                  alignment: Alignment.topCenter,
-                  child: GestureDetector(
-                    onTap: () => previewPhoto(context, task.images.map((e) => e.url).toList(), index),
-                    child: Image.file(
-                      File(image.url),
-                      fit: BoxFit.fitWidth,
+          if (task.images.length > 1)
+            Positioned(
+              top: 0,
+              left: 0,
+              bottom: 0,
+              right: 0,
+              child: Swiper(
+                itemBuilder: (context, index) {
+                  final image = task.images[index];
+                  return Center(
+                    child: GestureDetector(
+                      onTap: () => previewPhoto(context,
+                          task.images.map((e) => e.url).toList(), index),
+                      child: Image.file(
+                        File(image.url),
+                        fit: BoxFit.fitWidth,
+                      ),
                     ),
-                  ),
-                );
-              },
-              indicatorLayout: PageIndicatorLayout.COLOR,
-              itemCount: task.images.length,
-              pagination: const SwiperPagination(
-                  builder: DotSwiperPaginationBuilder(
-                      size: 6, activeSize: 6, color: Colors.grey)),
+                  );
+                },
+                indicatorLayout: PageIndicatorLayout.COLOR,
+                itemCount: task.images.length,
+                pagination: const SwiperPagination(
+                    builder: DotSwiperPaginationBuilder(
+                        size: 6, activeSize: 6, color: Colors.grey)),
+              ),
             ),
-          ),
-        _positionedTitleAndContent(
-            task.title,
-            Theme.of(context).textTheme.titleMedium,
-            task.content,
-            Theme.of(context).textTheme.bodyMedium),
-      ],
+          _positionedTitleAndContent(
+              task.title,
+              Theme.of(context)
+                  .textTheme
+                  .titleMedium
+                  ?.copyWith(color: Colors.white, shadows: [
+                const Shadow(
+                    offset: Offset(1.0, 1.0), // 阴影偏移
+                    blurRadius: 1.0, // 模糊半径
+                    color: Colors.black45)
+              ]),
+              task.content,
+              Theme.of(context)
+                  .textTheme
+                  .bodyMedium
+                  ?.copyWith(color: Colors.white, shadows: [
+                const Shadow(
+                    offset: Offset(1.0, 1.0), // 阴影偏移
+                    blurRadius: 1.0, // 模糊半径
+                    color: Colors.black45)
+              ])),
+        ],
+      ),
     );
   }
 }
@@ -271,8 +301,8 @@ class TaskDetailMixedWidget extends HookWidget {
                   return Align(
                     alignment: Alignment.topCenter,
                     child: GestureDetector(
-                      onTap: () =>
-                          previewPhoto(context, task.images.map((e) => e.url).toList(), index - 1),
+                      onTap: () => previewPhoto(context,
+                          task.images.map((e) => e.url).toList(), index - 1),
                       child: Image.file(
                         File(image.url),
                         fit: BoxFit.fitWidth,
@@ -354,7 +384,8 @@ class TaskDetailNormalWidget extends HookWidget {
         children: [
           if (task.images.length == 1)
             GestureDetector(
-              onTap: () => previewPhoto(context, task.images.map((e) => e.url).toList(), 0),
+              onTap: () => previewPhoto(
+                  context, task.images.map((e) => e.url).toList(), 0),
               child: Image.file(
                 File(task.images.first.url),
                 fit: BoxFit.fitWidth,
@@ -367,7 +398,8 @@ class TaskDetailNormalWidget extends HookWidget {
                 itemBuilder: (context, index) {
                   final image = task.images[index];
                   return GestureDetector(
-                    onTap: () => previewPhoto(context, task.images.map((e) => e.url).toList(), index),
+                    onTap: () => previewPhoto(
+                        context, task.images.map((e) => e.url).toList(), index),
                     child: Image.file(
                       File(image.url),
                       fit: BoxFit.fitWidth,
