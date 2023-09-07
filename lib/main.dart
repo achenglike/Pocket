@@ -1,7 +1,9 @@
 import 'dart:io';
 
 import 'package:fluro/fluro.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
@@ -33,6 +35,7 @@ import 'config/routes.dart';
 import 'locator.dart';
 
 void main() async {
+  debugPaintSizeEnabled = !kReleaseMode;
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDependencies();
   await GetStorage.init();

@@ -45,11 +45,7 @@ class SpiderEngine {
       try {
         for (var node in _regex2JSs) {
           if (node.regex.hasMatch(url)) {
-            var browser = SpiderBrowser(url);
-            var data = await browser.getData();
-            browser.destroy();
-
-            final promiseResolved = await parseData(node.script, data.str());
+            final promiseResolved = await parseData(node.script, url);
             if (promiseResolved.isError) {
               spiderParsing.add(null);
               throw JSError(promiseResolved.stringResult);
@@ -59,7 +55,7 @@ class SpiderEngine {
             logger.d(jsonEncode(map['images']));
             // {"title":"","description":"","richText":true,"cover":{"url":"https://www.xxxxx.com/video/bunney.jpeg","headers":{"user-agent":"Mozilla/5.0...","accept":"*/*","accept-language":"zh-CN,zh..."}},"imgs":[],"videos":[{"url":"https://www.xxxxx.com/video/bunney.mp4","headers":{"user-agent":"Mozilla/5.0...","accept":"*/*","accept-language":"zh-CN,zh..."}}],"files":[]}
             parseResultCall?.call(newTask(
-                url, data.redirectUrl, map["title"], map["description"],
+                url,  map["redirectUrl"], map["title"], map["description"],
                 richText: map["richText"] ?? false,
                 cover: map['cover'] is Map ? Media.fromJson(map['cover']) : null,
                 images: (map['imgs'] as List? ?? [])

@@ -16,7 +16,6 @@ class PhotoView extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    logger.e(imgs[0]);
     _controller  = PageController(initialPage: position);
     final currentIndex = useState(position);
 

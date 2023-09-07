@@ -15,6 +15,7 @@ _getHeaders(Media media, String pageUrl) {
   if (!headers.containsKey("User-Agent") && !headers.containsKey("user-agent")) {
     headers["User-Agent"] = globalUserAgent;
   }
+
   if (!headers.containsKey("Referer") && !headers.containsKey("referer")) {
     headers["Referer"] = pageUrl.substring(0, pageUrl.indexOf("/", 8));
   }
