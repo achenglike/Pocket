@@ -8,6 +8,7 @@ import 'package:pocket/data/datasources/local/database/beans.dart';
 import 'package:pocket/domain/models/tag_model.dart';
 import 'package:pocket/domain/models/task_model.dart';
 import 'package:pocket/utils/logger.dart';
+import 'package:remove_emoji/remove_emoji.dart';
 
 class DatabaseService {
   final Isar _isar;
@@ -77,8 +78,9 @@ class DatabaseService {
         await _isar.taskBeans.put(saved);
       });
     } else {
+      var remove = RemoveEmoji();
       taskBean.contentWords =
-          await _segment("${taskBean.title} ${taskBean.content}");
+          await _segment(remove.clean("${taskBean.title} ${taskBean.content}",'', false));
       await _isar.writeTxn(() async {
         await _isar.taskBeans.put(taskBean);
       });

@@ -111,6 +111,8 @@ dependencies:
   flutter_fgbg: 0.3.0
   # image get size only Apache-2.0
   image_size_getter: 2.1.2
+  # Remove Emoji  MIT
+  remove_emoji: 0.0.10
 
   # Icons
   ionicons: 0.2.2

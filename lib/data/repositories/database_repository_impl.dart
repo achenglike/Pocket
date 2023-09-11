@@ -6,6 +6,7 @@ import 'package:pocket/data/repositories/task_repository_impl.dart';
 import 'package:pocket/domain/models/tag_model.dart';
 import 'package:pocket/domain/models/task_model.dart';
 import 'package:pocket/domain/repositories/tag_repository.dart';
+import 'package:pocket/utils/logger.dart';
 
 
 class TagRepositoryImpl extends TagRepository {
