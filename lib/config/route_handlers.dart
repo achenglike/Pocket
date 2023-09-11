@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:fluro/fluro.dart';
 import 'package:flutter/material.dart';
 import 'package:pocket/domain/models/tag_model.dart';
+import 'package:pocket/presentation/views/inbrowser_view.dart';
 import 'package:pocket/presentation/views/manual_html_content.dart';
 import 'package:pocket/presentation/views/pending_tasks_view.dart';
 import 'package:pocket/presentation/views/photo_view.dart';
@@ -63,3 +64,8 @@ var developerHandler = Handler(
     handlerFunc: (BuildContext? context, Map<String, List<String>> params) {
   return ManualHtmlContent();
 });
+
+var browserHandler = Handler(
+    handlerFunc: (BuildContext? context, Map<String, List<String>> params) {
+      return const InBrowserView();
+    });

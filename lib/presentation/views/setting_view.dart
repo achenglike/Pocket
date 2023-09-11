@@ -88,5 +88,12 @@ List<_DrawerDestination> _destinations = <_DrawerDestination>[
       const Icon(Icons.developer_mode_rounded), (context) {
     Application.router.navigateTo(context, "/developer",
         transition: TransitionType.inFromRight);
+  }),
+  _DrawerDestination(
+      "InApp Browser",
+      const Icon(Icons.open_in_browser_outlined),
+      const Icon(Icons.open_in_browser_rounded), (context) {
+    Application.router.navigateTo(context, "/browser",
+        transition: TransitionType.inFromRight);
   })
 ];
