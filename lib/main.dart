@@ -22,6 +22,7 @@ import 'package:pocket/presentation/cubits/tasks/fail_tasks_cubit.dart';
 import 'package:pocket/presentation/cubits/tasks/pending_tasks_cubit.dart';
 import 'package:pocket/presentation/cubits/tasks/search_tasks_cubit.dart';
 import 'package:pocket/presentation/cubits/tasks/tag_tasks_cubit.dart';
+import 'package:pocket/presentation/cubits/tasks/task_complete_event_cubit.dart';
 import 'package:pocket/presentation/cubits/tasks/task_cubit.dart';
 import 'package:pocket/presentation/cubits/tasks/task_download_cubit.dart';
 import 'package:pocket/presentation/cubits/tasks/task_size_cubit.dart';
@@ -125,6 +126,11 @@ class MyApp extends StatelessWidget {
         ),
         BlocProvider(
           create: (context) => SearchTasksCubit(
+            locator<TaskRepository>(),
+          ),
+        ),
+        BlocProvider(
+          create: (context) => TaskCompleteEventCubit(
             locator<TaskRepository>(),
           ),
         ),

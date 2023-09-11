@@ -39,4 +39,8 @@ class TaskService {
   setUpdateTaskCallback(UpdateTaskCall callback) {
     TaskEngine().updateTaskCall = callback;
   }
+
+  StreamController<Task> completeTaskEvent() {
+    return TaskEngine().completeTaskEvent;
+  }
 }

@@ -24,10 +24,9 @@ class TasksCubit extends BaseCubit<TasksState, List<TaskView>> {
       if (response is DataSuccess) {
         final tasks = await from(response.data ?? []);
         final noMoreData = tasks.length < defaultPageSize;
-
         data.addAll(tasks);
         _prev = data.isEmpty ? null : data.last.id;
-        emit(TasksSuccess(tasks: data, noMoreData: noMoreData));
+        emit(TasksSuccess(tasks: [...data], noMoreData: noMoreData));
       } else if (response is DataFailed) {
         emit(TasksFailed(error: response.error));
       }

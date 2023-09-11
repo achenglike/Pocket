@@ -16,7 +16,8 @@ class TaskEngine {
   final String _jsonName = "config.json";
   final String _taskFolderSub = "pocket_media";
 
-  StreamController<DownNow?> progressNow = StreamController();
+  final StreamController<DownNow?> progressNow = StreamController.broadcast();
+  final StreamController<Task> completeTaskEvent = StreamController.broadcast();
 
   final List<Task> pendingTasks = [];
   final List<Task> failTasks = [];
@@ -45,6 +46,7 @@ class TaskEngine {
           task.state = taskStateFinish;
           _updateConfigLocal(task);
           pendingTasks.remove(task);
+          completeTaskEvent.add(await readTask(task.id));
         } catch (message) {
           progressNow.add(null);
           logger.e(message);

@@ -103,6 +103,11 @@ class TaskRepositoryImpl extends TaskRepository {
   void retryTask(Task task) {
     return _taskService.retryTask(task);
   }
+
+  @override
+  StreamController<Task> completeTaskEvent() {
+    return _taskService.completeTaskEvent();
+  }
 }
 
 Future<List<Task>> taskBeansToTasks(

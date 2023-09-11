@@ -1,0 +1,17 @@
+import 'package:bloc/bloc.dart';
+import 'package:equatable/equatable.dart';
+import 'package:pocket/domain/models/task_model.dart';
+import 'package:pocket/domain/repositories/task_repository.dart';
+
+part 'task_complete_event_state.dart';
+
+class TaskCompleteEventCubit extends Cubit<TaskCompleteEventState> {
+  final TaskRepository _taskRepository;
+
+  TaskCompleteEventCubit(this._taskRepository)
+      : super(TaskCompleteEventInitial()) {
+    _taskRepository.completeTaskEvent().stream.listen((event) {
+      emit(TaskCompleteEventValue(event));
+    });
+  }
+}

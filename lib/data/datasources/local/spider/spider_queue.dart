@@ -12,7 +12,7 @@ const String _localTaskKey = "localTask";
 
 class SpiderQueue {
   final StreamController<Tuple2<List<String>, List<String>>> _pendingUrlStream =
-      StreamController();
+      StreamController.broadcast();
 
   Queue<String> tasks = Queue();
   Queue<String> failTask = Queue();

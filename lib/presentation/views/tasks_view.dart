@@ -1,3 +1,5 @@
+import 'dart:ffi';
+
 import 'package:clipboard/clipboard.dart';
 import 'package:fluro/fluro.dart';
 import 'package:flutter/cupertino.dart';
@@ -15,9 +17,11 @@ import 'package:pocket/presentation/cubits/tasks/tasks_cubit.dart';
 import 'package:pocket/presentation/cubits/tasks/url_parsing_cubit.dart';
 import 'package:pocket/presentation/views/setting_view.dart';
 import 'package:pocket/utils/extensions/scroll_controller_extensions.dart';
+import 'package:pocket/utils/logger.dart';
 import 'package:pocket/utils/string.dart';
 import 'package:shimmer/shimmer.dart';
 
+import '../cubits/tasks/task_complete_event_cubit.dart';
 import '../cubits/tasks/task_size_cubit.dart';
 import '../cubits/tasks/tasks_state.dart';
 import '../widgets/clipboard_listen_widget.dart';
@@ -31,11 +35,17 @@ class TasksView extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final tasksCubit = BlocProvider.of<TasksCubit>(context);
+    final taskCompleteEventCubit =
+        BlocProvider.of<TaskCompleteEventCubit>(context);
     final scrollController = useScrollController();
+    final newTaskCount = useState(0);
 
     useEffect(() {
       scrollController.onScrollEndsListener(() {
         tasksCubit.getSuccessTasks();
+      });
+      taskCompleteEventCubit.stream.listen((event) {
+        newTaskCount.value = newTaskCount.value + 1;
       });
 
       return scrollController.dispose;
@@ -99,14 +109,27 @@ class TasksView extends HookWidget {
             case TasksFailed:
               return const Center(child: Icon(Ionicons.refresh));
             case TasksSuccess:
-              return taskGridView(
-                scrollController,
-                state.tasks,
-                state.noMoreData,
-                () async {
-                  await tasksCubit.refresh();
-                },
-                removable: true
+              return Stack(
+                children: [
+                  taskGridView(
+                    scrollController,
+                    state.tasks,
+                    state.noMoreData,
+                    () async {
+                      newTaskCount.value = 0;
+                      await tasksCubit.refresh();
+                    },
+                    removable: true,
+                  ),
+                  if (newTaskCount.value > 0)
+                    GestureDetector(
+                      child: _newCountWidget(context, newTaskCount.value),
+                      onTap: () async {
+                        newTaskCount.value = 0;
+                        await tasksCubit.refresh();
+                      },
+                    )
+                ],
               );
 
             default:
@@ -122,11 +145,6 @@ class TasksView extends HookWidget {
             showToast('extract url fail');
           } else {
             confirmCollect(context, info, url);
-            // bool? collect = await _showConfirmDialog(context, info);
-            // if (collect == true) {
-            //   BlocProvider.of<UrlParsingCubit>(context).commitTaskUrl(url);
-            //   showToast('collect to task');
-            // }
           }
         },
         tooltip: 'Increment',
@@ -151,27 +169,24 @@ class TasksView extends HookWidget {
     );
   }
 
-  Future<bool?> _showConfirmDialog(BuildContext context, String info) {
-    return showDialog<bool>(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          content: Text("collect link:$info?"),
-          actions: <Widget>[
-            TextButton(
-              child: const Text("cancel"),
-              onPressed: () => Navigator.of(context).pop(), // 关闭对话框
-            ),
-            TextButton(
-              child: const Text("ok"),
-              onPressed: () {
-                //关闭对话框并返回true
-                Navigator.of(context).pop(true);
-              },
-            ),
-          ],
-        );
-      },
+  Widget _newCountWidget(BuildContext context, int size) {
+    var theme = Theme.of(context);
+    return AnimatedOpacity(
+      opacity: 1,
+      duration: const Duration(milliseconds: 500),
+      child: Container(
+        color: theme.colorScheme.secondary.withAlpha(200),
+        width: double.infinity,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Text(
+            "$size new task added",
+            style: theme.textTheme.titleMedium
+                ?.copyWith(color: theme.colorScheme.onSecondary),
+            textAlign: TextAlign.center,
+          ),
+        ),
+      ),
     );
   }
 
@@ -219,13 +234,9 @@ class TagTasksView extends HookWidget {
               return const Center(child: Icon(Ionicons.refresh));
             case TasksSuccess:
               return taskGridView(
-                  scrollController,
-                  state.tasks,
-                  state.noMoreData,
-                      () async {
-                    await tasksCubit.refresh();
-                  }
-              );
+                  scrollController, state.tasks, state.noMoreData, () async {
+                await tasksCubit.refresh();
+              });
             default:
               return const SizedBox();
           }

@@ -27,4 +27,6 @@ abstract class TaskRepository {
   Future<void> removeTask(Task task);
 
   void retryTask(Task task);
+
+  StreamController<Task> completeTaskEvent();
 }

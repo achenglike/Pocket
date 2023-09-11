@@ -17,7 +17,7 @@ import 'spider_js.dart';
 typedef ParseResultCall = void Function(Task task);
 
 class SpiderEngine {
-  StreamController<String?> spiderParsing = StreamController();
+  StreamController<String?> spiderParsing = StreamController.broadcast();
   final List<Regex2JS> _regex2JSs = [];
   late final SpiderQueue _queue;
   ParseResultCall? parseResultCall;
