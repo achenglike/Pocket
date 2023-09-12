@@ -13,14 +13,32 @@ class SpiderBrowser {
   SpiderBrowser(this.url) {
     _webView = HeadlessInAppWebView(
         initialUrlRequest: URLRequest(url: Uri.parse(url)),
-        initialOptions: InAppWebViewGroupOptions(crossPlatform: InAppWebViewOptions(userAgent: globalUserAgent)),
+        initialOptions: InAppWebViewGroupOptions(crossPlatform: InAppWebViewOptions(userAgent: globalUserAgent, useShouldOverrideUrlLoading: true,)),
         onWebViewCreated: (controller) {},
         onConsoleMessage: (controller, consoleMessage) {
           // logger.i("console: ${consoleMessage.message}");
         },
-        onLoadStart: (controller, url) async {},
+        shouldOverrideUrlLoading:
+            (controller, navigationAction) async {
+          logger.e("shouldOverrideUrlLoading: ${navigationAction.request.url}");
+          var uri = navigationAction.request.url!;
+          if (![
+            "http",
+            "https",
+            "file",
+            "chrome",
+            "data",
+            "javascript",
+            "about"
+          ].contains(uri.scheme)) {
+            return NavigationActionPolicy.CANCEL;
+          }
+          return NavigationActionPolicy.ALLOW;
+        },
+        onLoadStart: (controller, url) async {
+        },
         onLoadStop: (controller, url) async {
-          await Future.delayed(const Duration(seconds: 2));
+          await Future.delayed(const Duration(seconds: 5));
           var title = await controller.getTitle();
           var html = await controller.getHtml();
           _completer.complete(
@@ -28,7 +46,6 @@ class SpiderBrowser {
         },
         onLoadError: (controller, url, code, message) async {
           logger.d("onLoadError: $message");
-          _completer.completeError("$code:$message");
         });
   }
 

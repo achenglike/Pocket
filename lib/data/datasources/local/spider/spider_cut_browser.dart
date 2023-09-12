@@ -12,10 +12,27 @@ class SpiderCutBrowser {
   SpiderCutBrowser(this.url) {
     _webView = HeadlessInAppWebView(
         initialUrlRequest: URLRequest(url: Uri.parse(url)),
-        initialOptions: InAppWebViewGroupOptions(crossPlatform: InAppWebViewOptions(userAgent: globalUserAgent)),
+        initialOptions: InAppWebViewGroupOptions(crossPlatform: InAppWebViewOptions(userAgent: globalUserAgent, useShouldOverrideUrlLoading: true)),
         onWebViewCreated: (controller) {},
         onConsoleMessage: (controller, consoleMessage) {
           logger.i("console: ${consoleMessage.message}");
+        },
+        shouldOverrideUrlLoading:
+            (controller, navigationAction) async {
+          var uri = navigationAction.request.url!;
+
+          if (![
+            "http",
+            "https",
+            "file",
+            "chrome",
+            "data",
+            "javascript",
+            "about"
+          ].contains(uri.scheme)) {
+            return NavigationActionPolicy.CANCEL;
+          }
+          return NavigationActionPolicy.ALLOW;
         },
         onLoadStart: (controller, url) async {},
         onLoadStop: (controller, url) async {
@@ -90,7 +107,6 @@ class SpiderCutBrowser {
         },
         onLoadError: (controller, url, code, message) async {
           logger.d("onLoadError: $message");
-          _completer.completeError("$code:$message");
         });
   }
 

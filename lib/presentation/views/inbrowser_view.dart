@@ -150,9 +150,9 @@ class _InBrowserViewState extends State<InBrowserView> {
                     ].contains(uri.scheme)) {
                       if (await canLaunchUrl(uri)) {
                         // Launch the App
-                        await launchUrl(
-                          uri,
-                        );
+                        // await launchUrl(
+                        //   uri,
+                        // );
                         // and cancel the request
                         return NavigationActionPolicy.CANCEL;
                       }
