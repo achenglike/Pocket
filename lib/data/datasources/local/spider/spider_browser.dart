@@ -20,7 +20,6 @@ class SpiderBrowser {
         },
         shouldOverrideUrlLoading:
             (controller, navigationAction) async {
-          logger.e("shouldOverrideUrlLoading: ${navigationAction.request.url}");
           var uri = navigationAction.request.url!;
           if (![
             "http",

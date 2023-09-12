@@ -6,7 +6,7 @@ abstract class TaskCompleteEventState extends Equatable {
   const TaskCompleteEventState({this.task});
 
   @override
-  List<Object?> get props => [];
+  List<Object?> get props => [task];
 }
 
 class TaskCompleteEventInitial extends TaskCompleteEventState {}

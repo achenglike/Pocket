@@ -2,6 +2,7 @@ import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:pocket/domain/models/task_model.dart';
 import 'package:pocket/domain/repositories/task_repository.dart';
+import 'package:pocket/utils/logger.dart';
 
 part 'task_complete_event_state.dart';
 

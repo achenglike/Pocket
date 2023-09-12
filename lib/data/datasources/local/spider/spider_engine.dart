@@ -52,7 +52,6 @@ class SpiderEngine {
             }
             logger.d(promiseResolved.stringResult);
             var map = jsonDecode(promiseResolved.stringResult);
-            logger.d(jsonEncode(map['images']));
             // {"title":"","description":"","richText":true,"cover":{"url":"https://www.xxxxx.com/video/bunney.jpeg","headers":{"user-agent":"Mozilla/5.0...","accept":"*/*","accept-language":"zh-CN,zh..."}},"imgs":[],"videos":[{"url":"https://www.xxxxx.com/video/bunney.mp4","headers":{"user-agent":"Mozilla/5.0...","accept":"*/*","accept-language":"zh-CN,zh..."}}],"files":[]}
             parseResultCall?.call(newTask(
                 url,  map["redirectUrl"], map["title"], map["description"],

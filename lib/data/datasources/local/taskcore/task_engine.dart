@@ -47,9 +47,10 @@ class TaskEngine {
           _updateConfigLocal(task);
           pendingTasks.remove(task);
           completeTaskEvent.add(await readTask(task.id));
-        } catch (message) {
+        } catch (message, stack) {
           progressNow.add(null);
           logger.e(message);
+          logger.e(stack);
           task.state = taskStateFail;
           _updateConfigLocal(task);
           pendingTasks.remove(task);

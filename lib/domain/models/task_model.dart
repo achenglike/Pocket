@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:equatable/equatable.dart';
 import 'package:uuid/uuid.dart';
 
 const int taskStateWaiting = 0;
@@ -7,7 +8,7 @@ const int taskStateLoading = 1;
 const int taskStateFinish = 2;
 const int taskStateFail = -1;
 
-class Media {
+class Media with EquatableMixin{
   String url;
   Map<String, String> headers;
 
@@ -21,9 +22,12 @@ class Media {
         'url': url,
         'headers': headers,
       };
+
+  @override
+  List<Object?> get props => [url, headers];
 }
 
-class Task {
+class Task with EquatableMixin {
   String id;
   String url;
   String redirectUrl;
@@ -82,6 +86,22 @@ class Task {
         'createTime': createTime,
         'state': state,
       };
+
+  @override
+  List<Object?> get props => [
+        id,
+        url,
+        redirectUrl,
+        title,
+        content,
+        richText,
+        cover,
+        images,
+        videos,
+        files,
+        createTime,
+        state
+      ];
 }
 
 Task newTask(String url, String redirectUrl, String title, String content,
