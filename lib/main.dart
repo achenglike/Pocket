@@ -28,6 +28,7 @@ import 'package:pocket/presentation/cubits/tasks/task_download_cubit.dart';
 import 'package:pocket/presentation/cubits/tasks/task_size_cubit.dart';
 import 'package:pocket/presentation/cubits/tasks/tasks_cubit.dart';
 import 'package:pocket/presentation/cubits/tasks/url_parsing_cubit.dart';
+import 'package:pocket/presentation/cubits/tool/log_cubit.dart';
 import 'package:pocket/presentation/cubits/url/pre_url_cubit.dart';
 import 'package:pocket/utils/constants/color.dart';
 
@@ -133,6 +134,9 @@ class MyApp extends StatelessWidget {
           create: (context) => TaskCompleteEventCubit(
             locator<TaskRepository>(),
           ),
+        ),
+        BlocProvider(
+          create: (context) => LogCubit(),
         ),
       ],
       child: OKToast(

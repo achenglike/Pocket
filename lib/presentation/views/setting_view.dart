@@ -83,6 +83,13 @@ List<_DrawerDestination> _destinations = <_DrawerDestination>[
         transition: TransitionType.inFromRight);
   }),
   _DrawerDestination(
+      "Task Log",
+      const Icon(Icons.feed_outlined),
+      const Icon(Icons.feed_rounded), (context) {
+    Application.router.navigateTo(context, "/log",
+        transition: TransitionType.inFromRight);
+  }),
+  _DrawerDestination(
       "Developer Tool",
       const Icon(Icons.developer_mode_outlined),
       const Icon(Icons.developer_mode_rounded), (context) {

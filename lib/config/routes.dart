@@ -16,6 +16,7 @@ class Routes {
     router.define("/", handler: rootHandler);
     router.define("/tagtasks/:tag", handler: tagTasksHandler);
     router.define("/search", handler: searchHandler);
+    router.define("/log", handler: logHandler);
     router.define("/developer", handler: developerHandler);
     router.define("/browser", handler: browserHandler);
     router.define("/pendings", handler: pendingHandler);
