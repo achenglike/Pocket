@@ -44,14 +44,14 @@ class TaskEngine {
                 .add(DownNow(task, total == 0 ? 0 : count * 100 ~/ total));
           });
           task.state = taskStateFinish;
-          _updateConfigLocal(task);
+          await _updateConfigLocal(task);
           pendingTasks.remove(task);
           completeTaskEvent.add(await readTask(task.id));
         } catch (message, stack) {
           progressNow.add(null);
           logger.e('task cell fail', message, stack);
           task.state = taskStateFail;
-          _updateConfigLocal(task);
+          await _updateConfigLocal(task);
           pendingTasks.remove(task);
           failTasks.insert(0, task);
         }
