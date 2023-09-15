@@ -1,9 +1,12 @@
 import 'dart:async';
+import 'dart:collection';
 import 'dart:convert';
 
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:pocket/utils/constants/strings.dart';
 import 'package:pocket/utils/logger.dart';
+
+import 'spider_browser_initscripts.dart';
 
 class SpiderBrowser {
   String url;
@@ -12,6 +15,7 @@ class SpiderBrowser {
 
   SpiderBrowser(this.url) {
     _webView = HeadlessInAppWebView(
+        initialUserScripts: UnmodifiableListView<UserScript>([xhrRecord]),
         initialUrlRequest: URLRequest(url: Uri.parse(url)),
         initialOptions: InAppWebViewGroupOptions(crossPlatform: InAppWebViewOptions(userAgent: globalUserAgent, useShouldOverrideUrlLoading: true,)),
         onWebViewCreated: (controller) {},
@@ -38,10 +42,14 @@ class SpiderBrowser {
         },
         onLoadStop: (controller, url) async {
           await Future.delayed(const Duration(seconds: 5));
+          var getXHRRecordsJS = """
+             window._pocket_xhr_;
+          """;
+          var xhrRecords = await controller.evaluateJavascript(source: getXHRRecordsJS);
           var title = await controller.getTitle();
           var html = await controller.getHtml();
           _completer.complete(
-              HtmlData(this.url, url?.toString() ?? "", title ?? "", html ?? ""));
+              HtmlData(this.url, url?.toString() ?? "", title ?? "", html ?? "", xhrRecords));
         },
         onLoadError: (controller, url, code, message) async {
           logger.d("onLoadError: $message");
@@ -64,15 +72,16 @@ class HtmlData {
   String redirectUrl;
   String title;
   String html;
+  List<dynamic> xhr;
 
-  HtmlData(this.url, this.redirectUrl, this.title, this.html);
+  HtmlData(this.url, this.redirectUrl, this.title, this.html, this.xhr);
 
   String str() {
-    return json.encode({"url": url, "redirect_url": redirectUrl, "title": title, "html": html});
+    return json.encode({"url": url, "redirect_url": redirectUrl, "title": title, "html": html, "xhr": xhr});
     // return "{url: '$url', title: '$title', html: '$html'}";
   }
 }
 
 String htmlDataJson(HtmlData data) {
-  return json.encode({"url": data.url, "redirect_url": data.redirectUrl, "title": data.title, "html":data.html});
+  return json.encode({"url": data.url, "redirect_url": data.redirectUrl, "title": data.title, "html":data.html, "xhr": data.xhr});
 }

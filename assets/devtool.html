@@ -52,6 +52,8 @@
         <p id="redirect-url"></p>
         <textarea id="html-content" readonly style="width: 100%; height: 100px;"
                   placeholder="html content show area"></textarea>
+        <textarea id="xhr-content" readonly style="width: 100%; height: 100px;"
+                  placeholder="xhr content show area"></textarea>
     </div>
     <hr/>
     <div class="block">
@@ -90,6 +92,16 @@
     </div>
 </div>
 <script type="text/javascript">
+    function fmtXHR(items) {
+      return items.map(function(item) {
+        return "url:" + item.url +",\n"
+        + "method:" + item.method +",\n"
+        + "requestHeaders:" + item.requestHeaders +",\n"
+        + "requestBody:" + item.requestBody +",\n"
+        + "responseHeaders:" + item.responseHeaders +",\n"
+        + "responseBody:" + item.responseBody;
+      }).join('\n-------------------------------------------------\n');
+    };
     var parsedNode = null;
     document.getElementById('bt-get-html').addEventListener('click', function () {
         var inputValue = document.getElementById('input-url').value;
@@ -113,6 +125,8 @@
                     document.getElementById('url').innerText = data.url;
                     document.getElementById('redirect-url').innerText = data.redirect_url;
                     document.getElementById('html-content').value = data.html;
+                    window.tmp = data.xhr;
+                    document.getElementById('xhr-content').value = fmtXHR(data.xhr);
                 } else {
                     alert(response.message);
                 }
