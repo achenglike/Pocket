@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:equatable/equatable.dart';
 import 'package:uuid/uuid.dart';
 
@@ -8,23 +6,58 @@ const int taskStateLoading = 1;
 const int taskStateFinish = 2;
 const int taskStateFail = -1;
 
+class ContentMainType {
+  final String value;
+
+  const ContentMainType._(this.value);
+
+  static const ContentMainType text = ContentMainType._("text");
+  static const ContentMainType image = ContentMainType._("image");
+  static const ContentMainType application = ContentMainType._("application");
+  static const ContentMainType video = ContentMainType._("video");
+  static const ContentMainType audio = ContentMainType._("audio");
+
+  @override
+  String toString() => value;
+}
+
 class Media with EquatableMixin{
   String url;
+  String contentMainType;
   Map<String, String> headers;
 
-  Media(this.url, {this.headers = const {}});
+  Media(this.url, this.contentMainType, {this.headers = const {}});
 
   Media.fromJson(Map<String, dynamic> json)
-      : url = json['url'],
+      : url = json['url'], contentMainType = json['contentMainType'] ?? ContentMainType.image.value,
         headers = json['headers'] is Map ? Map<String, String>.from(json['headers']) : const {};
 
   Map<String, dynamic> toJson() => {
         'url': url,
+        'contentMainType': contentMainType,
         'headers': headers,
       };
 
   @override
   List<Object?> get props => [url, headers];
+}
+
+extension TaskTmp on Task {
+  List<Media> get images => medias
+      .where(
+          (element) => element.contentMainType == ContentMainType.image.value)
+      .toList();
+
+  List<Media> get videos => medias
+      .where(
+          (element) => element.contentMainType == ContentMainType.video.value)
+      .toList();
+
+  List<Media> get files => medias
+      .where((element) =>
+          element.contentMainType != ContentMainType.video.value &&
+          element.contentMainType != ContentMainType.image.value)
+      .toList();
 }
 
 class Task with EquatableMixin {
@@ -35,9 +68,7 @@ class Task with EquatableMixin {
   String content;
   bool richText;
   Media? cover;
-  List<Media> images;
-  List<Media> videos;
-  List<Media> files;
+  List<Media> medias;
   int createTime;
   int state;
 
@@ -49,9 +80,7 @@ class Task with EquatableMixin {
       this.content,
       this.richText,
       this.cover,
-      this.images,
-      this.videos,
-      this.files,
+      this.medias,
       this.createTime,
       this.state);
 
@@ -63,12 +92,8 @@ class Task with EquatableMixin {
         content = json['content'] ?? "",
         richText = json['richText'] ?? false,
         cover = json['cover'] is Map ? Media.fromJson(json['cover']) : null,
-        images = List<Media>.from(
-            (json['images'] as List? ?? []).map((e) => Media.fromJson(e))),
-        videos = List<Media>.from(
-            (json['videos'] as List? ?? []).map((e) => Media.fromJson(e))),
-        files = List<Media>.from(
-            (json['files'] as List? ?? []).map((e) => Media.fromJson(e))),
+        medias = List<Media>.from(
+            (json['medias'] as List? ?? []).map((e) => Media.fromJson(e))),
         createTime = json['createTime'],
         state = json['state'];
 
@@ -80,9 +105,7 @@ class Task with EquatableMixin {
         'content': content,
         'richText': richText,
         'cover': cover?.toJson(),
-        'images': images.map((e) => e.toJson()).toList(),
-        'videos': videos.map((e) => e.toJson()).toList(),
-        'files': files.map((e) => e.toJson()).toList(),
+        'medias': medias.map((e) => e.toJson()).toList(),
         'createTime': createTime,
         'state': state,
       };
@@ -96,9 +119,7 @@ class Task with EquatableMixin {
         content,
         richText,
         cover,
-        images,
-        videos,
-        files,
+        medias,
         createTime,
         state
       ];
@@ -107,9 +128,7 @@ class Task with EquatableMixin {
 Task newTask(String url, String redirectUrl, String title, String content,
     {bool richText = false,
     Media? cover,
-    List<Media> images = const [],
-    List<Media> videos = const [],
-    List<Media> files = const [],
+    List<Media> medias = const [],
     int state = taskStateWaiting}) {
   return Task._make(
       const Uuid().v4(),
@@ -119,9 +138,7 @@ Task newTask(String url, String redirectUrl, String title, String content,
       content,
       richText,
       cover,
-      images,
-      videos,
-      files,
+      medias,
       DateTime.now().millisecondsSinceEpoch,
       state);
 }

@@ -57,13 +57,7 @@ class SpiderEngine {
                 url,  map["redirectUrl"], map["title"], map["description"],
                 richText: map["richText"] ?? false,
                 cover: map['cover'] is Map ? Media.fromJson(map['cover']) : null,
-                images: (map['imgs'] as List? ?? [])
-                    .map((e) => Media.fromJson(e))
-                    .toList(),
-                videos: (map['videos'] as List? ?? [])
-                    .map((e) => Media.fromJson(e))
-                    .toList(),
-                files: (map['files'] as List? ?? [])
+                medias: (map['medias'] as List? ?? [])
                     .map((e) => Media.fromJson(e))
                     .toList()));
             processed = true;
@@ -89,8 +83,12 @@ class SpiderEngine {
           parseResultCall?.call(newTask(
               url, cutData.redirectUrl, cutData.title, htmlContent,
               richText: true,
-              images: images.map((e) => Media(e)).toList(),
-              videos: videos.map((e) => Media(e)).toList()));
+              medias: images
+                      .map((e) => Media(e, ContentMainType.image.value))
+                      .toList() +
+                  videos
+                      .map((e) => Media(e, ContentMainType.video.value))
+                      .toList()));
           processed = true;
         }
       } catch(e, stack) {

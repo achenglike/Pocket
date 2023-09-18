@@ -156,9 +156,7 @@ class TaskEngine {
     var dir = _localFolder(taskId);
     var task = await _readTaskConfig(dir.path);
     if (task != null && task.state == taskStateFinish) {
-      task.images = TaskEngine().taskLocalMedias(task, task.images);
-      task.videos = TaskEngine().taskLocalMedias(task, task.videos);
-      task.files = TaskEngine().taskLocalMedias(task, task.files);
+      task.medias =  TaskEngine().taskLocalMedias(task, task.medias);
       if (task.cover != null) {
         task.cover = TaskEngine().taskLocalMedias(task, [task.cover!]).first;
       }
@@ -172,9 +170,15 @@ class TaskEngine {
   List<Media> taskLocalMedias(Task task, List<Media> files) {
     var folder = _localFolder(task.id).path + "/";
     return files
-        .map((e) => getFileNameFromUrl(e.url))
-        .where((element) => element != null)
-        .map((e) => Media(folder + e!))
+        .map((e) {
+          var fileName = getFileNameFromUrl(e.url);
+          if (fileName != null) {
+            return Media(folder + fileName, e.contentMainType);
+          } else {
+            return null;
+          }
+        })
+        .whereType<Media>()
         .toList();
   }
 }

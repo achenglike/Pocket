@@ -7,12 +7,12 @@ import 'package:pocket/utils/logger.dart';
 
 import '../../../../utils/html.dart';
 
-final _dio = Dio()
-  ..interceptors.add(LogInterceptor());
+final _dio = Dio()..interceptors.add(LogInterceptor());
 
 _getHeaders(Media media, String pageUrl) {
   var headers = Map<String, String>.from(media.headers);
-  if (!headers.containsKey("User-Agent") && !headers.containsKey("user-agent")) {
+  if (!headers.containsKey("User-Agent") &&
+      !headers.containsKey("user-agent")) {
     headers["User-Agent"] = globalUserAgent;
   }
 
@@ -80,11 +80,3 @@ Future<bool> download(
 }
 
 typedef DownProgress = void Function(int count, int total);
-
-extension _TaskMediaExtension on Task {
-  get medias => _mergeMedia();
-
-  List<Media> _mergeMedia() {
-    return [...videos, ...images, ...files];
-  }
-}

@@ -3,7 +3,6 @@ import 'dart:collection';
 import 'dart:convert';
 
 import 'package:get_storage/get_storage.dart';
-import 'package:pocket/utils/logger.dart';
 import 'package:tuple/tuple.dart';
 
 typedef TaskHandler = Future<bool> Function(String);
