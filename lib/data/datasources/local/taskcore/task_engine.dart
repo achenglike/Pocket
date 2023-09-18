@@ -73,7 +73,6 @@ class TaskEngine {
     if (_taskCompletion != null && !_taskCompletion!.isCompleted) {
       _taskCompletion?.complete();
     }
-    logger.i("insert pending tasks length: ${tasks.length}");
   }
 
   Future<bool> appendNewTask(Task task) async {

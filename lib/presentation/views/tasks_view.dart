@@ -47,6 +47,13 @@ class TasksView extends HookWidget {
       taskCompleteEventCubit.stream.listen((event) {
         newTaskCount.value = newTaskCount.value + 1;
       });
+      WidgetsBinding.instance.addPostFrameCallback((timeStamp) async {
+        var info = await FlutterClipboard.paste();
+        var url = extractUrl(info);
+        if (url != null) {
+          confirmCollect(context, info, url);
+        }
+      });
 
       return scrollController.dispose;
     }, const []);
