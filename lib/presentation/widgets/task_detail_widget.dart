@@ -1,12 +1,19 @@
+import 'dart:ffi';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:card_swiper/card_swiper.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
+import 'package:image_size_getter/file_input.dart';
+import 'package:image_size_getter/image_size_getter.dart';
+import 'package:jieba_flutter/analysis/pair.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 import 'package:pocket/config/routes.dart';
+import 'package:pocket/utils/logger.dart';
+import 'package:visibility_detector/visibility_detector.dart';
 
 import '../../domain/models/task_model.dart' as task_model;
 import '../../utils/html.dart';
@@ -497,4 +504,17 @@ Widget _positionedTitleAndContent(String title, TextStyle? titleStyle,
       ),
     ),
   );
+}
+
+
+extension _TypeEasyUse on task_model.Task {
+  List<task_model.Media> get images => medias
+      .where(
+          (element) => element.contentMainType == task_model.ContentMainType.image.value)
+      .toList();
+
+  List<task_model.Media> get videos => medias
+      .where(
+          (element) => element.contentMainType == task_model.ContentMainType.video.value)
+      .toList();
 }

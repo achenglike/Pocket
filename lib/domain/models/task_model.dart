@@ -6,19 +6,49 @@ const int taskStateLoading = 1;
 const int taskStateFinish = 2;
 const int taskStateFail = -1;
 
-class ContentMainType {
-  final String value;
+enum ContentMainType {
+  text,
+  image,
+  application,
+  video,
+  audio,
+  unkonwn
+}
 
-  const ContentMainType._(this.value);
+extension ContentMainTypeExtension on ContentMainType {
+  String get value {
+    switch (this) {
+      case ContentMainType.text:
+        return "text";
+      case ContentMainType.image:
+        return "image";
+      case ContentMainType.application:
+        return "application";
+      case ContentMainType.video:
+        return "video";
+      case ContentMainType.audio:
+        return "audio";
+      case ContentMainType.unkonwn:
+        return "unkonwn";
+    }
+  }
 
-  static const ContentMainType text = ContentMainType._("text");
-  static const ContentMainType image = ContentMainType._("image");
-  static const ContentMainType application = ContentMainType._("application");
-  static const ContentMainType video = ContentMainType._("video");
-  static const ContentMainType audio = ContentMainType._("audio");
-
-  @override
-  String toString() => value;
+  static ContentMainType fromString(String string) {
+    switch (string) {
+      case "text":
+        return ContentMainType.text;
+      case "image":
+        return ContentMainType.image;
+      case "application":
+        return ContentMainType.application;
+      case "video":
+        return ContentMainType.video;
+      case "audio":
+        return ContentMainType.audio;
+      default:
+        return ContentMainType.unkonwn;
+    }
+  }
 }
 
 class Media with EquatableMixin{
@@ -42,22 +72,8 @@ class Media with EquatableMixin{
   List<Object?> get props => [url, headers];
 }
 
-extension TaskTmp on Task {
-  List<Media> get images => medias
-      .where(
-          (element) => element.contentMainType == ContentMainType.image.value)
-      .toList();
-
-  List<Media> get videos => medias
-      .where(
-          (element) => element.contentMainType == ContentMainType.video.value)
-      .toList();
-
-  List<Media> get files => medias
-      .where((element) =>
-          element.contentMainType != ContentMainType.video.value &&
-          element.contentMainType != ContentMainType.image.value)
-      .toList();
+extension MediaType on Media {
+  ContentMainType get type => ContentMainTypeExtension.fromString(contentMainType);
 }
 
 class Task with EquatableMixin {
