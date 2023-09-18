@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -46,7 +47,7 @@ class TaskGridItemWidget extends HookWidget {
                   child: AspectRatio(
                     aspectRatio: task.coverHeight <= 0
                         ? 16.0 / 9.0
-                        : task.coverWidth / task.coverHeight,
+                        : max(0.3, task.coverWidth / task.coverHeight),
                     child: Image.file(
                       File(task.cover ?? ''),
                       fit: BoxFit.cover,
