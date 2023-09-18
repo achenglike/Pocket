@@ -208,6 +208,7 @@ class TaskDetailFullImageWidget extends HookWidget {
               bottom: 0,
               right: 0,
               child: Swiper(
+                loop: false,
                 itemBuilder: (context, index) {
                   final image = task.images[index];
                   return Center(
@@ -264,6 +265,7 @@ class TaskDetailMixedWidget extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final player = usePlayer();
+    final mediaNow = useState("");
     final controller = useVideoController(player);
     final videoWidth = useState(MediaQuery.of(context).size.width);
     final videoHeight = useState(MediaQuery.of(context).size.height);
@@ -277,7 +279,10 @@ class TaskDetailMixedWidget extends HookWidget {
       }
 
       controller.rect.addListener(listener);
-      player.open(Media(task.videos.first.url));
+      var firstMedia = task.medias.first;
+      if (firstMedia.type == task_model.ContentMainType.video) {
+        player.open(Media(firstMedia.url));
+      }
       return () {
         controller.rect.removeListener(listener);
         player.dispose();
@@ -294,29 +299,33 @@ class TaskDetailMixedWidget extends HookWidget {
             bottom: 0,
             right: 0,
             child: Swiper(
+              loop: false,
               itemBuilder: (context, index) {
-                if (index == 0) {
-                  return Center(
-                    child: SizedBox(
-                      width: videoWidth.value,
-                      height: videoHeight.value,
-                      child: Video(controller: controller),
-                    ),
-                  );
-                } else {
-                  var image = task.images[index - 1];
-                  return Align(
+                var media = task.medias[index];
+                return Align(
                     alignment: Alignment.topCenter,
-                    child: GestureDetector(
-                      onTap: () => previewPhoto(context,
-                          task.images.map((e) => e.url).toList(), index - 1),
-                      child: Image.file(
-                        File(image.url),
-                        fit: BoxFit.fitWidth,
-                      ),
-                    ),
-                  );
-                }
+                    child: media.type == task_model.ContentMainType.video
+                        ? SizedBox(
+                            width: videoWidth.value,
+                            height: videoHeight.value,
+                            child: Video(controller: controller),
+                          )
+                        : (media.type == task_model.ContentMainType.image
+                            ? GestureDetector(
+                                onTap: () {
+                                  var imgIndex = task.images.indexWhere(
+                                      (element) => element == media);
+                                  previewPhoto(
+                                      context,
+                                      task.images.map((e) => e.url).toList(),
+                                      imgIndex);
+                                },
+                                child: Image.file(
+                                  File(media.url),
+                                  fit: BoxFit.fitWidth,
+                                ),
+                              )
+                            : const SizedBox()));
               },
               indicatorLayout: PageIndicatorLayout.COLOR,
               itemCount: 1 + task.images.length,
@@ -324,8 +333,13 @@ class TaskDetailMixedWidget extends HookWidget {
                   builder: DotSwiperPaginationBuilder(
                       size: 6, activeSize: 6, color: Colors.grey)),
               onIndexChanged: (index) {
-                if (index == 0) {
-                  player.play();
+                var selected = task.medias[index];
+                if (selected.type == task_model.ContentMainType.video) {
+                  if (mediaNow.value == selected.url) {
+                    player.play();
+                  } else {
+                    player.open(Media(selected.url));
+                  }
                 } else {
                   player.pause();
                 }
@@ -402,6 +416,7 @@ class TaskDetailNormalWidget extends HookWidget {
             ConstrainedBox(
               constraints: const BoxConstraints.expand(height: 300),
               child: Swiper(
+                loop: false,
                 itemBuilder: (context, index) {
                   final image = task.images[index];
                   return GestureDetector(
