@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:intl/intl.dart';
 import 'package:isar/isar.dart';
 import 'package:jieba_flutter/analysis/jieba_segmenter.dart';
 import 'package:path_provider/path_provider.dart';
@@ -80,7 +81,7 @@ class DatabaseService {
     } else {
       var remove = RemoveEmoji();
       taskBean.contentWords =
-          await _segment(remove.clean("${taskBean.title} ${taskBean.content}",'', false));
+          await _segment(remove.clean("${taskBean.title} ${Bidi.stripHtmlIfNeeded(taskBean.content ?? "").trim()}",'', false));
       await _isar.writeTxn(() async {
         await _isar.taskBeans.put(taskBean);
       });
