@@ -42,6 +42,9 @@ var xhrRecord = UserScript(source: """
         requestDetails.responseHeaders = xhr.getAllResponseHeaders();
         requestDetails.responseBody = xhr.responseText;
 
+        if (requestDetails.requestHeaders) {
+            requestDetails.requestHeaders = JSON.stringify(requestDetails.requestHeaders);
+        }
         window._pocket_xhr_.push(requestDetails)
         // Print request and response details to the console
         console.log(window._pocket_xhr_);
