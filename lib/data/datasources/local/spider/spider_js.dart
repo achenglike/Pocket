@@ -1,18 +1,19 @@
 import 'dart:io';
 
-import 'package:flutter/services.dart' show rootBundle;
+import 'package:flutter_js/extensions/fetch.dart';
+import 'package:flutter_js/extensions/xhr.dart';
 import 'package:flutter_js/flutter_js.dart';
 import 'package:oktoast/oktoast.dart';
 import 'package:pocket/domain/models/spider_model.dart';
-
+import 'package:http_interceptor/http_interceptor.dart';
+import 'package:pocket/utils/logger.dart';
 import 'spider_browser.dart';
 
 Future<JsEvalResult> parseData(SpiderScript node, String inputUrl) async {
   final JavascriptRuntime _jsRuntime = getJavascriptRuntime();
   try {
-    final baseFetch =
-        await rootBundle.loadString('packages/flutter_js/assets/js/fetch.js');
-    final baseFetchResult = _jsRuntime.evaluate(baseFetch);
+    xhrSetHttpClient(InterceptedClient.build(interceptors: [LoggingInterceptor()]));
+    await _jsRuntime.enableFetch();
 
     _jsRuntime.onMessage("browserHtml", (url) async {
       var browser = SpiderBrowser(url);
@@ -35,5 +36,27 @@ Future<JsEvalResult> parseData(SpiderScript node, String inputUrl) async {
     return await _jsRuntime.handlePromise(asyncResult);
   } finally {
     _jsRuntime.dispose();
+  }
+}
+
+
+class LoggingInterceptor implements InterceptorContract {
+  @override
+  Future<RequestData> interceptRequest({required RequestData data}) async {
+    logger.e('Request Start:');
+    logger.e('URL: ${data.url}');
+    logger.e('Method: ${data.method}');
+    logger.e('Headers: ${data.headers}');
+    logger.e('Body: ${data.body}');
+    return data;
+  }
+
+  @override
+  Future<ResponseData> interceptResponse({required ResponseData data}) async {
+    logger.e('Request End:');
+    logger.e('Status code: ${data.statusCode}');
+    logger.e('Headers: ${data.headers}');
+    logger.e('Body: ${data.body}');
+    return data;
   }
 }

@@ -129,6 +129,8 @@ dependencies:
   oktoast: 3.3.1
   awesome_dio_interceptor: ^0.0.2+4
 
+  http_interceptor: 1.0.2
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

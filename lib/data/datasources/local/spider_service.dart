@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart' show rootBundle;
+import 'package:flutter_js/extensions/fetch.dart';
 import 'package:flutter_js/flutter_js.dart';
 import 'package:pocket/data/datasources/local/spider/spider_browser.dart';
 import 'package:pocket/data/datasources/local/spider/spider_resouce.dart';
@@ -73,10 +73,7 @@ class SpiderService {
   // run js code
   Future<String> runJSCode(String jsCode, String entry, String data) async {
     JavascriptRuntime _jsRuntime = getJavascriptRuntime();
-    // load base fetch js
-    final baseFetch =
-        await rootBundle.loadString('packages/flutter_js/assets/js/fetch.js');
-    final baseFetchResult = _jsRuntime.evaluate(baseFetch);
+    await _jsRuntime.enableFetch();
     // load input js code
     _jsRuntime.evaluate(jsCode);
     // run js code with entry method and data
