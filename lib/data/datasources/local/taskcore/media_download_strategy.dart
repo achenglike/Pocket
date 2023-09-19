@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
@@ -25,12 +26,15 @@ _mergeHeader(Media media, String pageUrl) {
 
 Future<bool> _isHls(String url, Map<String, String> headers) async {
   try {
+    if (url.contains("m3u8") || url.contains("hls")) {
+      return true;
+    }
     final response = await _dio.head(url, options: Options(headers: headers));
     if (response.statusCode == 200) {
       final contentType = response.headers['content-type'];
       return true ==
           contentType?.any((element) =>
-          element == "application/vnd.apple.mpegurl" ||
+              element == "application/vnd.apple.mpegurl" ||
               element == "application/x-mpegURL");
     }
   } catch (e) {
@@ -39,7 +43,8 @@ Future<bool> _isHls(String url, Map<String, String> headers) async {
   return false;
 }
 
-Future<MediaDownloadStrategy> getMediaDownloadStrategy(Media media, String referer) async {
+Future<MediaDownloadStrategy> getMediaDownloadStrategy(
+    Media media, String referer) async {
   if (media.type == ContentMainType.video) {
     if (await _isHls(media.url, _mergeHeader(media, referer))) {
       return _M3U8DownloadStrategy();
@@ -49,8 +54,6 @@ Future<MediaDownloadStrategy> getMediaDownloadStrategy(Media media, String refer
 }
 
 abstract class MediaDownloadStrategy {
-
-
   Future<bool> mediaDownload(
       Media media, String folder, String referer, DownProgress progress);
 
@@ -86,8 +89,132 @@ class _FileDownloadStrategy extends MediaDownloadStrategy {
 class _M3U8DownloadStrategy extends MediaDownloadStrategy {
   @override
   Future<bool> mediaDownload(
-      Media media, String folder, String referer, DownProgress progress) {
-    return _fileDownload(
-        media.url, folder, _mergeHeader(media, referer), progress);
+      Media media, String folder, String referer, DownProgress progress) async {
+    // get url response and take info,
+    var responseData =
+        await _getRequest(media.url, _mergeHeader(media, referer));
+    var m3u8BaseUrl = media.url.substring(0, media.url.lastIndexOf('/') + 1);
+    // responseData maybe lines info or ts list
+    if (responseData.toString().contains("EXT-X-STREAM-INF")) {
+      var maxStream =
+          _parseStreamInf(responseData).reduce((currentMax, stream) {
+        final currentResolution =
+            currentMax.resolution.split('x').map((e) => int.parse(e)).toList();
+        final newResolution =
+            stream.resolution.split('x').map((e) => int.parse(e)).toList();
+
+        if (newResolution[0] > currentResolution[0] &&
+            newResolution[1] > currentResolution[1]) {
+          return stream;
+        } else {
+          return currentMax;
+        }
+      });
+      var tsListUrl = maxStream.url.startsWith("http")
+          ? maxStream.url
+          : (m3u8BaseUrl + maxStream.url);
+      // responseData should be ts list now
+      responseData = await _getRequest(tsListUrl, _mergeHeader(media, referer));
+    }
+    var tsUrls = _parseTS(responseData).map(
+        (tsUrl) => tsUrl.startsWith("http") ? tsUrl : (m3u8BaseUrl + tsUrl));
+    progress.call(0, tsUrls.length);
+    var tsCount = 0;
+    await Future.forEach<String>(tsUrls, (tsUrl) async {
+      await _fileDownload(
+          tsUrl, folder, _mergeHeader(media, referer), (count, total) {});
+      progress.call(++tsCount, tsUrl.length);
+    });
+    // save m3u8 info
+    var m3n8File = getFileNameFromUrl(media.url);
+    if (m3n8File == null) {
+      throw Exception("could not get file name from url: ${media.url}");
+    } else {
+      var fixPathData = responseData.toString();
+      for (var tsUrl in tsUrls) {
+        fixPathData = fixPathData.replaceFirst(tsUrl, getFileNameFromUrl(tsUrl)!);
+      }
+      await File("$folder/$m3n8File").writeAsString(fixPathData);
+    }
+    return true;
   }
+
+  _getRequest(String url, Map<String, String> headers) async {
+    var response = await _dio.get(url, options: Options(headers: headers));
+    return response.data;
+  }
+}
+
+class _StreamInfo {
+  final int programId;
+  final int bandwidth;
+  final String resolution;
+  final double frameRate;
+  final String codecs;
+  String url;
+
+  _StreamInfo({
+    required this.programId,
+    required this.bandwidth,
+    required this.resolution,
+    required this.frameRate,
+    required this.codecs,
+    required this.url,
+  });
+}
+
+List<_StreamInfo> _parseStreamInf(String m3u8Content) {
+  final lines = m3u8Content.split('\n');
+  final streamInfos = <_StreamInfo>[];
+  _StreamInfo? currentStream;
+
+  for (final line in lines) {
+    if (line.startsWith('#EXT-X-STREAM-INF:')) {
+      final attributes = line.substring('#EXT-X-STREAM-INF:'.length).split(',');
+
+      final programId = int.parse(attributes
+          .firstWhere((attr) => attr.startsWith('PROGRAM-ID='))
+          .split('=')[1]);
+
+      final bandwidth = int.parse(attributes
+          .firstWhere((attr) => attr.startsWith('BANDWIDTH='))
+          .split('=')[1]);
+
+      final resolution = attributes
+          .firstWhere((attr) => attr.startsWith('RESOLUTION='))
+          .split('=')[1];
+
+      final frameRate = double.parse(attributes
+          .firstWhere((attr) => attr.startsWith('FRAME-RATE='))
+          .split('=')[1]);
+
+      final codecs = attributes
+          .firstWhere((attr) => attr.startsWith('CODECS='))
+          .split('=')[1];
+
+      currentStream = _StreamInfo(
+        programId: programId,
+        bandwidth: bandwidth,
+        resolution: resolution,
+        frameRate: frameRate,
+        codecs: codecs,
+        url: '',
+      );
+    } else if (currentStream != null) {
+      currentStream.url = line.trim();
+      streamInfos.add(currentStream);
+      currentStream = null;
+    }
+  }
+
+  return streamInfos;
+}
+
+List<String> _parseTS(String m3u8Content) {
+  return LineSplitter.split(m3u8Content)
+      .where((element) {
+        return element.trim().isNotEmpty && !element.startsWith("#");
+      })
+      .map((e) => e.trim())
+      .toList();
 }
