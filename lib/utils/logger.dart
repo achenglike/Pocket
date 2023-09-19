@@ -71,9 +71,9 @@ class _FileOutput extends LogOutput {
 Future<File> logFile() => _logFile();
 
 var logger = kDebugMode
-    ? Logger(printer: SimplePrinter())
+    ? Logger(printer: PrettyPrinter())
     : Logger(
         filter: ProductionFilter(),
-        printer: SimplePrinter(),
+        printer: LogfmtPrinter(),
         output: _FileOutput(),
         level: Level.error);
