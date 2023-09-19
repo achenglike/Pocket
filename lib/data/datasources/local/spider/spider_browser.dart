@@ -48,11 +48,10 @@ class SpiderBrowser {
           var xhrRecords = await controller.evaluateJavascript(source: getXHRRecordsJS);
           var title = await controller.getTitle();
           var html = await controller.getHtml();
-          var cookies = await CookieManager.instance().getCookies(url: url ?? Uri.parse(this.url));
-          var cookiesStr =
-          cookies.map((e) => "${e.name}=${e.value}").toList().join(";");
+          // var cookies = await CookieManager.instance().getCookies(url: url ?? Uri.parse(this.url));
+          // var cookiesStr = cookies.map((e) => "${e.name}=${e.value}").toList().join(";");
           _completer.complete(
-              HtmlData(this.url, url?.toString() ?? "", title ?? "", html ?? "", xhrRecords, cookiesStr));
+              HtmlData(this.url, url?.toString() ?? "", title ?? "", html ?? "", xhrRecords));
         },
         onLoadError: (controller, url, code, message) async {
           logger.d("onLoadError: $message");
@@ -76,12 +75,11 @@ class HtmlData {
   String title;
   String html;
   List<dynamic> xhr;
-  String cookies;
 
-  HtmlData(this.url, this.redirectUrl, this.title, this.html, this.xhr, this.cookies);
+  HtmlData(this.url, this.redirectUrl, this.title, this.html, this.xhr);
 
   String str() {
-    return json.encode({"url": url, "redirect_url": redirectUrl, "title": title, "html": html, "xhr": xhr, "cookies": cookies});
+    return json.encode({"url": url, "redirect_url": redirectUrl, "title": title, "html": html, "xhr": xhr});
     // return "{url: '$url', title: '$title', html: '$html'}";
   }
 }
