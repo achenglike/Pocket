@@ -9,11 +9,11 @@ extension TaskTypeExtensions on Task {
     var videos = medias.where((e) => e.type == ContentMainType.video);
     var images = medias.where((e) => e.type == ContentMainType.image);
     if (videos.isNotEmpty) {
-      return images.isNotEmpty ? TaskViewType.mixed : TaskViewType.video;
+      return images.isNotEmpty ? (Bidi.stripHtmlIfNeeded(content).trim().length < 800 ? TaskViewType.mixedNormal: TaskViewType.mixedFull) : TaskViewType.video;
     }
-    if (images.isNotEmpty && Bidi.stripHtmlIfNeeded(content).trim().length < 40) return TaskViewType.fullImage;
+    if (images.isNotEmpty && Bidi.stripHtmlIfNeeded(content).trim().length < 800) return TaskViewType.fullImage;
     return TaskViewType.normal;
   }
 }
 
-enum TaskViewType { normal, fullImage, video, richText, mixed }
+enum TaskViewType { normal, fullImage, video, richText, mixedFull, mixedNormal }

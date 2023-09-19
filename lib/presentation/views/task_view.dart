@@ -101,7 +101,9 @@ class TaskView extends HookWidget {
             return TaskDetailFullImageWidget(task);
           case TaskViewType.normal:
             return TaskDetailNormalWidget(task);
-          case TaskViewType.mixed:
+          case TaskViewType.mixedFull:
+            return TaskDetailMixedWidget(task);
+          case TaskViewType.mixedNormal:
             return TaskDetailMixedWidget(task);
         }
       default:
