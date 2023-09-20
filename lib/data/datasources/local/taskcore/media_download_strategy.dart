@@ -69,10 +69,26 @@ abstract class MediaDownloadStrategy {
       var file = "$folder/$name";
       if (!File(file).existsSync()) {
         var options = Options(headers: headers);
-        await _dio.download(url, file, options: options,
-            onReceiveProgress: (count, total) {
-          progress.call(count, total);
-        });
+
+        var maxRetries = 3;
+        var retryCount = 0;
+        while (retryCount < maxRetries) {
+          try {
+            await _dio.download(url, file, options: options,
+                onReceiveProgress: (count, total) {
+                  progress.call(count, total);
+                });
+            break;
+          } catch (e) {
+            logger.d(e);
+            retryCount++;
+            if (retryCount < maxRetries) {
+              await Future.delayed(const Duration(seconds: 2)); // 5秒后重试
+            } else {
+              rethrow;
+            }
+          }
+        }
       }
       return true;
     }
