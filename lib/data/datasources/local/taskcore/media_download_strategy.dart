@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:ffmpeg_kit_flutter/ffmpeg_kit.dart';
+import 'package:ffmpeg_kit_flutter/return_code.dart';
 import 'package:pocket/domain/models/task_model.dart';
 import 'package:pocket/utils/constants/strings.dart';
 import 'package:pocket/utils/html.dart';
@@ -116,7 +118,8 @@ class _M3U8DownloadStrategy extends MediaDownloadStrategy {
       // responseData should be ts list now
       responseData = await _getRequest(tsListUrl, _mergeHeader(media, referer));
     }
-    var tsUrls = _parseTS(responseData).map(
+    var tsNames = _parseTS(responseData);
+    var tsUrls = tsNames.map(
         (tsUrl) => tsUrl.startsWith("http") ? tsUrl : (m3u8BaseUrl + tsUrl));
     progress.call(0, tsUrls.length);
     var tsCount = 0;
@@ -131,10 +134,31 @@ class _M3U8DownloadStrategy extends MediaDownloadStrategy {
       throw Exception("could not get file name from url: ${media.url}");
     } else {
       var fixPathData = responseData.toString();
-      for (var tsUrl in tsUrls) {
-        fixPathData = fixPathData.replaceFirst(tsUrl, getFileNameFromUrl(tsUrl)!);
+      for (var tsName in tsNames) {
+        fixPathData = fixPathData.replaceFirst(tsName, getFileNameFromUrl(tsName.startsWith("http") ? tsName : (m3u8BaseUrl + tsName))!);
       }
-      await File("$folder/$m3n8File").writeAsString(fixPathData);
+      logger.e(fixPathData);
+      var m3u8File = "$folder/$m3n8File";
+      await File(m3u8File).writeAsString(fixPathData);
+      // ffmpeg -i input.m3u8 -c:v copy -c:a aac output.mp4
+      var mp4File = "$m3u8File.mp4";
+      var session = await FFmpegKit.execute("-i $m3u8File -c:v copy -c:a aac $mp4File");
+      var returnCode = await session.getReturnCode();
+      if (ReturnCode.isCancel(returnCode)) {
+        throw Exception("${media.url} convert to mp4 cancelled");
+      }
+      if (!ReturnCode.isSuccess(returnCode)) {
+        // Console output generated for this execution
+        final output = await session.getOutput();
+        logger.e(output);
+        throw Exception("${media.url} convert to mp4 fail: ${returnCode.toString()}");
+      }
+      // remove hls files
+      var tsFiles = Directory(folder).listSync().where((element) => element is File && element.path.endsWith(".ts"));
+      await Future.forEach<FileSystemEntity>(tsFiles, (tsFile) async {
+        await tsFile.delete();
+      });
+      await File(mp4File).rename(m3u8File);
     }
     return true;
   }

@@ -115,6 +115,8 @@ dependencies:
   remove_emoji: 0.0.10
   # visibility_detector BSD-3-Clause
   visibility_detector: 0.4.0+2
+  # ffmpeg kit android mac ios LGPL-3.0
+  ffmpeg_kit_flutter: 6.0.3
 
   # Icons
   ionicons: 0.2.2
