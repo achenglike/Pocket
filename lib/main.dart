@@ -37,7 +37,7 @@ import 'config/routes.dart';
 import 'locator.dart';
 
 void main() async {
-  debugPaintSizeEnabled = !kReleaseMode;
+  // debugPaintSizeEnabled = !kReleaseMode;
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDependencies();
   await GetStorage.init();
