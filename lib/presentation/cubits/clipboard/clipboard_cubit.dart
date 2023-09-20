@@ -13,6 +13,7 @@ class ClipboardCubit extends Cubit<ClipboardState> {
   ClipboardCubit() : super(ClipboardInitial()) {
     FGBGEvents.stream.listen((event) async {
       if (event == FGBGType.foreground) {
+        await Future.delayed(const Duration(seconds: 1));
         var info = await FlutterClipboard.paste();
         var url = extractUrl(info);
         if (url != null && url != _lastPast) {

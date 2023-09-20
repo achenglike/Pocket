@@ -104,7 +104,7 @@ class TaskView extends HookWidget {
           case TaskViewType.mixedFull:
             return TaskDetailMixedWidget(task);
           case TaskViewType.mixedNormal:
-            return TaskDetailMixedWidget(task);
+            return TaskDetailMixedNormalWidget(task);
         }
       default:
         return const SizedBox();

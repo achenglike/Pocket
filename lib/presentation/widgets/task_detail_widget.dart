@@ -1,19 +1,16 @@
-import 'dart:ffi';
 import 'dart:io';
 import 'dart:math';
 
 import 'package:card_swiper/card_swiper.dart';
+import 'package:ffmpeg_kit_flutter/ffprobe_kit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:image_size_getter/file_input.dart';
 import 'package:image_size_getter/image_size_getter.dart';
-import 'package:jieba_flutter/analysis/pair.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 import 'package:pocket/config/routes.dart';
-import 'package:pocket/utils/logger.dart';
-import 'package:visibility_detector/visibility_detector.dart';
 
 import '../../domain/models/task_model.dart' as task_model;
 import '../../utils/html.dart';
@@ -328,7 +325,7 @@ class TaskDetailMixedWidget extends HookWidget {
                             : const SizedBox()));
               },
               indicatorLayout: PageIndicatorLayout.COLOR,
-              itemCount: 1 + task.images.length,
+              itemCount: task.medias.length,
               pagination: const SwiperPagination(
                   builder: DotSwiperPaginationBuilder(
                       size: 6, activeSize: 6, color: Colors.grey)),
@@ -375,6 +372,134 @@ class TaskDetailMixedWidget extends HookWidget {
       videoHeight.value = height;
       videoWidth.value = width;
     }
+  }
+
+  Player usePlayer() {
+    return useMemoized(() {
+      MediaKit.ensureInitialized();
+      return Player();
+    }, []);
+  }
+
+  VideoController useVideoController(Player player) {
+    return useMemoized(() => VideoController(player), [player]);
+  }
+}
+
+// image mix video view(large content)
+class TaskDetailMixedNormalWidget extends HookWidget {
+  final task_model.Task task;
+
+  const TaskDetailMixedNormalWidget(this.task, {Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    final player = usePlayer();
+    final mediaNow = useState("");
+    final controller = useVideoController(player);
+    final mediaWidth = useState(MediaQuery.of(context).size.width);
+    final mediaHeight = useState(mediaWidth.value);
+
+    useEffect(() {
+      _maxRatio(task.medias).then((ratio) {
+        mediaHeight.value = ratio * mediaWidth.value;
+      });
+
+      var firstMedia = task.medias.first;
+      if (firstMedia.type == task_model.ContentMainType.video) {
+        player.open(Media(firstMedia.url));
+      }
+      return () {
+        player.dispose();
+      };
+    }, []);
+
+    return SingleChildScrollView(
+      child: Column(
+        children: [
+          ConstrainedBox(
+            constraints: BoxConstraints.expand(height: mediaHeight.value),
+            child: Swiper(
+              loop: false,
+              itemBuilder: (context, index) {
+                var media = task.medias[index];
+                return Align(
+                    alignment: Alignment.center,
+                    child: media.type == task_model.ContentMainType.video
+                        ? Video(controller: controller)
+                        : (media.type == task_model.ContentMainType.image
+                        ? GestureDetector(
+                      onTap: () {
+                        var imgIndex = task.images.indexWhere(
+                                (element) => element == media);
+                        previewPhoto(
+                            context,
+                            task.images.map((e) => e.url).toList(),
+                            imgIndex);
+                      },
+                      child: Image.file(
+                        File(media.url),
+                        fit: BoxFit.fitWidth,
+                      ),
+                    )
+                        : const SizedBox()));
+              },
+              indicatorLayout: PageIndicatorLayout.COLOR,
+              itemCount: task.medias.length,
+              pagination: const SwiperPagination(
+                  builder: DotSwiperPaginationBuilder(
+                      size: 6, activeSize: 6, color: Colors.grey)),
+              onIndexChanged: (index) {
+                var selected = task.medias[index];
+                if (selected.type == task_model.ContentMainType.video) {
+                  if (mediaNow.value == selected.url) {
+                    player.play();
+                  } else {
+                    player.open(Media(selected.url));
+                  }
+                } else {
+                  player.pause();
+                }
+              },
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      task.title,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                  ),
+                ),
+                if (task.content != task.title)
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: HtmlWidget(
+                      task.content,
+                      textStyle: Theme.of(context).textTheme.bodyMedium,
+                      customStylesBuilder: (element) {
+                        if (element.localName == "img") {
+                          return {
+                            "width": "14px",
+                            "height": "14px",
+                          };
+                        }
+                        return null;
+                      },
+                    ),
+                  )
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   Player usePlayer() {
@@ -532,4 +657,24 @@ extension _TypeEasyUse on task_model.Task {
       .where(
           (element) => element.contentMainType == task_model.ContentMainType.video.value)
       .toList();
+}
+
+Future<double> _maxRatio(List<task_model.Media> medias) async {
+  double ratio = 1;
+  await Future.forEach<task_model.Media>(medias, (e) async {
+    if (e.type == task_model.ContentMainType.video) {
+      var session = await FFprobeKit.getMediaInformation(e.url);
+      var videoStream = session.getMediaInformation()?.getStreams().firstWhere((stream) => "video" == stream.getType());
+      var videoWidth = videoStream?.getWidth();
+      if (videoWidth != null && videoWidth > 0) {
+        ratio = max(ratio, videoStream!.getHeight()! / videoWidth);
+      }
+    } else if (e.type == task_model.ContentMainType.image) {
+      var size = ImageSizeGetter.getSize(FileInput(File(e.url)));
+      if (size.width > 0) {
+        ratio = max(ratio, size.height / size.width);
+      }
+    }
+  });
+  return ratio;
 }
