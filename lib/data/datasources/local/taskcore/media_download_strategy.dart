@@ -57,10 +57,10 @@ Future<MediaDownloadStrategy> getMediaDownloadStrategy(
 
 abstract class MediaDownloadStrategy {
   Future<bool> mediaDownload(
-      Media media, String folder, String referer, DownProgress progress);
+      Media media, String folder, String referer, DownProgress progress, CancelToken cancelToken);
 
   Future<bool> _fileDownload(String url, String folder,
-      Map<String, String> headers, DownProgress progress) async {
+      Map<String, String> headers, DownProgress progress, CancelToken cancelToken) async {
     var name = getFileNameFromUrl(url);
     if (name == null) {
       throw Exception("could not get file name from url: $url");
@@ -77,12 +77,14 @@ abstract class MediaDownloadStrategy {
             await _dio.download(url, file, options: options,
                 onReceiveProgress: (count, total) {
                   progress.call(count, total);
-                });
+                }, cancelToken: cancelToken);
             break;
           } catch (e) {
             logger.d(e);
             retryCount++;
-            if (retryCount < maxRetries) {
+            if (e is DioError && e.type == DioErrorType.cancel) {
+              rethrow;
+            } else if (retryCount < maxRetries) {
               await Future.delayed(const Duration(seconds: 2)); // 5秒后重试
             } else {
               rethrow;
@@ -98,16 +100,16 @@ abstract class MediaDownloadStrategy {
 class _FileDownloadStrategy extends MediaDownloadStrategy {
   @override
   Future<bool> mediaDownload(
-      Media media, String folder, String referer, DownProgress progress) async {
+      Media media, String folder, String referer, DownProgress progress, CancelToken cancelToken) async {
     return _fileDownload(
-        media.url, folder, _mergeHeader(media, referer), progress);
+        media.url, folder, _mergeHeader(media, referer), progress, cancelToken);
   }
 }
 
 class _M3U8DownloadStrategy extends MediaDownloadStrategy {
   @override
   Future<bool> mediaDownload(
-      Media media, String folder, String referer, DownProgress progress) async {
+      Media media, String folder, String referer, DownProgress progress, CancelToken cancelToken) async {
     // get url response and take info,
     var responseData =
         await _getRequest(media.url, _mergeHeader(media, referer));
@@ -141,7 +143,7 @@ class _M3U8DownloadStrategy extends MediaDownloadStrategy {
     var tsCount = 0;
     await Future.forEach<String>(tsUrls, (tsUrl) async {
       await _fileDownload(
-          tsUrl, folder, _mergeHeader(media, referer), (count, total) {});
+          tsUrl, folder, _mergeHeader(media, referer), (count, total) {}, cancelToken);
       progress.call(++tsCount, tsUrl.length);
     });
     // save m3u8 info
@@ -153,7 +155,6 @@ class _M3U8DownloadStrategy extends MediaDownloadStrategy {
       for (var tsName in tsNames) {
         fixPathData = fixPathData.replaceFirst(tsName, getFileNameFromUrl(tsName.startsWith("http") ? tsName : (m3u8BaseUrl + tsName))!);
       }
-      logger.e(fixPathData);
       var m3u8File = "$folder/$m3n8File";
       await File(m3u8File).writeAsString(fixPathData);
       // ffmpeg -i input.m3u8 -c:v copy -c:a aac output.mp4

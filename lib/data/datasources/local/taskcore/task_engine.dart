@@ -18,6 +18,7 @@ class TaskEngine {
 
   final StreamController<DownNow?> progressNow = StreamController.broadcast();
   final StreamController<Task> completeTaskEvent = StreamController.broadcast();
+  TaskCancelToken? _cancelToken;
 
   final List<Task> pendingTasks = [];
   final List<Task> failTasks = [];
@@ -39,10 +40,11 @@ class TaskEngine {
       if (pending.isNotEmpty) {
         Task task = pending.first;
         try {
+          _cancelToken = TaskCancelToken(task);
           await download(task, _localFolder(task.id), (count, total) {
             progressNow
                 .add(DownNow(task, total == 0 ? 0 : count * 100 ~/ total));
-          });
+          }, _cancelToken!);
           task.state = taskStateFinish;
           await _updateConfigLocal(task);
           pendingTasks.remove(task);
@@ -54,6 +56,8 @@ class TaskEngine {
           await _updateConfigLocal(task);
           pendingTasks.remove(task);
           failTasks.insert(0, task);
+        } finally {
+          _cancelToken = null;
         }
       } else {
         progressNow.add(null);
@@ -91,12 +95,16 @@ class TaskEngine {
   }
 
   void removeTask(Task task) {
+    pendingTasks.removeWhere((element) => element.id == task.id);
+    failTasks.removeWhere((element) => element.id == task.id);
+
+    if (_cancelToken?.task.id == task.id) {
+      _cancelToken?.cancel("use remove task cancel it");
+    }
     var folder = _localFolder(task.id);
     if (folder.existsSync()) {
       folder.deleteSync(recursive: true);
     }
-    pendingTasks.removeWhere((element) => element.id == task.id);
-    failTasks.removeWhere((element) => element.id == task.id);
   }
 
   void retryTask(Task task) {

@@ -13,8 +13,7 @@ Save your favorite content to Pocket.
 
 ## Roadmap
 
-* mix detail view preset media height
-* detail view 
+* html viewer
 * failed task reset to url task base on time, as some platform media has expired time.
 * add two initial note.
 
