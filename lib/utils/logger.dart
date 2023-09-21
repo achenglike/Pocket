@@ -76,4 +76,4 @@ var logger = kDebugMode
         filter: ProductionFilter(),
         printer: LogfmtPrinter(),
         output: _FileOutput(),
-        level: Level.error);
+        level: Level.debug);

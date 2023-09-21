@@ -74,6 +74,7 @@ abstract class MediaDownloadStrategy {
         var retryCount = 0;
         while (retryCount < maxRetries) {
           try {
+            logger.i("download: $url");
             await _dio.download(url, file, options: options,
                 onReceiveProgress: (count, total) {
                   progress.call(count, total);
@@ -113,6 +114,7 @@ class _M3U8DownloadStrategy extends MediaDownloadStrategy {
     // get url response and take info,
     var responseData =
         await _getRequest(media.url, _mergeHeader(media, referer));
+    logger.i("requested url: ${media.url}");
     var m3u8BaseUrl = media.url.substring(0, media.url.lastIndexOf('/') + 1);
     // responseData maybe lines info or ts list
     if (responseData.toString().contains("EXT-X-STREAM-INF")) {
@@ -135,6 +137,7 @@ class _M3U8DownloadStrategy extends MediaDownloadStrategy {
           : (m3u8BaseUrl + maxStream.url);
       // responseData should be ts list now
       responseData = await _getRequest(tsListUrl, _mergeHeader(media, referer));
+      logger.i("requested url: $tsListUrl");
     }
     var tsNames = _parseTS(responseData);
     var tsUrls = tsNames.map(
