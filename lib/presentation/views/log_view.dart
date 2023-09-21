@@ -25,7 +25,6 @@ class LogView extends HookWidget {
                 child: Text('No Data'),
               );
             } else {
-              logger.e("log lines: ${state.lines.length}");
               return ListView.builder(
                 itemCount: state.lines.length,
                 itemBuilder: (context, index) {

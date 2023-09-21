@@ -19,7 +19,7 @@ class LogCubit extends Cubit<LogState> {
 
   void _emitLog(File file) {
     file.readAsLines().then((lines) {
-      emit(LogValue(lines));
+      emit(LogValue(lines.reversed.toList()));
     });
   }
 }

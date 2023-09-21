@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -74,6 +75,35 @@ var logger = kDebugMode
     ? Logger(printer: PrettyPrinter())
     : Logger(
         filter: ProductionFilter(),
-        printer: LogfmtPrinter(),
+        printer: _SimpleLogPrinter(),
         output: _FileOutput(),
         level: Level.debug);
+
+
+class _SimpleLogPrinter extends LogPrinter {
+  static final _levelPrefixes = {
+    Level.verbose: '[V]',
+    Level.debug: '[D]',
+    Level.info: '[I]',
+    Level.warning: '[W]',
+    Level.error: '[E]',
+    Level.wtf: '[WTF]',
+  };
+  @override
+  List<String> log(LogEvent event) {
+    var messageStr = _stringifyMessage(event.message);
+    var errorStr = event.error != null ? '  ERROR: ${event.error}' : '';
+    var timeStr = 'TIME: ${event.time.toIso8601String()}';
+    return ['${_levelPrefixes[event.level]} $timeStr $messageStr$errorStr'];
+  }
+
+  String _stringifyMessage(dynamic message) {
+    final finalMessage = message is Function ? message() : message;
+    if (finalMessage is Map || finalMessage is Iterable) {
+      var encoder = const JsonEncoder.withIndent(null);
+      return encoder.convert(finalMessage);
+    } else {
+      return finalMessage.toString();
+    }
+  }
+}
