@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:pocket/domain/models/task_model.dart';
 import 'package:pocket/utils/logger.dart';
 
@@ -35,7 +37,7 @@ class ProgressCalculate {
     if (singleMedia) {
       // count/total calculate to 90 percentage
       logger.i("singleFileProgress($count, $total), 10 + (count * 90 ~/ total):${10 + (count * 90 ~/ total)}, maxPercentage: $maxPercentage");
-      downProgress.call(10 + (count * 90 ~/ total), maxPercentage);
+      downProgress.call(min(10 + (count * 90 ~/ total), maxPercentage), maxPercentage);
     }
   }
 }
