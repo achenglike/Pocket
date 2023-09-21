@@ -68,7 +68,7 @@ abstract class MediaDownloadStrategy {
       // if already exist
       var file = "$folder/$name";
       if (!File(file).existsSync()) {
-        var options = Options(headers: headers);
+        var options = Options(headers: headers, sendTimeout: 1000 * 30);
 
         var maxRetries = 3;
         var retryCount = 0;
@@ -148,6 +148,7 @@ class _M3U8DownloadStrategy extends MediaDownloadStrategy {
       await _fileDownload(
           tsUrl, folder, _mergeHeader(media, referer), (count, total) {}, cancelToken);
       progress.call(++tsCount, tsUrl.length);
+      logger.i("ts progress:($tsCount/${tsUrl.length})");
     });
     // save m3u8 info
     var m3n8File = getFileNameFromUrl(media.url);

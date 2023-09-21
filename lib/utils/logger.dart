@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:intl/intl.dart';
 import 'package:logger/logger.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -72,7 +73,7 @@ class _FileOutput extends LogOutput {
 Future<File> logFile() => _logFile();
 
 var logger = kDebugMode
-    ? Logger(printer: PrettyPrinter())
+    ? Logger(printer: PrettyPrinter(methodCount: 6))
     : Logger(
         filter: ProductionFilter(),
         printer: _SimpleLogPrinter(),
@@ -81,6 +82,7 @@ var logger = kDebugMode
 
 
 class _SimpleLogPrinter extends LogPrinter {
+  final DateFormat _dateFormat = DateFormat('yyyy-MM-dd HH:mm:ss');
   static final _levelPrefixes = {
     Level.verbose: '[V]',
     Level.debug: '[D]',
@@ -93,7 +95,7 @@ class _SimpleLogPrinter extends LogPrinter {
   List<String> log(LogEvent event) {
     var messageStr = _stringifyMessage(event.message);
     var errorStr = event.error != null ? '  ERROR: ${event.error}' : '';
-    var timeStr = 'TIME: ${event.time.toIso8601String()}';
+    var timeStr = 'TIME: ${_dateFormat.format(event.time)}';
     return ['${_levelPrefixes[event.level]} $timeStr $messageStr$errorStr'];
   }
 

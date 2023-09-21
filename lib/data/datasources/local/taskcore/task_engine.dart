@@ -8,6 +8,7 @@ import 'package:pocket/utils/logger.dart';
 
 import '../../../../domain/models/task_model.dart';
 import '../../../../utils/html.dart';
+import 'exceptions.dart';
 
 typedef UpdateTaskCall = void Function(Task task);
 
@@ -94,17 +95,18 @@ class TaskEngine {
     return true;
   }
 
-  void removeTask(Task task) {
+  Future<void> removeTask(Task task) async {
     pendingTasks.removeWhere((element) => element.id == task.id);
-    failTasks.removeWhere((element) => element.id == task.id);
 
     if (_cancelToken?.task.id == task.id) {
       _cancelToken?.cancel("use remove task cancel it");
+      await Future.delayed(const Duration(seconds: 1));
     }
     var folder = _localFolder(task.id);
     if (folder.existsSync()) {
       folder.deleteSync(recursive: true);
     }
+    failTasks.removeWhere((element) => element.id == task.id);
   }
 
   void retryTask(Task task) {
@@ -149,8 +151,8 @@ class TaskEngine {
   Future<List<Task>> readTasks(List<String> list) async {
     List<Task> tasks = [];
     for (var id in list) {
-      var task = await readTask(id);
       try {
+        var task = await readTask(id);
         tasks.add(task);
       } catch (e) {
         logger.e(e);
@@ -169,7 +171,7 @@ class TaskEngine {
       }
     }
     if (task == null) {
-      throw Exception("task $taskId not found");
+      throw LocalTaskNoFoundException(taskId, message: "task $taskId not found");
     }
     return task;
   }

@@ -24,8 +24,8 @@ class TaskService {
     return TaskEngine().appendNewTask(task);
   }
 
-  void removeTask(Task task) {
-    TaskEngine().removeTask(task);
+  Future<void> removeTask(Task task) {
+    return TaskEngine().removeTask(task);
   }
 
   void retryTask(Task task) {

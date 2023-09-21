@@ -800,14 +800,14 @@ mixin _MediaInfo {
         var videoStream = session.getMediaInformation()?.getStreams().firstWhere((stream) => "video" == stream.getType());
         var videoWidth = videoStream?.getWidth();
         if (videoWidth != null && videoWidth > 0) {
-          logger.e("${videoStream!.getWidth()} * ${videoStream!.getHeight()}");
           ratio = max(ratio, videoStream!.getHeight()! / videoWidth);
-          logger.e(videoStream!.getHeight()! / videoWidth);
+          logger.i("video: $ratio");
         }
       } else if (e.type == task_model.ContentMainType.image) {
         var size = ImageSizeGetter.getSize(FileInput(File(e.url)));
         if (size.width > 0) {
           ratio = max(ratio, size.height / size.width);
+          logger.i("image: $ratio");
         }
       }
     });

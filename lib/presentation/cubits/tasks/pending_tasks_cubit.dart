@@ -15,6 +15,7 @@ class PendingTasksCubit extends Cubit<PendingTasksState> {
       emit(PendingTasksValue(tasks: event));
     }, onError: (e) {
       logger.e(e);
+      emit(const PendingTasksFail());
     });
   }
 

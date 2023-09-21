@@ -15,6 +15,10 @@ class PendingTasksInit extends PendingTasksState {
   const PendingTasksInit();
 }
 
+class PendingTasksFail extends PendingTasksState {
+  const PendingTasksFail();
+}
+
 class PendingTasksValue extends PendingTasksState {
   const PendingTasksValue({super.tasks});
 }

@@ -35,6 +35,10 @@ class PendingTasksView extends HookWidget {
                 if (preUrlState.runtimeType == PreUrlInit &&
                     state.runtimeType == PendingTasksInit) {
                   return const Center(child: CupertinoActivityIndicator());
+                } else if (state.runtimeType == PendingTasksFail) {
+                  return const Center(
+                    child: Text('Pending Task Fail'),
+                  );
                 } else {
                   return Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 8.0),
