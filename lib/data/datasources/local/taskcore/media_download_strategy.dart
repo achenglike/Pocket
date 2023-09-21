@@ -144,12 +144,12 @@ class _M3U8DownloadStrategy extends MediaDownloadStrategy {
         (tsUrl) => tsUrl.startsWith("http") ? tsUrl : (m3u8BaseUrl + tsUrl));
     progress.call(0, tsUrls.length);
     var tsCount = 0;
-    await Future.forEach<String>(tsUrls, (tsUrl) async {
+    await Future.wait(tsUrls.map((tsUrl) async {
       await _fileDownload(
           tsUrl, folder, _mergeHeader(media, referer), (count, total) {}, cancelToken);
       progress.call(++tsCount, tsUrl.length);
       logger.i("ts progress:($tsCount/${tsUrl.length})");
-    });
+    }));
     // save m3u8 info
     var m3n8File = getFileNameFromUrl(media.url);
     if (m3n8File == null) {
