@@ -92,20 +92,23 @@ class TaskView extends HookWidget {
         return const Center(child: Icon(Ionicons.refresh));
       case TaskSuccess:
         Task task = state.task!;
-        switch (task.viewType) {
-          case TaskViewType.video:
-            return TaskDetailVideoWidget(task);
-          case TaskViewType.richText:
-            return TaskDetailHtmlWidget(task);
-          case TaskViewType.fullImage:
-            return TaskDetailFullImageWidget(task);
-          case TaskViewType.normal:
-            return TaskDetailNormalWidget(task);
-          case TaskViewType.mixedFull:
-            return TaskDetailMixedWidget(task);
-          case TaskViewType.mixedNormal:
-            return TaskDetailMixedNormalWidget(task);
-        }
+        return task.viewType == TaskViewType.richText
+            ? TaskDetailHtmlWidget(task)
+            : DetailWidget(task);
+        // switch (task.viewType) {
+        //   case TaskViewType.video:
+        //     return TaskDetailVideoWidget(task);
+        //   case TaskViewType.richText:
+        //     return TaskDetailHtmlWidget(task);
+        //   case TaskViewType.fullImage:
+        //     return TaskDetailFullImageWidget(task);
+        //   case TaskViewType.normal:
+        //     return TaskDetailNormalWidget(task);
+        //   case TaskViewType.mixedFull:
+        //     return TaskDetailMixedWidget(task);
+        //   case TaskViewType.mixedNormal:
+        //     return TaskDetailMixedNormalWidget(task);
+        // }
       default:
         return const SizedBox();
     }
