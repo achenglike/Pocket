@@ -148,6 +148,7 @@ class _M3U8DownloadStrategy extends MediaDownloadStrategy {
       await _fileDownload(
           tsUrl, folder, _mergeHeader(media, referer), (count, total) {}, cancelToken);
       progress.call(++tsCount, tsUrl.length);
+      logger.i("down:$tsCount, url:$tsUrl");
       logger.i("ts progress:($tsCount/${tsUrl.length})");
     }));
     // save m3u8 info
