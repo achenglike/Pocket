@@ -40,6 +40,7 @@ class TaskEngine {
       var pending = pendingTasks;
       if (pending.isNotEmpty) {
         Task task = pending.first;
+        task.state = taskStateLoading;
         try {
           _cancelToken = TaskCancelToken(task);
           await download(task, _localFolder(task.id), (count, total) {
@@ -109,9 +110,11 @@ class TaskEngine {
     failTasks.removeWhere((element) => element.id == task.id);
   }
 
-  void retryTask(Task task) {
+  void retryTask(Task task) async {
     failTasks.removeWhere((element) => element.id == task.id);
+    task.state = taskStateWaiting;
     pendingTasks.insert(0, task);
+    await _updateConfigLocal(task);
     if (_taskCompletion != null && !_taskCompletion!.isCompleted) {
       _taskCompletion?.complete();
     }
