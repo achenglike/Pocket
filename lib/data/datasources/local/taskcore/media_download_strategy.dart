@@ -144,13 +144,16 @@ class _M3U8DownloadStrategy extends MediaDownloadStrategy {
         (tsUrl) => tsUrl.startsWith("http") ? tsUrl : (m3u8BaseUrl + tsUrl));
     progress.call(0, tsUrls.length);
     var tsCount = 0;
+    Map<int, String> logMap = {};
     await Future.wait(tsUrls.map((tsUrl) async {
       await _fileDownload(
           tsUrl, folder, _mergeHeader(media, referer), (count, total) {}, cancelToken);
       progress.call(++tsCount, tsUrl.length);
-      logger.i("down:$tsCount, url:$tsUrl");
       logger.i("ts progress:($tsCount/${tsUrl.length})");
+      logMap[tsCount] = tsUrl;
     }));
+    logger.i("ts all finish");
+    logger.i(logMap.entries.map((e) => "${e.key}:${e.value}").join("\n"));
     // save m3u8 info
     var m3n8File = getFileNameFromUrl(media.url);
     if (m3n8File == null) {
@@ -164,7 +167,7 @@ class _M3U8DownloadStrategy extends MediaDownloadStrategy {
       await File(m3u8File).writeAsString(fixPathData);
       // ffmpeg -i input.m3u8 -c:v copy -c:a aac output.mp4
       var mp4File = "$m3u8File.mp4";
-      var session = await FFmpegKit.execute("-i $m3u8File -c:v copy -c:a aac $mp4File");
+      var session = await FFmpegKit.execute("-i $m3u8File -c:v copy -c:a aac -y $mp4File");
       var returnCode = await session.getReturnCode();
       if (ReturnCode.isCancel(returnCode)) {
         throw Exception("${media.url} convert to mp4 cancelled");
