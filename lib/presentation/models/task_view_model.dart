@@ -6,6 +6,8 @@ import 'package:image_size_getter/file_input.dart';
 import 'package:image_size_getter/image_size_getter.dart';
 import 'package:intl/intl.dart';
 import 'package:pocket/domain/models/task_model.dart';
+import 'package:pocket/locator.dart';
+import 'package:pocket/presentation/service/nsfw_service.dart';
 import 'package:pocket/utils/logger.dart';
 import 'package:pocket/utils/string.dart';
 
@@ -13,6 +15,7 @@ class TaskView {
   final Task task;
   int coverWidth = 0;
   int coverHeight = 0;
+  bool blur = false;
 
   TaskView._internal(this.task);
 
@@ -49,10 +52,13 @@ Future<TaskView> _from(Task task) async {
     var size = ImageSizeGetter.getSize(FileInput(File(cover)));
     result
       ..coverHeight = size.height
-      ..coverWidth = size.width;
+      ..coverWidth = size.width
+      ..blur = !(await locator<NsfwService>().sfw(cover));
   }
   return result;
 }
+
+
 
 Future<List<TaskView>> from(List<Task> tasks) async {
   return await Future.wait(tasks.map((i) => _from(i)));

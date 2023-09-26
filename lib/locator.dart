@@ -8,6 +8,8 @@ import 'package:pocket/data/repositories/database_repository_impl.dart';
 import 'package:pocket/domain/repositories/tag_repository.dart';
 import 'package:pocket/domain/repositories/spider_repository.dart';
 import 'package:pocket/domain/repositories/task_repository.dart';
+import 'package:pocket/presentation/service/nsfw_service.dart';
+import 'package:pocket/utils/constants/strings.dart';
 
 final locator = GetIt.instance;
 
@@ -34,5 +36,9 @@ Future<void> initializeDependencies() async {
 
   locator.registerSingleton<TagRepository>(
     TagRepositoryImpl(locator<DatabaseService>(), locator<TaskService>(), locator<SpiderService>()),
+  );
+
+  locator.registerSingleton<NsfwService>(
+    NsfwService()..init(nsfwModel),
   );
 }

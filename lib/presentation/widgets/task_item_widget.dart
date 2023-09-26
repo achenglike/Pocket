@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:math';
 
+import 'package:blur/blur.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -48,17 +49,21 @@ class TaskGridItemWidget extends HookWidget {
                     aspectRatio: task.coverHeight <= 0
                         ? 16.0 / 9.0
                         : max(0.3, task.coverWidth / task.coverHeight),
-                    child: Image.file(
-                      File(task.cover ?? ''),
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) {
-                        return const Center(
-                          child: Text(
-                            '404\nNOT FOUND',
-                            textAlign: TextAlign.center,
-                          ),
-                        );
-                      },
+                    child: Blur(
+                        blur: 15,
+                        blurColor: Theme.of(context).primaryColor,
+                        child: Image.file(
+                          File(task.cover ?? ''),
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) {
+                            return const Center(
+                              child: Text(
+                                '404\nNOT FOUND',
+                                textAlign: TextAlign.center,
+                              ),
+                            );
+                          },
+                        )
                     ),
                   ),
                 ),

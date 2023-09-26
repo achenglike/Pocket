@@ -3,6 +3,7 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:image/image.dart';
+import 'package:pocket/utils/logger.dart';
 import 'package:tflite_flutter/tflite_flutter.dart';
 import 'package:tuple/tuple.dart';
 
