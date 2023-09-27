@@ -1,7 +1,7 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:pocket/utils/logger.dart';
 import 'package:pocket/utils/lrucache/lru_map.dart';
 import 'package:pocket/utils/nsfw/nsfw_result.dart';
 
@@ -9,6 +9,7 @@ class LruBlurCache {
   final LruMap<String, NsfwResult> _map = LruMap();
   late File _backup;
   final int maxCount = 400;
+  Timer? _saveFileTimer;
 
   LruBlurCache(String backupFile) {
     _backup = File(backupFile);
@@ -36,7 +37,10 @@ class LruBlurCache {
 
   void operator []=(String key, NsfwResult value) {
     _map.putIfAbsent(key, () => value);
-    _saveFile();
+    if (_saveFileTimer != null && _saveFileTimer!.isActive) {
+      _saveFileTimer?.cancel();
+    }
+    _saveFileTimer = Timer(const Duration(seconds: 5), _saveFile);
   }
 
   NsfwResult? operator [](String key) {
