@@ -8,14 +8,18 @@ import 'package:pocket/utils/logger.dart';
 import 'package:pocket/utils/nsfw/nsfw_isolate.dart';
 import 'package:pocket/utils/nsfw/nsfw_result.dart';
 
+import 'lru_blur_cache.dart';
+
 typedef ModelDownProgress = void Function(int count, int total);
 
 class NsfwService {
   final _dio = Dio();
   final String tfliteFolderName = "tflite_model";
+  final String nsfwCache = "nsfw.cache";
   final String nsfwModelName = "nsfw.tflite";
   late Directory tfliteFolder;
   NsfwIsolate? _nsfwIsolate;
+  late LruBlurCache _lruBlurCache;
 
   NsfwService();
 
@@ -32,6 +36,8 @@ class NsfwService {
         logger.i("${count * 100 / max(total, 1)} / 100 $url");
       });
     }
+    _lruBlurCache =
+        LruBlurCache(appDir.path + Platform.pathSeparator + nsfwCache);
   }
 
   Future<void> downloadModel(String url, ModelDownProgress progress) async {
@@ -44,9 +50,17 @@ class NsfwService {
   bool get download => File(_modelPath).existsSync();
 
   Future<bool> sfw(String imagePath) async {
+    var cached = _lruBlurCache[imagePath];
+    if (cached != null) {
+      return cached.isSfw;
+    }
     if (download) {
       _nsfwIsolate ??= NsfwIsolate(_modelPath);
-      return (await _nsfwIsolate!.sfw(imagePath))?.isSfw ?? true;
+      var nsfwResult = await _nsfwIsolate!.sfw(imagePath);
+      if (nsfwResult != null) {
+        _lruBlurCache[imagePath] = nsfwResult;
+      }
+      return (nsfwResult)?.isSfw ?? true;
     } else {
       logger.w("nsfw model was not download");
       return true;
