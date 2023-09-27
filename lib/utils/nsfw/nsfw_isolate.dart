@@ -51,6 +51,14 @@ class NsfwIsolate {
               #sfw: score?.sfw,
               #nsfw: score?.nsfw,
             });
+          }).onError((error, stackTrace) {
+            print(error);
+            print(stackTrace);
+            message[#port].send({
+              #type: #server_nsfw_score,
+              #sfw: null,
+              #nsfw: null,
+            });
           });
           break;
         default:

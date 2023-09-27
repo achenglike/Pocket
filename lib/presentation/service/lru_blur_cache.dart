@@ -36,6 +36,7 @@ class LruBlurCache {
 
   void operator []=(String key, NsfwResult value) {
     _map.putIfAbsent(key, () => value);
+    _saveFile();
   }
 
   NsfwResult? operator [](String key) {
