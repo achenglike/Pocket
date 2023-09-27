@@ -49,22 +49,7 @@ class TaskGridItemWidget extends HookWidget {
                     aspectRatio: task.coverHeight <= 0
                         ? 16.0 / 9.0
                         : max(0.3, task.coverWidth / task.coverHeight),
-                    child: Blur(
-                        blur: 15,
-                        blurColor: Theme.of(context).primaryColor,
-                        child: Image.file(
-                          File(task.cover ?? ''),
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) {
-                            return const Center(
-                              child: Text(
-                                '404\nNOT FOUND',
-                                textAlign: TextAlign.center,
-                              ),
-                            );
-                          },
-                        )
-                    ),
+                    child: _buildBlur(context),
                   ),
                 ),
               ),
@@ -80,6 +65,33 @@ class TaskGridItemWidget extends HookWidget {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildBlur(BuildContext context) {
+    if (task.blur) {
+      return Blur(
+          blur: 15,
+          blurColor: Theme.of(context).primaryColor,
+          child: _cover()
+      );
+    } else {
+      return _cover();
+    }
+  }
+
+  Image _cover() {
+    return Image.file(
+      File(task.cover ?? ''),
+      fit: BoxFit.cover,
+      errorBuilder: (_, __, ___) {
+        return const Center(
+          child: Text(
+            '404\nNOT FOUND',
+            textAlign: TextAlign.center,
+          ),
+        );
+      },
     );
   }
 }
