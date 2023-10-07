@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
+import 'dart:ui';
 
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:pocket/utils/constants/strings.dart';
@@ -15,6 +16,7 @@ class SpiderBrowser {
 
   SpiderBrowser(this.url) {
     _webView = HeadlessInAppWebView(
+        initialSize: const Size(1080, 1920),
         initialUserScripts: UnmodifiableListView<UserScript>([xhrRecord]),
         initialUrlRequest: URLRequest(url: Uri.parse(url)),
         initialOptions: InAppWebViewGroupOptions(
@@ -58,8 +60,6 @@ class SpiderBrowser {
           var xhrRecords = await controller.evaluateJavascript(source: getXHRRecordsJS);
           var title = await controller.getTitle();
           var html = await controller.getHtml();
-          // var cookies = await CookieManager.instance().getCookies(url: url ?? Uri.parse(this.url));
-          // var cookiesStr = cookies.map((e) => "${e.name}=${e.value}").toList().join(";");
           _completer.complete(
               HtmlData(this.url, url?.toString() ?? "", title ?? "", html ?? "", xhrRecords));
         },

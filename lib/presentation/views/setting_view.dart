@@ -1,7 +1,9 @@
 import 'package:fluro/fluro.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:ionicons/ionicons.dart';
+import 'package:pocket/utils/logger.dart';
 
 import '../../config/application.dart';
 import 'tags_view.dart';
@@ -88,6 +90,26 @@ List<_DrawerDestination> _destinations = <_DrawerDestination>[
       const Icon(Icons.open_in_browser_rounded), (context) {
     Application.router.navigateTo(context, "/browser",
         transition: TransitionType.inFromRight);
+  }),
+  _DrawerDestination(
+      "Clear Cookies",
+      const Icon(Icons.cleaning_services_outlined),
+      const Icon(Icons.cleaning_services_rounded), (context) {
+    final CookieManager cookieManager = CookieManager.instance();
+    cookieManager.deleteAllCookies().then((value) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('all cookies removed'),
+        ),
+      );
+    }).onError((error, stackTrace) {
+      logger.e("cookies remove error", error);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('cookies remove error'),
+        ),
+      );
+    });
   }),
   _DrawerDestination(
       "Task Log",
