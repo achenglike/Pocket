@@ -83,6 +83,13 @@ List<_DrawerDestination> _destinations = <_DrawerDestination>[
         transition: TransitionType.inFromRight);
   }),
   _DrawerDestination(
+      "InApp Browser",
+      const Icon(Icons.open_in_browser_outlined),
+      const Icon(Icons.open_in_browser_rounded), (context) {
+    Application.router.navigateTo(context, "/browser",
+        transition: TransitionType.inFromRight);
+  }),
+  _DrawerDestination(
       "Task Log",
       const Icon(Icons.feed_outlined),
       const Icon(Icons.feed_rounded), (context) {
@@ -94,13 +101,6 @@ List<_DrawerDestination> _destinations = <_DrawerDestination>[
       const Icon(Icons.developer_mode_outlined),
       const Icon(Icons.developer_mode_rounded), (context) {
     Application.router.navigateTo(context, "/developer",
-        transition: TransitionType.inFromRight);
-  }),
-  _DrawerDestination(
-      "InApp Browser",
-      const Icon(Icons.open_in_browser_outlined),
-      const Icon(Icons.open_in_browser_rounded), (context) {
-    Application.router.navigateTo(context, "/browser",
         transition: TransitionType.inFromRight);
   })
 ];

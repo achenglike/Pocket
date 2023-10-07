@@ -17,7 +17,17 @@ class SpiderBrowser {
     _webView = HeadlessInAppWebView(
         initialUserScripts: UnmodifiableListView<UserScript>([xhrRecord]),
         initialUrlRequest: URLRequest(url: Uri.parse(url)),
-        initialOptions: InAppWebViewGroupOptions(crossPlatform: InAppWebViewOptions(userAgent: globalUserAgent, useShouldOverrideUrlLoading: true,)),
+        initialOptions: InAppWebViewGroupOptions(
+            crossPlatform: InAppWebViewOptions(
+                userAgent: globalUserAgent,
+                useShouldOverrideUrlLoading: true,
+                mediaPlaybackRequiresUserGesture: false),
+            android: AndroidInAppWebViewOptions(
+              useHybridComposition: true,
+            ),
+            ios: IOSInAppWebViewOptions(
+              allowsInlineMediaPlayback: true,
+            )),
         onWebViewCreated: (controller) {},
         onConsoleMessage: (controller, consoleMessage) {
           // logger.i("console: ${consoleMessage.message}");

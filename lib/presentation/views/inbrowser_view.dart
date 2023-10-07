@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:clipboard/clipboard.dart';
@@ -9,6 +8,8 @@ import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:oktoast/oktoast.dart';
 import 'package:pocket/utils/logger.dart';
 import 'package:url_launcher/url_launcher.dart';
+
+import '../../utils/constants/strings.dart';
 
 class InBrowserView extends StatefulWidget {
   const InBrowserView({super.key});
@@ -23,6 +24,7 @@ class _InBrowserViewState extends State<InBrowserView> {
   InAppWebViewController? webViewController;
   InAppWebViewGroupOptions options = InAppWebViewGroupOptions(
       crossPlatform: InAppWebViewOptions(
+          userAgent: globalUserAgent,
           useShouldOverrideUrlLoading: true,
           mediaPlaybackRequiresUserGesture: false),
       android: AndroidInAppWebViewOptions(
