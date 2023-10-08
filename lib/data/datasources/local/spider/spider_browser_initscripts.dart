@@ -46,6 +46,7 @@ var xhrRecord = UserScript(source: """
             requestDetails.requestHeaders = JSON.stringify(requestDetails.requestHeaders);
         }
         window._pocket_xhr_.push(requestDetails)
+        window.flutter_inappwebview.callHandler('_xhr_record', window._pocket_xhr_);
         // Print request and response details to the console
         console.log(window._pocket_xhr_);
       });

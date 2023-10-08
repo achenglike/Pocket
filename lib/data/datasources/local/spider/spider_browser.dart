@@ -13,6 +13,7 @@ class SpiderBrowser {
   String url;
   late HeadlessInAppWebView _webView;
   final Completer<HtmlData> _completer = Completer<HtmlData>();
+  dynamic _records = [];
 
   SpiderBrowser(this.url) {
     _webView = HeadlessInAppWebView(
@@ -28,9 +29,14 @@ class SpiderBrowser {
               useHybridComposition: true,
             ),
             ios: IOSInAppWebViewOptions(
-              allowsInlineMediaPlayback: true,
+              allowsInlineMediaPlayback: false,
             )),
-        onWebViewCreated: (controller) {},
+        onWebViewCreated: (controller) {
+          controller.addJavaScriptHandler(handlerName: '_xhr_record', callback: (args) {
+            _records = args[0];
+            return true;
+          });
+        },
         onConsoleMessage: (controller, consoleMessage) {
           // logger.i("console: ${consoleMessage.message}");
         },
@@ -54,10 +60,16 @@ class SpiderBrowser {
         },
         onLoadStop: (controller, url) async {
           await Future.delayed(const Duration(seconds: 5));
-          var getXHRRecordsJS = """
+          dynamic xhrRecords;
+          try {
+            var getXHRRecordsJS = """
              window._pocket_xhr_;
-          """;
-          var xhrRecords = await controller.evaluateJavascript(source: getXHRRecordsJS);
+            """;
+            xhrRecords = await controller.evaluateJavascript(source: getXHRRecordsJS).timeout(const Duration(seconds: 5));
+          } catch (e) {
+            logger.d("xhr time out set _records");
+            xhrRecords = _records;
+          }
           var title = await controller.getTitle();
           var html = await controller.getHtml();
           _completer.complete(

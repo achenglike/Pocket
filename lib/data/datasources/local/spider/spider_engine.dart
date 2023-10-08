@@ -50,8 +50,12 @@ class SpiderEngine {
               spiderParsing.add(null);
               throw JSError(promiseResolved.stringResult);
             }
-            logger.i(promiseResolved.stringResult);
             var map = jsonDecode(promiseResolved.stringResult);
+            logger.i("redirectUrl:${map["redirectUrl"]}");
+            logger.i("title:${map["title"]}");
+            logger.i("description:${map["description"]}");
+            logger.i("cover:${map["cover"]}");
+            logger.i("medias:${map["medias"]}");
             // {"title":"","description":"","richText":true,"cover":{"url":"https://www.xxxxx.com/video/bunney.jpeg","headers":{"user-agent":"Mozilla/5.0...","accept":"*/*","accept-language":"zh-CN,zh..."}},"imgs":[],"videos":[{"url":"https://www.xxxxx.com/video/bunney.mp4","headers":{"user-agent":"Mozilla/5.0...","accept":"*/*","accept-language":"zh-CN,zh..."}}],"files":[]}
             parseResultCall?.call(newTask(
                 url,  map["redirectUrl"], map["title"], map["description"],
