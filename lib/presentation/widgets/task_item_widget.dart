@@ -9,6 +9,7 @@ import 'package:flutter_js/quickjs/ffi.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:intl/intl.dart';
 import 'package:percent_indicator/linear_percent_indicator.dart';
+import 'package:pocket/presentation/cubits/setting/nsfw_blur_cubit.dart';
 import 'package:pocket/presentation/models/task_view_model.dart';
 import 'package:pocket/utils/string.dart';
 
@@ -70,10 +71,13 @@ class TaskGridItemWidget extends HookWidget {
 
   Widget _buildBlur(BuildContext context) {
     if (task.blur) {
-      return Blur(
-          blur: 15,
-          blurColor: Theme.of(context).primaryColor,
-          child: _cover()
+      return BlocBuilder<NsfwBlurCubit, NsfwBlurState>(
+        builder: (_, state) {
+          return Blur(
+              blur: state.blur,
+              blurColor: Theme.of(context).primaryColor,
+              child: _cover());
+        },
       );
     } else {
       return _cover();

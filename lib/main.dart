@@ -14,6 +14,7 @@ import 'package:pocket/domain/repositories/tag_repository.dart';
 import 'package:pocket/domain/repositories/spider_repository.dart';
 import 'package:pocket/domain/repositories/task_repository.dart';
 import 'package:pocket/presentation/cubits/clipboard/clipboard_cubit.dart';
+import 'package:pocket/presentation/cubits/setting/nsfw_blur_cubit.dart';
 import 'package:pocket/presentation/cubits/spider/spiders_local_cubit.dart';
 import 'package:pocket/presentation/cubits/spider/spiders_net_cubit.dart';
 import 'package:pocket/presentation/cubits/spider/url_content_cubit.dart';
@@ -137,6 +138,9 @@ class MyApp extends StatelessWidget {
         ),
         BlocProvider(
           create: (context) => LogCubit(),
+        ),
+        BlocProvider(
+          create: (context) => NsfwBlurCubit(),
         ),
       ],
       child: OKToast(

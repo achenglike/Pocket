@@ -1,8 +1,10 @@
 import 'package:fluro/fluro.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:ionicons/ionicons.dart';
+import 'package:pocket/presentation/cubits/setting/nsfw_blur_cubit.dart';
 import 'package:pocket/utils/logger.dart';
 
 import '../../config/application.dart';
@@ -85,6 +87,52 @@ List<_DrawerDestination> _destinations = <_DrawerDestination>[
         transition: TransitionType.inFromRight);
   }),
   _DrawerDestination(
+      "Nsfw Cover Blur",
+      const Icon(Icons.blur_circular_outlined),
+      const Icon(Icons.blur_circular_rounded), (context) {
+    showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return Align(alignment: Alignment.bottomCenter,
+            child: BlocBuilder<NsfwBlurCubit, NsfwBlurState>(builder: (_, state) {
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 130, left: 10, right: 10),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxHeight: 60),
+                  child: Card(
+                    child: Slider(
+                        value: state.blur,
+                        divisions: 5,
+                        min: 0,
+                        max: 20,
+                        onChanged: (value) {
+                          BlocProvider.of<NsfwBlurCubit>(context).change(value);
+                        }),
+                  ),
+                ),
+              );
+            }),
+          );
+          return AlertDialog(
+            contentPadding: const EdgeInsets.symmetric(vertical: 10),
+            content:
+            BlocBuilder<NsfwBlurCubit, NsfwBlurState>(builder: (_, state) {
+              return ConstrainedBox(
+                constraints: const BoxConstraints(maxHeight: 30),
+                child: Slider(
+                    value: state.blur,
+                    divisions: 5,
+                    min: 0,
+                    max: 20,
+                    onChanged: (value) {
+                      BlocProvider.of<NsfwBlurCubit>(context).change(value);
+                    }),
+              );
+            }),
+          );
+        });
+  }),
+  _DrawerDestination(
       "InApp Browser",
       const Icon(Icons.open_in_browser_outlined),
       const Icon(Icons.open_in_browser_rounded), (context) {
@@ -111,12 +159,10 @@ List<_DrawerDestination> _destinations = <_DrawerDestination>[
       );
     });
   }),
-  _DrawerDestination(
-      "Task Log",
-      const Icon(Icons.feed_outlined),
+  _DrawerDestination("Task Log", const Icon(Icons.feed_outlined),
       const Icon(Icons.feed_rounded), (context) {
-    Application.router.navigateTo(context, "/log",
-        transition: TransitionType.inFromRight);
+    Application.router
+        .navigateTo(context, "/log", transition: TransitionType.inFromRight);
   }),
   _DrawerDestination(
       "Developer Tool",
