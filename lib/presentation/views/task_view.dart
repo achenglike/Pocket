@@ -9,7 +9,6 @@ import 'package:pocket/presentation/cubits/tag/tags_cubit.dart';
 import 'package:pocket/presentation/cubits/tasks/task_cubit.dart';
 import 'package:pocket/presentation/views/select_tag_view.dart';
 import 'package:pocket/presentation/widgets/task_detail_widget.dart';
-import 'package:pocket/utils/extensions/task_type_extensions.dart';
 
 import '../../domain/models/task_model.dart';
 
@@ -92,23 +91,7 @@ class TaskView extends HookWidget {
         return const Center(child: Icon(Ionicons.refresh));
       case TaskSuccess:
         Task task = state.task!;
-        return task.viewType == TaskViewType.richText
-            ? TaskDetailHtmlWidget(task)
-            : DetailWidget(task);
-        // switch (task.viewType) {
-        //   case TaskViewType.video:
-        //     return TaskDetailVideoWidget(task);
-        //   case TaskViewType.richText:
-        //     return TaskDetailHtmlWidget(task);
-        //   case TaskViewType.fullImage:
-        //     return TaskDetailFullImageWidget(task);
-        //   case TaskViewType.normal:
-        //     return TaskDetailNormalWidget(task);
-        //   case TaskViewType.mixedFull:
-        //     return TaskDetailMixedWidget(task);
-        //   case TaskViewType.mixedNormal:
-        //     return TaskDetailMixedNormalWidget(task);
-        // }
+        return task.richText ? TaskDetailHtmlWidget(task) : DetailWidget(task);
       default:
         return const SizedBox();
     }
