@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:pocket/utils/html.dart';
 import 'package:uuid/uuid.dart';
 
 const int taskStateWaiting = 0;
@@ -49,23 +50,87 @@ extension ContentMainTypeExtension on ContentMainType {
         return ContentMainType.unkonwn;
     }
   }
+
+  UrlMediaType convertUrlType() {
+    if (this == ContentMainType.image) {
+      return UrlMediaType.image;
+    } else if (this == ContentMainType.video) {
+      return UrlMediaType.video;
+    } else {
+      return UrlMediaType.other;
+    }
+  }
 }
 
-class Media with EquatableMixin{
+enum VideoType {
+  single,
+  hls,
+  videoAudio // video and audio in diff url
+}
+
+extension VideoTypeExtension on VideoType {
+  String get value {
+    switch (this) {
+      case VideoType.single:
+        return "single";
+      case VideoType.hls:
+        return "hls";
+      case VideoType.videoAudio:
+        return "videoAudio";
+    }
+  }
+
+  static VideoType fromString(String string) {
+    switch (string) {
+      case "single":
+        return VideoType.single;
+      case "hls":
+        return VideoType.hls;
+      case "videoAudio":
+        return VideoType.videoAudio;
+      default:
+        return VideoType.single;
+    }
+  }
+}
+
+const String _extVideoTypeKey = "videoType";
+
+extension VideoTypeCheckExtension on Media {
+  VideoType? get checkVideoType {
+    if (contentMainType == ContentMainType.video.value) {
+      return VideoTypeExtension.fromString(ext[_extVideoTypeKey] ?? "");
+    } else {
+      return null;
+    }
+  }
+}
+
+class Media with EquatableMixin {
   String url;
   String contentMainType;
   Map<String, String> headers;
+  Map<String, String> ext;
 
-  Media(this.url, this.contentMainType, {this.headers = const {}});
+  Media(this.url, this.contentMainType,
+      {this.headers = const {}, this.ext = const {}});
 
   Media.fromJson(Map<String, dynamic> json)
-      : url = json['url'], contentMainType = json['contentMainType'] ?? ContentMainType.image.value,
-        headers = json['headers'] is Map ? Map<String, String>.from(json['headers']) : const {};
+      : url = json['url'],
+        contentMainType =
+            json['contentMainType'] ?? ContentMainType.image.value,
+        headers = json['headers'] is Map
+            ? Map<String, String>.from(json['headers'])
+            : const {},
+        ext = json['ext'] is Map
+            ? Map<String, String>.from(json['ext'])
+            : const {};
 
   Map<String, dynamic> toJson() => {
         'url': url,
         'contentMainType': contentMainType,
         'headers': headers,
+        'ext': ext,
       };
 
   @override

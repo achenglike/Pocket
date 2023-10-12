@@ -8,6 +8,7 @@ import 'package:pocket/domain/models/task_model.dart';
 import 'package:pocket/utils/constants/strings.dart';
 import 'package:pocket/utils/html.dart';
 import 'package:pocket/utils/logger.dart';
+import 'package:pocket/utils/math.dart';
 
 import 'task_down_progress.dart';
 
@@ -26,30 +27,13 @@ _mergeHeader(Media media, String pageUrl) {
   return headers;
 }
 
-Future<bool> _isHls(String url, Map<String, String> headers) async {
-  try {
-    if (url.contains("m3u8") || url.contains("hls")) {
-      return true;
-    }
-    final response = await _dio.head(url, options: Options(headers: headers));
-    if (response.statusCode == 200) {
-      final contentType = response.headers['content-type'];
-      return true ==
-          contentType?.any((element) =>
-              element == "application/vnd.apple.mpegurl" ||
-              element == "application/x-mpegURL");
-    }
-  } catch (e) {
-    logger.d(e);
-  }
-  return false;
-}
-
 Future<MediaDownloadStrategy> getMediaDownloadStrategy(
     Media media, String referer) async {
   if (media.type == ContentMainType.video) {
-    if (await _isHls(media.url, _mergeHeader(media, referer))) {
+    if (media.checkVideoType == VideoType.hls) {
       return _M3U8DownloadStrategy();
+    } else if (media.checkVideoType == VideoType.videoAudio) {
+      return _VideoAudioDownloadStrategy();
     }
   }
   return _FileDownloadStrategy();
@@ -59,58 +43,131 @@ abstract class MediaDownloadStrategy {
   Future<bool> mediaDownload(
       Media media, String folder, String referer, DownProgress progress, CancelToken cancelToken);
 
-  Future<bool> _fileDownload(String url, String folder,
-      Map<String, String> headers, DownProgress progress, CancelToken cancelToken) async {
-    var name = getFileNameFromUrl(url);
-    if (name == null) {
-      throw Exception("could not get file name from url: $url");
-    } else {
-      // if already exist
-      var file = "$folder/$name";
-      if (!File(file).existsSync()) {
-        var options = Options(headers: headers, sendTimeout: 1000 * 30);
+  Future<bool> _fileDownload(
+      String url,
+      String folder,
+      String fileName,
+      Map<String, String> headers,
+      DownProgress progress,
+      CancelToken cancelToken) async {
+    // if already exist
+    var file = "$folder/$fileName";
+    if (!File(file).existsSync()) {
+      if (!headers.containsKey("Connection") &&
+          !headers.containsKey("connection")) {
+        headers["Connection"] = "Keep-Alive";
+      }
+      var options = Options(headers: headers, sendTimeout: 1000 * 30);
 
-        var maxRetries = 3;
-        var retryCount = 0;
-        while (retryCount < maxRetries) {
-          try {
-            logger.i("download: $url");
-            await _dio.download(url, file, options: options,
-                onReceiveProgress: (count, total) {
-                  progress.call(count, total);
-                }, cancelToken: cancelToken);
-            break;
-          } catch (e) {
-            logger.d(e);
-            retryCount++;
-            if (e is DioError && e.type == DioErrorType.cancel) {
-              rethrow;
-            } else if (retryCount < maxRetries) {
-              await Future.delayed(const Duration(seconds: 2)); // 5秒后重试
-            } else {
-              rethrow;
-            }
+      var maxRetries = 3;
+      var retryCount = 0;
+      while (retryCount < maxRetries) {
+        try {
+          logger.i("download: $url");
+          await _dio.download(url, file, options: options,
+              onReceiveProgress: (count, total) {
+            logger.i("onReceiveProgress: $count/$total");
+            progress.call(count, total);
+          }, cancelToken: cancelToken);
+          break;
+        } catch (e) {
+          logger.d(e);
+          retryCount++;
+          if (e is DioError && e.type == DioErrorType.cancel) {
+            rethrow;
+          } else if (retryCount < maxRetries) {
+            await Future.delayed(const Duration(seconds: 2)); // 5秒后重试
+          } else {
+            rethrow;
           }
         }
       }
-      return true;
     }
+    return true;
   }
 }
 
 class _FileDownloadStrategy extends MediaDownloadStrategy {
   @override
-  Future<bool> mediaDownload(
-      Media media, String folder, String referer, DownProgress progress, CancelToken cancelToken) async {
-    return _fileDownload(
-        media.url, folder, _mergeHeader(media, referer), progress, cancelToken);
+  Future<bool> mediaDownload(Media media, String folder, String referer,
+      DownProgress progress, CancelToken cancelToken) async {
+    var name = getFileNameFromUrl(media.url, type: media.type.convertUrlType());
+    if (name == null) {
+      throw Exception("could not get file name from url: ${media.url}");
+    }
+    return _fileDownload(media.url, folder, name, _mergeHeader(media, referer),
+        progress, cancelToken);
+  }
+}
+
+class _VideoAudioDownloadStrategy extends MediaDownloadStrategy {
+  @override
+  Future<bool> mediaDownload(Media media, String folder, String referer,
+      DownProgress progress, CancelToken cancelToken) async {
+    // download audio
+    String audioName = "_audio.audio";
+    String? audioUrl = media.audioUrl;
+    if (audioUrl == null) {
+      throw Exception("${media.url} type VideoAudio did not get audio url");
+    }
+    // 0-30 for audio download progress, 31-99 for video download progress 100 for ffmpeg process
+    progress.call(0, 100);
+    bool audioDowned = await _fileDownload(audioUrl, folder, audioName,
+        _mergeHeader(media, referer), (now, total) {
+          progress.call(mapToRange(now, total, 0, 30), 100);
+        }, cancelToken);
+    if (!audioDowned) {
+      throw Exception("audio url $audioUrl download fail");
+    }
+    // download video
+    String videoName = "_video.video";
+    bool videoDowned = await _fileDownload(media.url, folder, videoName,
+        _mergeHeader(media, referer), (now, total) {
+          progress.call(mapToRange(now, total, 31, 99), 100);
+        }, cancelToken);
+    if (!videoDowned) {
+      throw Exception("video url ${media.url} download fail");
+    }
+    // merge audio and video
+    var outName = getFileNameFromUrl(media.url, type: UrlMediaType.video);
+    if (outName == null) {
+      throw Exception("could not get file name from url: ${media.url}");
+    }
+    var inputVideo = "$folder/$videoName";
+    var inputAudio = "$folder/$audioName";
+    var mp4File = "$folder/$outName";
+    // ffmpeg -i _video.video -i _audio.audio -c:v copy -c:a aac output.mp4
+    var session = await FFmpegKit.execute(
+        "-i $inputVideo -i $inputAudio -c:v copy -c:a aac $mp4File");
+    var returnCode = await session.getReturnCode();
+    if (ReturnCode.isCancel(returnCode)) {
+      throw Exception("${media.url} convert to mp4 cancelled");
+    }
+    if (!ReturnCode.isSuccess(returnCode)) {
+      // Console output generated for this execution
+      final output = await session.getOutput();
+      logger.e(output);
+      throw Exception(
+          "${media.url} convert to mp4 fail: ${returnCode.toString()}");
+    }
+    // delete origin audio video
+    await File(inputVideo).delete();
+    await File(inputAudio).delete();
+    progress.call(100, 100);
+    return true;
+  }
+}
+
+extension _AudioUrlGet on Media {
+  String? get audioUrl {
+    return ext["audioUrl"];
   }
 }
 
 class _M3U8DownloadStrategy extends MediaDownloadStrategy {
   @override
-  Future<bool> mediaDownload(
-      Media media, String folder, String referer, DownProgress progress, CancelToken cancelToken) async {
+  Future<bool> mediaDownload(Media media, String folder, String referer,
+      DownProgress progress, CancelToken cancelToken) async {
     // get url response and take info,
     var responseData =
         await _getRequest(media.url, _mergeHeader(media, referer));
@@ -142,13 +199,17 @@ class _M3U8DownloadStrategy extends MediaDownloadStrategy {
     var tsNames = _parseTS(responseData);
     var tsUrls = tsNames.map(
         (tsUrl) => tsUrl.startsWith("http") ? tsUrl : (m3u8BaseUrl + tsUrl));
-    progress.call(0, tsUrls.length);
+    progress.call(0, 100);
     var tsCount = 0;
     Map<int, String> logMap = {};
     await Future.wait(tsUrls.map((tsUrl) async {
-      await _fileDownload(
-          tsUrl, folder, _mergeHeader(media, referer), (count, total) {}, cancelToken);
-      progress.call(++tsCount, tsUrl.length);
+      var tsFileName = getFileNameFromUrl(tsUrl);
+      if (tsFileName == null) {
+        throw Exception("could not get file name from url: $tsUrl");
+      }
+      await _fileDownload(tsUrl, folder, tsFileName,
+          _mergeHeader(media, referer), (count, total) {}, cancelToken);
+      progress.call(mapToRange(++tsCount, tsUrls.length, 0, 99), 100);
       logger.i("ts progress:($tsCount/${tsUrl.length})");
       logMap[tsCount] = tsUrl;
     }));
@@ -184,6 +245,7 @@ class _M3U8DownloadStrategy extends MediaDownloadStrategy {
         await tsFile.delete();
       });
       await File(mp4File).rename(m3u8File);
+      progress.call(100, 100);
     }
     return true;
   }

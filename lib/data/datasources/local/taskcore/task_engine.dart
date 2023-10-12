@@ -183,7 +183,7 @@ class TaskEngine {
     var folder = _localFolder(task.id).path + "/";
     return files
         .map((e) {
-          var fileName = getFileNameFromUrl(e.url);
+          var fileName = getFileNameFromUrl(e.url, type: e.type.convertUrlType());
           if (fileName != null) {
             return Media(folder + fileName, e.contentMainType);
           } else {
