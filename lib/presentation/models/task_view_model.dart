@@ -49,7 +49,13 @@ Future<TaskView> _from(Task task) async {
   var cover = result.cover;
   if (cover != null) {
     // read image size
-    var size = ImageSizeGetter.getSize(FileInput(File(cover)));
+    late Size size;
+    try {
+      size = ImageSizeGetter.getSize(FileInput(File(cover)));
+    } catch (e) {
+      logger.e("get file size fail", e);
+      size = const Size(0, 0);
+    }
     var sfw = await locator<NsfwService>().sfw(cover);
     result
       ..coverHeight = size.height

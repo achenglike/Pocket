@@ -1,5 +1,4 @@
-int mapToRange(
-    int value, int total, int minValue, int maxValue) {
+int mapToRange(int value, int total, int minValue, int maxValue) {
   if (value < 0) {
     value = 0;
   }
@@ -7,8 +6,8 @@ int mapToRange(
     value = total;
   }
 
-  int range = maxValue - minValue;
-  int scaledValue = value ~/ total * range;
+  double range = maxValue.toDouble() - minValue;
+  double scaledValue = (value / total) * range;
 
-  return minValue + scaledValue;
+  return minValue + scaledValue.toInt();
 }
