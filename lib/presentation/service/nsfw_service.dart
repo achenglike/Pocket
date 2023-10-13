@@ -56,11 +56,9 @@ class NsfwService {
     }
     if (download) {
       _nsfwIsolate ??= NsfwIsolate(_modelPath);
-      var nsfwResult = await _nsfwIsolate!.sfw(imagePath);
-      if (nsfwResult != null) {
-        _lruBlurCache[imagePath] = nsfwResult;
-      }
-      return (nsfwResult)?.isSfw ?? true;
+      var nsfwResult = await _nsfwIsolate!.sfw(imagePath) ?? NsfwResult(1, 0);
+      _lruBlurCache[imagePath] = nsfwResult;
+      return nsfwResult.isSfw;
     } else {
       logger.w("nsfw model was not download");
       return true;
