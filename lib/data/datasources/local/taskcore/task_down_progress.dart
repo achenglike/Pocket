@@ -35,7 +35,6 @@ class ProgressCalculate {
   void singleFileProgress(int count, int total) {
     if (singleMedia) {
       // count/total calculate to 90 percentage
-      logger.e("down single: $count/$total  maxPercentage:$maxPercentage, mapToRange:${mapToRange(count, total, 11, maxPercentage)}");
       downProgress.call(mapToRange(count, total, 11, maxPercentage), maxPercentage);
     }
   }

@@ -66,7 +66,6 @@ abstract class MediaDownloadStrategy {
           logger.i("download: $url");
           await _dio.download(url, file, options: options,
               onReceiveProgress: (count, total) {
-            logger.i("onReceiveProgress: $count/$total");
             progress.call(count, total);
           }, cancelToken: cancelToken);
           break;
