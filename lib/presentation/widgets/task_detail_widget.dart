@@ -1,6 +1,8 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
+import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:intl/intl.dart';
 import 'package:card_swiper/card_swiper.dart';
 import 'package:ffmpeg_kit_flutter/ffprobe_kit.dart';
@@ -13,6 +15,7 @@ import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 import 'package:pocket/config/routes.dart';
 import 'package:pocket/utils/logger.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../domain/models/task_model.dart' as task_model;
 import '../../utils/html.dart';
@@ -22,6 +25,112 @@ class TaskDetailHtmlWidget extends HookWidget {
   final task_model.Task task;
 
   const TaskDetailHtmlWidget(this.task, {Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    var progressState = useState(0.0);
+    return Container(
+      height: double.infinity,
+      alignment: Alignment.center,
+      child: Stack(
+        children: [
+          InAppWebView(
+            initialData: InAppWebViewInitialData(data: _wrapHtml(_insertTitle(_fixMediaUrl()))),
+            shouldOverrideUrlLoading:
+                (controller, navigationAction) async {
+              var uri = navigationAction.request.url!;
+
+              if (![
+                "http",
+                "https",
+                "file",
+                "chrome",
+                "data",
+                "javascript",
+                "about"
+              ].contains(uri.scheme)) {
+                if (await canLaunchUrl(uri)) {
+                  // Launch the App
+                  await launchUrl(
+                    uri,
+                  );
+                  // and cancel the request
+                  return NavigationActionPolicy.CANCEL;
+                }
+              }
+              return NavigationActionPolicy.ALLOW;
+            },
+            onLoadError: (controller, url, code, message) {
+              logger.e("$url get error code:$code, message:$message");
+            },
+            onProgressChanged: (controller, progress) {
+              progressState.value = progress / 100;
+            },
+            onConsoleMessage: (controller, consoleMessage) {
+              logger.d(consoleMessage);
+            },
+          ),
+          progressState.value < 1.0
+              ? LinearProgressIndicator(value: progressState.value)
+              : Container(),
+        ],
+      ),
+    );
+  }
+
+  String _wrapHtml(String body) {
+    return """
+    <html>
+      <head>
+          <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=0,viewport-fit=cover">
+          <style>
+            body {
+              width: 375px;
+              margin: 0 auto 0 auto;
+              padding-top: calc(40px + 20px + env(safe-area-inset-top));
+              padding-bottom: env(safe-area-inset-bottom);
+            }
+            p,
+            span {
+              word-break: break-all !important;
+            }
+          </style>
+      </head>
+      $body
+    </html>
+    """;
+  }
+  String _insertTitle(String content) {
+    var title = task.title;
+    var titleHtml =
+        "<h2 style='text-align: center;'>$title</h2>";
+    var index = content.indexOf("<body>");
+    if (index > 0) {
+      return content.replaceRange(index + 6, index + 6, titleHtml);
+    }
+    return content;
+  }
+
+  String _fixMediaUrl() {
+    var content = task.content;
+    for (var element in [...task.images]) {
+      var name = getFileNameFromUrl(element.url);
+      content = content.replaceAll("./$name", base64Image(element.url));
+    }
+    for (var element in [...task.videos]) {
+      // todo if file is too big, should not use base64
+      final bytes = File(element.url).readAsBytesSync();
+      var name = getFileNameFromUrl(element.url);
+      content = content.replaceAll("./$name", "data:video/mp4;base64," + base64Encode(bytes));
+    }
+    return content;
+  }
+}
+
+class TaskDetailHtmlWidgetX extends HookWidget {
+  final task_model.Task task;
+
+  const TaskDetailHtmlWidgetX(this.task, {Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {

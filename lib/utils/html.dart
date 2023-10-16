@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:html/parser.dart';
 import 'package:pocket/utils/logger.dart';
 
@@ -37,11 +40,11 @@ List<String> extractVideoUrl(String html) {
   return urls;
 }
 
-enum UrlMediaType {
-  image, video, other
-}
+enum UrlMediaType { image, video, other }
+
 /// [type] used for default file ext name
-String? getFileNameFromUrl(String url, { UrlMediaType type = UrlMediaType.other }) {
+String? getFileNameFromUrl(String url,
+    {UrlMediaType type = UrlMediaType.other}) {
   try {
     Uri uri = Uri.parse(url);
     List<String> pathSegments = uri.pathSegments;
@@ -62,4 +65,14 @@ String? getFileNameFromUrl(String url, { UrlMediaType type = UrlMediaType.other 
     logger.e(stacktrace);
   }
   return null;
+}
+
+String base64Image(String imagePath) {
+  var ext = "jpg";
+  var subIndex = imagePath.lastIndexOf(".");
+  if (subIndex >= 0) {
+    ext = imagePath.substring(subIndex);
+  }
+  final bytes = File(imagePath).readAsBytesSync();
+  return "data:image/$ext;base64," + base64Encode(bytes);
 }

@@ -77,12 +77,17 @@ class SpiderEngine {
           var images = extractImageUrl(htmlContent);
           var videos = extractVideoUrl(htmlContent);
           logger.d(images);
-          for (var element in [...images, ...videos]) {
+          for (var element in [...images]) {
             htmlContent = htmlContent.replaceAll(
-                element, "./${getFileNameFromUrl(element)}");
+                element, "./${getFileNameFromUrl(element, type: UrlMediaType.image)}");
             htmlContent = htmlContent.replaceAll(element.replaceAll("&", "&amp;"),
-                "./${getFileNameFromUrl(element)}");
-            logger.d(element.replaceAll("&", "&amp;"));
+                "./${getFileNameFromUrl(element, type: UrlMediaType.image)}");
+          }
+          for (var element in [...videos]) {
+            htmlContent = htmlContent.replaceAll(
+                element, "./${getFileNameFromUrl(element, type: UrlMediaType.video)}");
+            htmlContent = htmlContent.replaceAll(element.replaceAll("&", "&amp;"),
+                "./${getFileNameFromUrl(element, type: UrlMediaType.video)}");
           }
           parseResultCall?.call(newTask(
               url, cutData.redirectUrl, cutData.title, htmlContent,

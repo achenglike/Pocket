@@ -13,10 +13,8 @@ Save your favorite content to Pocket.
 
 ## Roadmap
 
-* ml for nsfw
 * custom user-agent
 * TagRepositoryImpl should be refactor
-* html viewer
 * failed task reset to url task base on time, as some platform media has expired time.
 * add two initial note.
 
