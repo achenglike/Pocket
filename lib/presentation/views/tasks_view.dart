@@ -1,5 +1,3 @@
-import 'dart:ffi';
-
 import 'package:clipboard/clipboard.dart';
 import 'package:fluro/fluro.dart';
 import 'package:flutter/cupertino.dart';
@@ -18,7 +16,6 @@ import 'package:pocket/presentation/cubits/tasks/tasks_cubit.dart';
 import 'package:pocket/presentation/cubits/tasks/url_parsing_cubit.dart';
 import 'package:pocket/presentation/views/setting_view.dart';
 import 'package:pocket/utils/extensions/scroll_controller_extensions.dart';
-import 'package:pocket/utils/logger.dart';
 import 'package:pocket/utils/string.dart';
 import 'package:shimmer/shimmer.dart';
 

@@ -393,12 +393,14 @@ class DetailWidget extends HookWidget with _MediaInfo{
         mediaHeight.value = ratio <= 0 ? mediaWidth.value : ratio * mediaWidth.value;
       });
 
-      var firstMedia = task.medias.first;
-      if (firstMedia.type == task_model.ContentMainType.video) {
-        WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
-          player.open(Media(firstMedia.url));
-        });
-        videoNow.value = firstMedia.url;
+      if (task.medias.isNotEmpty) {
+        var firstMedia = task.medias.first;
+        if (firstMedia.type == task_model.ContentMainType.video) {
+          WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
+            player.open(Media(firstMedia.url));
+          });
+          videoNow.value = firstMedia.url;
+        }
       }
       return () {
         player.dispose();
