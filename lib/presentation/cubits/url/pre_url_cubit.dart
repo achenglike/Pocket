@@ -2,8 +2,6 @@ import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:pocket/domain/repositories/spider_repository.dart';
 
-import '../../../domain/repositories/task_repository.dart';
-
 part 'pre_url_state.dart';
 
 class PreUrlCubit extends Cubit<PreUrlState> {
