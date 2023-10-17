@@ -7,12 +7,14 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:oktoast/oktoast.dart';
 import 'package:pocket/domain/repositories/tag_repository.dart';
 import 'package:pocket/domain/repositories/spider_repository.dart';
 import 'package:pocket/domain/repositories/task_repository.dart';
+import 'package:pocket/generated/l10n.dart';
 import 'package:pocket/presentation/cubits/clipboard/clipboard_cubit.dart';
 import 'package:pocket/presentation/cubits/setting/nsfw_blur_cubit.dart';
 import 'package:pocket/presentation/cubits/spider/spiders_local_cubit.dart';
@@ -166,6 +168,14 @@ class MyApp extends StatelessWidget {
               brightness: Brightness.dark,
             ),
             onGenerateRoute: Application.router.generator,
+            localizationsDelegates: const [
+              S.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate
+            ],
+            // 讲en设置为第一项,没有适配语言时,英语为首选项
+            supportedLocales: [...S.delegate.supportedLocales],
           );
         },
       )),

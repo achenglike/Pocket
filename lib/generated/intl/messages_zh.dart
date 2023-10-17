@@ -1,0 +1,56 @@
+// DO NOT EDIT. This is code generated via package:intl/generate_localized.dart
+// This is a library that provides messages for a zh locale. All the
+// messages from the main program should be duplicated here with the same
+// function name.
+
+// Ignore issues from commonly used lints in this file.
+// ignore_for_file:unnecessary_brace_in_string_interps, unnecessary_new
+// ignore_for_file:prefer_single_quotes,comment_references, directives_ordering
+// ignore_for_file:annotate_overrides,prefer_generic_function_type_aliases
+// ignore_for_file:unused_import, file_names, avoid_escaping_inner_quotes
+// ignore_for_file:unnecessary_string_interpolations, unnecessary_string_escapes
+
+import 'package:intl/intl.dart';
+import 'package:intl/message_lookup_by_library.dart';
+
+final messages = new MessageLookup();
+
+typedef String MessageIfAbsent(String messageStr, List<dynamic> args);
+
+class MessageLookup extends MessageLookupByLibrary {
+  String get localeName => 'zh';
+
+  static String m0(link) => "从以下内容提取链接: ${link}";
+
+  final messages = _notInlinedMessages(_notInlinedMessages);
+  static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
+        "fmtCollectLink": m0,
+        "menuBrowser": MessageLookupByLibrary.simpleMessage("浏览器"),
+        "menuClearCookies": MessageLookupByLibrary.simpleMessage("清除Cookies"),
+        "menuDevTool": MessageLookupByLibrary.simpleMessage("开发工具"),
+        "menuNsfwBlur": MessageLookupByLibrary.simpleMessage("模糊NSFW封面"),
+        "menuPendingTask": MessageLookupByLibrary.simpleMessage("当前任务"),
+        "menuSpiderStore": MessageLookupByLibrary.simpleMessage("爬虫商店"),
+        "menuTagPanel": MessageLookupByLibrary.simpleMessage("全部标签"),
+        "menuTaskLog": MessageLookupByLibrary.simpleMessage("日志"),
+        "spiderInputHint": MessageLookupByLibrary.simpleMessage("输入url"),
+        "spiderStoreUrl": MessageLookupByLibrary.simpleMessage("设置爬虫商店url"),
+        "taskDeleteContent": MessageLookupByLibrary.simpleMessage("确定删除?"),
+        "taskDeleteTitle": MessageLookupByLibrary.simpleMessage("删除内容"),
+        "titleAllTag": MessageLookupByLibrary.simpleMessage("全部标签"),
+        "titleDevTool": MessageLookupByLibrary.simpleMessage("解析服务"),
+        "titleLog": MessageLookupByLibrary.simpleMessage("日志"),
+        "titleSpiders": MessageLookupByLibrary.simpleMessage("爬虫"),
+        "titleTasks": MessageLookupByLibrary.simpleMessage("当前任务"),
+        "toastAddToTask": MessageLookupByLibrary.simpleMessage("添加到任务"),
+        "toastCookieRemoved": MessageLookupByLibrary.simpleMessage("清除完成"),
+        "toastCookieRemovedError": MessageLookupByLibrary.simpleMessage("清除出错"),
+        "toastCopyCookie": MessageLookupByLibrary.simpleMessage("Cookies拷贝成功"),
+        "toastExtractFail": MessageLookupByLibrary.simpleMessage("提取链接失败"),
+        "toastNoCookie": MessageLookupByLibrary.simpleMessage("没找到Cookie"),
+        "toastOperateFail": MessageLookupByLibrary.simpleMessage("操作失败，请重试"),
+        "toastUrlEmpty": MessageLookupByLibrary.simpleMessage("链接不能为空"),
+        "toastUrlSchemeError":
+            MessageLookupByLibrary.simpleMessage("链接没有http/https协议头")
+      };
+}

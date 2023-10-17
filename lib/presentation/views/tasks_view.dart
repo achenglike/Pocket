@@ -11,6 +11,7 @@ import 'package:oktoast/oktoast.dart';
 import 'package:percent_indicator/circular_percent_indicator.dart';
 import 'package:pocket/config/application.dart';
 import 'package:pocket/domain/models/tag_model.dart';
+import 'package:pocket/generated/l10n.dart';
 import 'package:pocket/presentation/cubits/tasks/tag_tasks_cubit.dart';
 import 'package:pocket/presentation/cubits/tasks/task_download_cubit.dart';
 import 'package:pocket/presentation/cubits/tasks/tasks_cubit.dart';
@@ -149,7 +150,7 @@ class TasksView extends HookWidget {
           var info = await FlutterClipboard.paste();
           var url = extractUrl(info);
           if (url == null) {
-            showToast('extract url fail');
+            showToast(S.of(context).toastExtractFail);
           } else {
             confirmCollect(context, info, url);
           }

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:pocket/config/application.dart';
+import 'package:pocket/generated/l10n.dart';
 
 import '../cubits/tag/tags_cubit.dart';
 
@@ -23,7 +24,7 @@ class TagsView extends HookWidget {
                   padding:
                       const EdgeInsets.only(top: 8.0, bottom: 8.0, left: 16.0),
                   child: Text(
-                    "All Tags",
+                    S.of(context).titleAllTag,
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                 ),

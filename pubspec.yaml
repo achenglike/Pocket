@@ -29,6 +29,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
 
 
   # The following adds the Cupertino Icons font to your application.
@@ -58,8 +60,6 @@ dependencies:
   dio_cookie_manager: 2.0.0
   # crypto BSD-3-Clause
   crypto: 3.0.2
-  # BSD-3-Clause
-  intl: 0.17.0
   # swiper MIT
   card_swiper: 2.0.4
   # photo view MIT
@@ -153,6 +153,7 @@ dev_dependencies:
   isar_generator: 3.1.0+1
   flutter_launcher_icons: 0.13.1
   flutter_native_splash: 2.3.2
+  intl_generator:  0.4.1
 
 flutter_icons:
   image_path: "assets/images/logo-bg-white.png"
@@ -219,3 +220,5 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/custom-fonts/#from-packages
+flutter_intl:
+  enabled: true

@@ -8,6 +8,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:network_info_plus/network_info_plus.dart';
+import 'package:pocket/generated/l10n.dart';
 import 'package:pocket/presentation/cubits/spider/url_content_cubit.dart';
 import 'package:pocket/utils/logger.dart';
 import 'package:shelf/shelf.dart';
@@ -71,7 +72,7 @@ class ManualHtmlContent extends HookWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Manual Html Content'),
+        title: Text(S.of(context).titleDevTool),
         actions: [
           Padding(
               padding: const EdgeInsets.only(right: 16),

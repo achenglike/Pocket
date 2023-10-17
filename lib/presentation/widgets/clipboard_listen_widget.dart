@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:oktoast/oktoast.dart';
+import 'package:pocket/generated/l10n.dart';
 
 import '../cubits/clipboard/clipboard_cubit.dart';
 import '../cubits/tasks/url_parsing_cubit.dart';
@@ -35,7 +36,7 @@ Future<void> confirmCollect(
       await _showConfirmDialog(context, _fmtTips(context, info, url));
   if (collect == true) {
     BlocProvider.of<UrlParsingCubit>(context).commitTaskUrl(url);
-    showToast('collect to task');
+    showToast(S.of(context).toastAddToTask);
   }
 }
 
@@ -47,11 +48,11 @@ Future<bool?> _showConfirmDialog(BuildContext context, RichText info) {
         content: info,
         actions: <Widget>[
           TextButton(
-            child: const Text("cancel"),
+            child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
             onPressed: () => Navigator.of(context).pop(), // 关闭对话框
           ),
           TextButton(
-            child: const Text("ok"),
+            child: Text(MaterialLocalizations.of(context).okButtonLabel),
             onPressed: () {
               //关闭对话框并返回true
               Navigator.of(context).pop(true);
@@ -71,7 +72,7 @@ RichText _fmtTips(BuildContext context, String info, String url) {
       text: TextSpan(
         children: [
           TextSpan(
-            text: "collect link from: ${parts[0]}",
+            text: S.of(context).fmtCollectLink(parts[0]),
             style: TextStyle(
                 color: Theme.of(context).colorScheme.onSecondaryContainer),
           ),

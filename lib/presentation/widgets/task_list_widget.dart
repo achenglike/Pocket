@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:pocket/config/application.dart';
 import 'package:pocket/domain/models/task_model.dart';
+import 'package:pocket/generated/l10n.dart';
 import 'package:pocket/presentation/models/task_view_model.dart';
 
 import '../cubits/tasks/tasks_cubit.dart';
@@ -57,14 +58,14 @@ Widget taskGridView(
                             context: context,
                             builder: (BuildContext context) {
                               return AlertDialog(
-                                title: const Text('delete task'),
-                                content: const Text('are you sure?'),
+                                title: Text(S.of(context).taskDeleteTitle),
+                                content: Text(S.of(context).taskDeleteContent),
                                 actions: [
                                   TextButton(
                                     onPressed: () {
                                       Navigator.of(context).pop();
                                     },
-                                    child: const Text('cancel'),
+                                    child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
                                   ),
                                   TextButton(
                                     onPressed: () {
@@ -72,7 +73,7 @@ Widget taskGridView(
                                       BlocProvider.of<TasksCubit>(context)
                                           .removeTask(e);
                                     },
-                                    child: const Text('ok'),
+                                    child: Text(MaterialLocalizations.of(context).okButtonLabel),
                                   ),
                                 ],
                               );

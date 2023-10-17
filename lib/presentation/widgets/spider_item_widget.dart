@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:oktoast/oktoast.dart';
 import 'package:pocket/domain/models/spider_model.dart';
+import 'package:pocket/generated/l10n.dart';
 import 'package:pocket/presentation/views/spiders_view.dart';
 import 'package:pocket/utils/logger.dart';
 import 'package:shimmer/shimmer.dart';
@@ -113,7 +114,7 @@ class OperateButton extends HookWidget {
           await tap.call();
         } catch (e) {
           logger.e(e);
-          showToast('operate fail, pls retry');
+          showToast(S.of(context).toastOperateFail);
         } finally {
           operating.value = false;
         }

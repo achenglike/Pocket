@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:pocket/generated/l10n.dart';
 import 'package:pocket/presentation/cubits/tool/log_cubit.dart';
 import 'package:pocket/utils/logger.dart';
 
@@ -11,7 +12,7 @@ class LogView extends HookWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text("log"),
+        title: Text(S.of(context).titleLog),
       ),
       body: BlocBuilder<LogCubit, LogState>(
         builder: (_, state) {

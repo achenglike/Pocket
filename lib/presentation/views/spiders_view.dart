@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:ionicons/ionicons.dart';
 import 'package:pocket/domain/models/spider_model.dart';
+import 'package:pocket/generated/l10n.dart';
 import 'package:pocket/presentation/cubits/spider/spiders_local_cubit.dart';
 import 'package:pocket/presentation/cubits/spider/spiders_net_cubit.dart';
 import 'package:pocket/presentation/cubits/spider/spiders_state.dart';
@@ -27,8 +28,8 @@ class SpidersView extends HookWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          'Spiders',
+        title: Text(
+          S.of(context).titleSpiders,
         ),
         actions: [
           IconButton(
@@ -120,7 +121,7 @@ Future<String?> _spiderSourceSet(BuildContext context, String hintUrl) {
   return showDialog<String>(
     context: context,
     builder: (context) => AlertDialog(
-      title: const Text('Set spider store url'),
+      title: Text(S.of(context).spiderStoreUrl),
       content: TextField(
         controller: _controllerFilled,
         decoration: InputDecoration(
@@ -128,7 +129,7 @@ Future<String?> _spiderSourceSet(BuildContext context, String hintUrl) {
               icon: const Icon(Icons.clear),
               onPressed: () => _controllerFilled.clear(),
             ),
-            hintText: "input url",
+            hintText: S.of(context).spiderInputHint,
             helperText: hintUrl,
             helperStyle: const TextStyle(overflow: TextOverflow.visible),
             filled: true,
@@ -136,11 +137,11 @@ Future<String?> _spiderSourceSet(BuildContext context, String hintUrl) {
       ),
       actions: <Widget>[
         TextButton(
-          child: const Text('Dismiss'),
+          child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
           onPressed: () => Navigator.of(context).pop(),
         ),
         FilledButton(
-          child: const Text('Okay'),
+          child: Text(MaterialLocalizations.of(context).okButtonLabel),
           onPressed: () {
             var value = _controllerFilled.text;
             if (value.isNotEmpty) {
@@ -148,15 +149,15 @@ Future<String?> _spiderSourceSet(BuildContext context, String hintUrl) {
                 Navigator.of(context).pop(_controllerFilled.text);
               } else {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Url must start with http or https'),
+                  SnackBar(
+                    content: Text(S.of(context).toastUrlSchemeError),
                   ),
                 );
               }
             } else {
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Url must not be empty'),
+                SnackBar(
+                  content: Text(S.of(context).toastUrlEmpty),
                 ),
               );
             }

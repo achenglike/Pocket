@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:oktoast/oktoast.dart';
+import 'package:pocket/generated/l10n.dart';
 import 'package:pocket/utils/logger.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -279,13 +280,13 @@ class _CookiesWidget extends HookWidget {
             onTap: () async {
               var cookies = await cookieManager.getCookies(url: uri);
               if (cookies.isEmpty) {
-                showToast("can not find cookie");
+                showToast(S.of(context).toastNoCookie);
                 return;
               }
               var cookiesStr =
                   cookies.map((e) => "${e.name}=${e.value}").toList().join(";");
               await FlutterClipboard.copy(cookiesStr);
-              showToast("cookies copied to clipboard");
+              showToast(S.of(context).toastCopyCookie);
             },
           ),
           Expanded(
