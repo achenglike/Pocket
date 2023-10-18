@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_js/extensions/fetch.dart';
 import 'package:flutter_js/flutter_js.dart';
 import 'package:pocket/data/datasources/local/spider/spider_browser.dart';
+import 'package:pocket/data/datasources/local/spider/spider_js.dart';
 import 'package:pocket/data/datasources/local/spider/spider_resouce.dart';
 import 'package:pocket/domain/models/spider_model.dart';
 import 'package:pocket/utils/logger.dart';
@@ -72,19 +73,19 @@ class SpiderService {
 
   // run js code
   Future<String> runJSCode(String jsCode, String entry, String data) async {
-    JavascriptRuntime _jsRuntime = getJavascriptRuntime();
-    await _jsRuntime.enableFetch();
+    JavascriptRuntime _jsRuntime = await getEnhanceJavascriptRuntime();
     // load input js code
     _jsRuntime.evaluate(jsCode);
     // run js code with entry method and data
     logger.e("""
-                ${entry.trim()}($data);
+                ${entry.trim()}('$data');
               """);
     var asyncResult = await _jsRuntime.evaluateAsync("""
-                ${entry.trim()}($data);
+                ${entry.trim()}('$data');
               """);
     _jsRuntime.executePendingJob();
     var promiseResolved = await _jsRuntime.handlePromise(asyncResult);
+    _jsRuntime.dispose();
     return promiseResolved.stringResult;
   }
 }

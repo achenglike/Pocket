@@ -9,25 +9,29 @@ import 'package:http_interceptor/http_interceptor.dart';
 import 'package:pocket/utils/logger.dart';
 import 'spider_browser.dart';
 
-Future<JsEvalResult> parseData(SpiderScript node, String inputUrl) async {
+Future<JavascriptRuntime> getEnhanceJavascriptRuntime() async {
   final JavascriptRuntime _jsRuntime = getJavascriptRuntime();
+  xhrSetHttpClient(InterceptedClient.build(interceptors: [LoggingInterceptor()]));
+  await _jsRuntime.enableFetch();
+
+  _jsRuntime.onMessage("browserHtml", (url) async {
+    var browser = SpiderBrowser(url);
+    var data = await browser.getData();
+    browser.destroy();
+    var result = data.str();
+    return result;
+  });
+  _jsRuntime.onMessage("toast", (message) async {
+    showToast(message);
+  });
+  return _jsRuntime;
+}
+
+Future<JsEvalResult> parseData(SpiderScript node, String inputUrl) async {
+  final JavascriptRuntime _jsRuntime = await getEnhanceJavascriptRuntime();
   try {
-    xhrSetHttpClient(InterceptedClient.build(interceptors: [LoggingInterceptor()]));
-    await _jsRuntime.enableFetch();
-
-    _jsRuntime.onMessage("browserHtml", (url) async {
-      var browser = SpiderBrowser(url);
-      var data = await browser.getData();
-      browser.destroy();
-      var result = data.str();
-      return result;
-    });
-    _jsRuntime.onMessage("toast", (message) async {
-      showToast(message);
-    });
-
     final jsContent = await File(node.localPath!).readAsString();
-    final revealResult = _jsRuntime.evaluate(jsContent);
+    _jsRuntime.evaluate(jsContent);
 
     var asyncResult = await _jsRuntime.evaluateAsync("""
                 ${node.entryMethod}('$inputUrl');

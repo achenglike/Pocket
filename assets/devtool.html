@@ -34,34 +34,26 @@
             resize: vertical;
         }
 
+        .explain {
+            font-size:8px;
+            font-color: grey;
+        }
+
 
 
     </style>
 </head>
 <body>
 <div>
-    <!-- a input end with clear icon  -->
-    <div class="block flex-input">
-        <input id="input-url" type="text" name="input" placeholder="input url"/>
-        <span id="bt-get-html" class="bt">Get Html Content</span>
-    </div>
-    <hr/>
-    <div class="block">
-        <p id="title"></p>
-        <p id="url"></p>
-        <p id="redirect-url"></p>
-        <textarea id="html-content" readonly style="width: 100%; height: 100px;"
-                  placeholder="html content show area"></textarea>
-        <textarea id="xhr-content" readonly style="width: 100%; height: 100px;"
-                  placeholder="xhr content show area"></textarea>
-    </div>
-    <hr/>
+    <p>Test your parse code here: </p>
     <div class="block">
         <textarea id="js-code" style="width: 100%; height: 100px;"
                   placeholder="input your js code here"></textarea>
         <div class="flex-input">
             <input id="input-js-entry" type="text" name="input"
                    placeholder="input js entry method name"/>
+            <input id="input-js-url" type="text" name="input"
+                   placeholder="input process url"/>
             <span id="bt-run-js" class="bt">Run Js Code</span>
         </div>
     </div>
@@ -70,25 +62,47 @@
         <textarea id="run-code-result" style="width: 100%; height: 100px;" readonly
                   placeholder="js run result show area"></textarea>
         <p>result json fmt should be like this:</p>
-        <p>
-            {
-            "title": "",
-            "redirectUrl": "",
-            "description": "",
-            "richText": true,
-            "cover": "",
-            "imgs": [],
-            "videos": [{
-            "url": "https://www.xxxxx.com/video/bunney.mp4",
-            "headers": {
-            "user-agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 13_2_3 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/13.0.3 Mobile/15E148 Safari/604.1",
-            "accept": "*/*",
-            "accept-language": "zh-CN,zh;q=0.9,ja;q=0.8,en;q=0.7,zh-TW;q=0.6,de;q=0.5,fr;q=0.4,ca;q=0.3,ga;q=0.2"
-            }
-            }],
-            "files": []
-            }
+        <p class="explain">
+            <code>
+                {
+                "data": {
+                "title": "",
+                "redirectUrl": "",
+                "description": "",
+                "richText": false,
+                "cover": "",
+                "medias": [{
+                "url": "https://www.xxxxx.com/video/bunney.mp4",
+                "contentMainType": "video"
+                }],
+                "files": []
+                },
+                "code": 0,
+                "message": "success"
+                }
+            </code>
         </p>
+    </div>
+    <hr>
+    <p>Test browserHtml processed data: </p>
+    <p class="explain">your can use this ability in js like: <br> var data = await sendMessage('browserHtml', JSON.stringify('https://www.google.com'))</p>
+    <div class="block flex-input">
+        <input id="input-url" type="text" name="input" placeholder="input url"/>
+        <span id="bt-get-html" class="bt">Get Html Content</span>
+    </div>
+    <div class="block">
+        <p class="explain">data.title</p>
+        <p id="title"></p>
+        <p class="explain">data.url</p>
+        <p id="url"></p>
+        <p class="explain">data.redirect-url</p>
+        <p id="redirect-url"></p>
+        <p class="explain">data.html</p>
+        <textarea id="html-content" readonly style="width: 100%; height: 100px;"
+                  placeholder="html content show area"></textarea>
+        <p class="explain">data.xhr formated</p>
+        <textarea id="xhr-content" readonly style="width: 100%; height: 100px;"
+                  placeholder="xhr content show area"></textarea>
     </div>
 </div>
 <script type="text/javascript">
@@ -102,7 +116,6 @@
         + "responseBody:" + item.responseBody;
       }).join('\n-------------------------------------------------\n');
     };
-    var parsedNode = null;
     document.getElementById('bt-get-html').addEventListener('click', function () {
         var inputValue = document.getElementById('input-url').value;
         var options = {
@@ -119,14 +132,14 @@
             .then(function (response) {
                 if (response.errorCode == 0) {
                     var data = response.data;
-                    parsedNode = data;
                     data = JSON.parse(data);
+                    window._browserHtml = data;
                     document.getElementById('title').innerText = data.title;
                     document.getElementById('url').innerText = data.url;
                     document.getElementById('redirect-url').innerText = data.redirect_url;
                     document.getElementById('html-content').value = data.html;
-                    window.tmp = data.xhr;
                     document.getElementById('xhr-content').value = fmtXHR(data.xhr);
+                    alert("data attached to window._browserHtml, you could check it");
                 } else {
                     alert(response.message);
                 }
@@ -134,18 +147,15 @@
     });
     // add click for bt-run-js, use  html-content、js-code、input-js-entry value as params post to /api/runjs
     document.getElementById('bt-run-js').addEventListener('click', function () {
-        if (parsedNode == null) {
-            alert('please get html content first');
-            return;
-        }
         var jsCode = document.getElementById('js-code').value;
         var jsEntry = document.getElementById('input-js-entry').value;
+        var jsData = document.getElementById('input-js-url').value;
         var options = {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
             },
-            body: JSON.stringify({code: jsCode, data: parsedNode, entry: jsEntry})
+            body: JSON.stringify({code: jsCode, data: jsData, entry: jsEntry})
         };
         fetch('/api/runjs', options)
             .then(function (response) {
