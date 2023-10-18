@@ -14,6 +14,7 @@ class SpiderBrowser {
   late HeadlessInAppWebView _webView;
   final Completer<HtmlData> _completer = Completer<HtmlData>();
   dynamic _records = [];
+  Timer? _takeInfoTimer;
 
   SpiderBrowser(this.url) {
     _webView = HeadlessInAppWebView(
@@ -59,25 +60,31 @@ class SpiderBrowser {
         onLoadStart: (controller, url) async {
         },
         onLoadStop: (controller, url) async {
-          await Future.delayed(const Duration(seconds: 5));
-          dynamic xhrRecords;
-          try {
-            var getXHRRecordsJS = """
-             window._pocket_xhr_;
-            """;
-            xhrRecords = await controller.evaluateJavascript(source: getXHRRecordsJS).timeout(const Duration(seconds: 5));
-          } catch (e) {
-            logger.d("xhr time out set _records");
-            xhrRecords = _records;
-          }
-          var title = await controller.getTitle();
-          var html = await controller.getHtml();
-          _completer.complete(
-              HtmlData(this.url, url?.toString() ?? "", title ?? "", html ?? "", xhrRecords));
+          _takeInfoTimer?.cancel();
+          _takeInfoTimer = Timer(const Duration(seconds: 5), () async {
+            _infoTake(controller, url);
+          });
         },
         onLoadError: (controller, url, code, message) async {
           logger.d("onLoadError: $message");
         });
+  }
+
+  Future<void> _infoTake(InAppWebViewController controller, Uri? url) async {
+    dynamic xhrRecords;
+    try {
+      var getXHRRecordsJS = """
+             window._pocket_xhr_;
+            """;
+      xhrRecords = await controller.evaluateJavascript(source: getXHRRecordsJS).timeout(const Duration(seconds: 5));
+    } catch (e) {
+      logger.d("xhr time out set _records");
+      xhrRecords = _records;
+    }
+    var title = await controller.getTitle();
+    var html = await controller.getHtml();
+    _completer.complete(
+        HtmlData(this.url, url?.toString() ?? "", title ?? "", html ?? "", xhrRecords));
   }
 
   Future<HtmlData> getData() async {
