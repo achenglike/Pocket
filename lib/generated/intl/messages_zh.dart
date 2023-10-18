@@ -25,6 +25,7 @@ class MessageLookup extends MessageLookupByLibrary {
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
         "fmtCollectLink": m0,
+        "hintInputUrl": MessageLookupByLibrary.simpleMessage("输入 url"),
         "menuBrowser": MessageLookupByLibrary.simpleMessage("浏览器"),
         "menuClearCookies": MessageLookupByLibrary.simpleMessage("清除Cookies"),
         "menuDevTool": MessageLookupByLibrary.simpleMessage("开发工具"),

@@ -26,6 +26,7 @@ class MessageLookup extends MessageLookupByLibrary {
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
         "appName": MessageLookupByLibrary.simpleMessage("Pocket"),
         "fmtCollectLink": m0,
+        "hintInputUrl": MessageLookupByLibrary.simpleMessage("input url"),
         "menuBrowser": MessageLookupByLibrary.simpleMessage("InApp Browser"),
         "menuClearCookies":
             MessageLookupByLibrary.simpleMessage("Clear Cookies"),

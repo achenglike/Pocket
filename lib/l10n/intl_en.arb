@@ -26,5 +26,6 @@
   "taskDeleteTitle": "Delete task",
   "taskDeleteContent": "are you sure?",
   "spiderStoreUrl": "Set spider store url",
-  "spiderInputHint": "input url"
+  "spiderInputHint": "input url",
+  "hintInputUrl": "input url"
 }

@@ -329,6 +329,16 @@ class S {
       args: [],
     );
   }
+
+  /// `input url`
+  String get hintInputUrl {
+    return Intl.message(
+      'input url',
+      name: 'hintInputUrl',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {

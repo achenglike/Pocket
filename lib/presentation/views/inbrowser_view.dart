@@ -70,6 +70,15 @@ class _InBrowserViewState extends State<InBrowserView> {
         appBar: AppBar(
           title: TextField(
             controller: urlController,
+            decoration: InputDecoration(
+              hintText: S.of(context).hintInputUrl,
+              suffixIcon: IconButton(
+                icon: const Icon(Icons.clear),
+                onPressed: () {
+                  urlController.clear();
+                },
+              ),
+            ),
             keyboardType: TextInputType.url,
             onSubmitted: (value) {
               var url = Uri.parse(value);
@@ -256,7 +265,6 @@ class _CookiesWidget extends HookWidget {
     }, []);
 
     return Container(
-      color: Theme.of(context).colorScheme.secondary.withAlpha(128),
       padding:
           const EdgeInsets.only(top: 8.0, bottom: 8.0, left: 16.0, right: 16.0),
       width: double.infinity,
@@ -324,40 +332,37 @@ class _LogWidget extends HookWidget {
   @override
   Widget build(BuildContext context) {
     var showLog = _stringLog;
-    return Container(
-      color: Theme.of(context).colorScheme.secondary.withAlpha(128),
-      child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 8.0, bottom: 8.0, left: 16.0),
-            child: Text(
-              "Latest 100 log",
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 8.0, bottom: 8.0, left: 16.0),
+          child: Text(
+            "Latest 100 log",
+            style: Theme.of(context).textTheme.titleMedium,
           ),
-          Expanded(
-            child: ListView.builder(
-              itemCount: showLog.length,
-              itemBuilder: (context, index) {
-                return Padding(
-                  padding:
-                      const EdgeInsets.symmetric(vertical: 2, horizontal: 16),
-                  child: Text(
-                    showLog[index].message,
-                    style:
-                        showLog[index].messageLevel == ConsoleMessageLevel.ERROR
-                            ? Theme.of(context)
-                                .textTheme
-                                .bodySmall
-                                ?.copyWith(color: Colors.red)
-                            : Theme.of(context).textTheme.bodySmall,
-                  ),
-                );
-              },
-            ),
-          )
-        ],
-      ),
+        ),
+        Expanded(
+          child: ListView.builder(
+            itemCount: showLog.length,
+            itemBuilder: (context, index) {
+              return Padding(
+                padding:
+                    const EdgeInsets.symmetric(vertical: 2, horizontal: 16),
+                child: Text(
+                  showLog[index].message,
+                  style:
+                      showLog[index].messageLevel == ConsoleMessageLevel.ERROR
+                          ? Theme.of(context)
+                              .textTheme
+                              .bodySmall
+                              ?.copyWith(color: Colors.red)
+                          : Theme.of(context).textTheme.bodySmall,
+                ),
+              );
+            },
+          ),
+        )
+      ],
     );
   }
 }

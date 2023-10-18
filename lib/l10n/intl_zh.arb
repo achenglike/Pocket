@@ -25,5 +25,6 @@
   "taskDeleteTitle": "删除内容",
   "taskDeleteContent": "确定删除?",
   "spiderStoreUrl": "设置爬虫商店url",
-  "spiderInputHint": "输入url"
+  "spiderInputHint": "输入url",
+  "hintInputUrl": "输入 url"
 }
