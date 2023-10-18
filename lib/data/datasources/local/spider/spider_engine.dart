@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_js/flutter_js.dart';
+import 'package:pocket/data/datasources/local/spider/exceptions.dart';
 import 'package:pocket/data/datasources/local/spider/spider_browser.dart';
 import 'package:pocket/data/datasources/local/spider/spider_cut_browser.dart';
 import 'package:pocket/data/datasources/local/spider/spider_queue.dart';
@@ -48,20 +49,26 @@ class SpiderEngine {
             final promiseResolved = await parseData(node.script, url);
             if (promiseResolved.isError) {
               spiderParsing.add(null);
-              throw JSError(promiseResolved.stringResult);
+              throw SpiderException(promiseResolved.stringResult);
             }
-            var map = jsonDecode(promiseResolved.stringResult);
-            logger.i("redirectUrl:${map["redirectUrl"]}");
-            logger.i("title:${map["title"]}");
-            logger.i("description:${map["description"]}");
-            logger.i("cover:${map["cover"]}");
-            logger.i("medias:${map["medias"]}");
+            var result = jsonDecode(promiseResolved.stringResult);
+            logger.i("code:${result["code"]}");
+            logger.i("message:${result["message"]}");
+            if (result["code"].toString() != "0") {
+              throw SpiderException("${result["code"]}:${result["message"]}");
+            }
+            var data = result['data'];
+            logger.i("redirectUrl:${data["redirectUrl"]}");
+            logger.i("title:${data["title"]}");
+            logger.i("description:${data["description"]}");
+            logger.i("cover:${data["cover"]}");
+            logger.i("medias:${data["medias"]}");
             // {"title":"","description":"","richText":true,"cover":{"url":"https://www.xxxxx.com/video/bunney.jpeg","headers":{"user-agent":"Mozilla/5.0...","accept":"*/*","accept-language":"zh-CN,zh..."}},"imgs":[],"videos":[{"url":"https://www.xxxxx.com/video/bunney.mp4","headers":{"user-agent":"Mozilla/5.0...","accept":"*/*","accept-language":"zh-CN,zh..."}}],"files":[]}
             parseResultCall?.call(newTask(
-                url,  map["redirectUrl"], map["title"], map["description"],
-                richText: map["richText"] ?? false,
-                cover: map['cover'] is Map ? Media.fromJson(map['cover']) : null,
-                medias: (map['medias'] as List? ?? [])
+                url,  data["redirectUrl"], data["title"], data["description"],
+                richText: data["richText"] ?? false,
+                cover: data['cover'] is Map ? Media.fromJson(data['cover']) : null,
+                medias: (data['medias'] as List? ?? [])
                     .map((e) => Media.fromJson(e))
                     .toList()));
             processed = true;
