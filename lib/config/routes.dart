@@ -23,6 +23,7 @@ class Routes {
     router.define("/log", handler: logHandler);
     router.define("/developer", handler: developerHandler);
     router.define("/browser", handler: browserHandler);
+    router.define("/about", handler: aboutHandler);
     router.define("/pendings", handler: pendingHandler);
     router.define("/spiders", handler: spidersHandler);
     router.define("/detail_task/:id", handler: taskHandler);

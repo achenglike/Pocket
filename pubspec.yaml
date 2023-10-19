@@ -121,6 +121,8 @@ dependencies:
   tflite_flutter: 0.9.5
   # blur MIT
   blur: 3.1.0
+  # get package info BSD-3-Clause
+  package_info_plus: 4.2.0
 
   # Icons
   ionicons: 0.2.2
@@ -190,6 +192,8 @@ flutter:
     - assets/js/Readability.js
     - assets/devtool.html
     - assets/devtool.ico
+    - assets/images/logo-dark-bg-transparent.png
+    - assets/images/logo-bg-transparent.png
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg

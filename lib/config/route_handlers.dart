@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'package:fluro/fluro.dart';
 import 'package:flutter/material.dart';
 import 'package:pocket/domain/models/tag_model.dart';
+import 'package:pocket/presentation/views/about_view.dart';
 import 'package:pocket/presentation/views/inbrowser_view.dart';
 import 'package:pocket/presentation/views/log_view.dart';
 import 'package:pocket/presentation/views/manual_html_content.dart';
@@ -78,4 +79,9 @@ var developerHandler = Handler(
 var browserHandler = Handler(
     handlerFunc: (BuildContext? context, Map<String, List<String>> params) {
       return const InBrowserView();
+    });
+
+var aboutHandler = Handler(
+    handlerFunc: (BuildContext? context, Map<String, List<String>> params) {
+      return const AboutView();
     });

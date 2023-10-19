@@ -140,6 +140,16 @@ class S {
     );
   }
 
+  /// `About`
+  String get menuAbout {
+    return Intl.message(
+      'About',
+      name: 'menuAbout',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `collect to task`
   String get toastAddToTask {
     return Intl.message(
@@ -280,6 +290,16 @@ class S {
     );
   }
 
+  /// `About Pocket`
+  String get titleAbout {
+    return Intl.message(
+      'About Pocket',
+      name: 'titleAbout',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `collect link from: {link}`
   String fmtCollectLink(Object link) {
     return Intl.message(
@@ -287,6 +307,26 @@ class S {
       name: 'fmtCollectLink',
       desc: '',
       args: [link],
+    );
+  }
+
+  /// `VERSION: {version}`
+  String fmtVersion(Object version) {
+    return Intl.message(
+      'VERSION: $version',
+      name: 'fmtVersion',
+      desc: '',
+      args: [version],
+    );
+  }
+
+  /// `LICENSE: {license}`
+  String fmtLicense(Object license) {
+    return Intl.message(
+      'LICENSE: $license',
+      name: 'fmtLicense',
+      desc: '',
+      args: [license],
     );
   }
 

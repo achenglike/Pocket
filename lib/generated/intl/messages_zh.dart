@@ -22,10 +22,17 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m0(link) => "从以下内容提取链接: ${link}";
 
+  static String m1(license) => "开源协议: ${license}";
+
+  static String m2(version) => "版本: ${version}";
+
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
         "fmtCollectLink": m0,
+        "fmtLicense": m1,
+        "fmtVersion": m2,
         "hintInputUrl": MessageLookupByLibrary.simpleMessage("输入 url"),
+        "menuAbout": MessageLookupByLibrary.simpleMessage("关于"),
         "menuBrowser": MessageLookupByLibrary.simpleMessage("浏览器"),
         "menuClearCookies": MessageLookupByLibrary.simpleMessage("清除Cookies"),
         "menuDevTool": MessageLookupByLibrary.simpleMessage("开发工具"),
@@ -38,6 +45,7 @@ class MessageLookup extends MessageLookupByLibrary {
         "spiderStoreUrl": MessageLookupByLibrary.simpleMessage("设置爬虫商店url"),
         "taskDeleteContent": MessageLookupByLibrary.simpleMessage("确定删除?"),
         "taskDeleteTitle": MessageLookupByLibrary.simpleMessage("删除内容"),
+        "titleAbout": MessageLookupByLibrary.simpleMessage("关于Pocket"),
         "titleAllTag": MessageLookupByLibrary.simpleMessage("全部标签"),
         "titleDevTool": MessageLookupByLibrary.simpleMessage("解析服务"),
         "titleLog": MessageLookupByLibrary.simpleMessage("日志"),

@@ -35,7 +35,7 @@ class NavigationDrawerView extends HookWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(28, 16, 16, 10),
               child: Text(
-                'Pocket',
+                S.of(context).appName,
                 style: Theme.of(context).textTheme.titleMedium,
               ),
             ),
@@ -160,6 +160,13 @@ List<_DrawerDestination> createMenu(BuildContext context) {
         const Icon(Icons.developer_mode_outlined),
         const Icon(Icons.developer_mode_rounded), (context) {
       Application.router.navigateTo(context, "/developer",
+          transition: TransitionType.inFromRight);
+    }),
+    _DrawerDestination(
+        S.of(context).menuAbout,
+        const Icon(Icons.help_outline),
+        const Icon(Icons.help_rounded), (context) {
+      Application.router.navigateTo(context, "/about",
           transition: TransitionType.inFromRight);
     })
   ];

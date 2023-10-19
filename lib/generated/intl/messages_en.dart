@@ -22,11 +22,18 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m0(link) => "collect link from: ${link}";
 
+  static String m1(license) => "LICENSE: ${license}";
+
+  static String m2(version) => "VERSION: ${version}";
+
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
         "appName": MessageLookupByLibrary.simpleMessage("Pocket"),
         "fmtCollectLink": m0,
+        "fmtLicense": m1,
+        "fmtVersion": m2,
         "hintInputUrl": MessageLookupByLibrary.simpleMessage("input url"),
+        "menuAbout": MessageLookupByLibrary.simpleMessage("About"),
         "menuBrowser": MessageLookupByLibrary.simpleMessage("InApp Browser"),
         "menuClearCookies":
             MessageLookupByLibrary.simpleMessage("Clear Cookies"),
@@ -43,6 +50,7 @@ class MessageLookup extends MessageLookupByLibrary {
         "taskDeleteContent":
             MessageLookupByLibrary.simpleMessage("are you sure?"),
         "taskDeleteTitle": MessageLookupByLibrary.simpleMessage("Delete task"),
+        "titleAbout": MessageLookupByLibrary.simpleMessage("About Pocket"),
         "titleAllTag": MessageLookupByLibrary.simpleMessage("All Tags"),
         "titleDevTool": MessageLookupByLibrary.simpleMessage("Parse Server"),
         "titleLog": MessageLookupByLibrary.simpleMessage("Log"),
