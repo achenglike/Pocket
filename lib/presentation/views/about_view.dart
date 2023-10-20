@@ -8,6 +8,7 @@ import 'package:ionicons/ionicons.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:pocket/config/routes.dart';
 import 'package:pocket/generated/l10n.dart';
+import 'package:pocket/utils/net/net_client.dart';
 
 class AboutView extends HookWidget {
   const AboutView({super.key});
@@ -22,6 +23,8 @@ class AboutView extends HookWidget {
         version.value = info.version;
         buildNumber.value = info.buildNumber;
       });
+      // fetch version
+      // Client().get("https://api.github.com/repos/Kr328/ClashForAndroid/releases", (data) => null)
       return null;
     });
 

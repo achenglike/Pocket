@@ -13,6 +13,7 @@ Save your favorite content to Pocket.
 
 ## Roadmap
 
+* remove item cause cannot load next page
 * large content segment key work latency
 * custom user-agent
 * failed task reset to url task base on time, as some platform media has expired time.

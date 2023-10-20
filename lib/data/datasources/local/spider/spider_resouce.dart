@@ -12,6 +12,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:pocket/domain/models/spider_model.dart';
 import 'package:pocket/utils/constants/strings.dart';
 import 'package:pocket/utils/extensions/github_proxy_extensions.dart';
+import 'package:pocket/utils/net/net_client.dart';
 
 class SpiderResource {
   final StreamController<List<SpiderScript>> _localSpiders =
@@ -72,24 +73,11 @@ class SpiderResource {
   }
 
   Future<List<SpiderScript>> getNetSpiderScript() async {
-    var response = await _dio.get<String>(
-        (await getSpiderSource().then((value) => value.proxy())),
-        options: Options(
-            responseType: ResponseType.plain,
-            sendTimeout: 10000,
-            receiveTimeout: 10000));
-    if (response.statusCode == HttpStatus.ok) {
-      var json = jsonDecode(response.data!);
-      var extensions = json['extensions'];
-      var scripts = <SpiderScript>[];
-      await Future.forEach<dynamic>(extensions, (element) async {
-        var script = SpiderScript.fromJson(jsonEncode(element));
-        scripts.add(script);
-      });
-      return scripts;
-    } else {
-      throw Exception("get spider script error");
-    }
+    return NetClient().get((await getSpiderSource().then((value) => value.proxy())), (data) {
+      var json = jsonDecode(data);
+      List extensions = json['extensions'];
+      return extensions.map((element) => SpiderScript.fromJson(jsonEncode(element))).toList();
+    });
   }
 
   String _fmtScriptName(String id) {
