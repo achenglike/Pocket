@@ -2,6 +2,8 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // AGPL-3.0 license that can be found in the LICENSE file.
 
+import 'package:pocket/utils/extensions/github_proxy_extensions.dart';
+
 import 'core/net.dart';
 import 'impl/dio_net.dart';
 
@@ -13,14 +15,14 @@ class NetClient {
   }
 
   Future<T> post<T>(String url, Convert<T> convert,
-          {Map<String, String>? params, Map<String, String>? header}) =>
+          {Map<String, String>? params, Map<String, String>? header}) async =>
       _httpClient.call(
-          Request.post(url, params: params, header: header), convert);
+          Request.post(await url.proxy(), params: params, header: header), convert);
 
   Future<T> get<T>(String url, Convert<T> convert,
-          {Map<String, String>? params, Map<String, String>? header}) =>
+          {Map<String, String>? params, Map<String, String>? header}) async =>
       _httpClient.call(
-          Request.get(url, params: params, header: header), convert);
+          Request.get(await url.proxy(), params: params, header: header), convert);
 
   Future<T> call<T>(Request request, Convert<T> convert) =>
       _httpClient.call(request, convert);
