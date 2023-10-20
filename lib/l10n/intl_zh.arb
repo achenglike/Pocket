@@ -23,6 +23,7 @@
   "titleLog": "日志",
   "titleDevTool": "解析服务",
   "titleAbout": "关于Pocket",
+  "titleUpdate": "版本更新",
   "fmtCollectLink": "从以下内容提取链接: {link}",
   "fmtVersion": "版本: {version}",
   "fmtLicense": "开源协议: {license}",

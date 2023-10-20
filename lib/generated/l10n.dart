@@ -300,6 +300,16 @@ class S {
     );
   }
 
+  /// `Version Update`
+  String get titleUpdate {
+    return Intl.message(
+      'Version Update',
+      name: 'titleUpdate',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `collect link from: {link}`
   String fmtCollectLink(Object link) {
     return Intl.message(

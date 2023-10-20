@@ -3,31 +3,19 @@
 // AGPL-3.0 license that can be found in the LICENSE file.
 
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:ionicons/ionicons.dart';
-import 'package:package_info_plus/package_info_plus.dart';
 import 'package:pocket/config/routes.dart';
 import 'package:pocket/generated/l10n.dart';
-import 'package:pocket/utils/net/net_client.dart';
+import 'package:pocket/presentation/cubits/version_cubit.dart';
+import 'package:pocket/presentation/models/app_version_model.dart';
 
 class AboutView extends HookWidget {
   const AboutView({super.key});
 
   @override
   Widget build(BuildContext context) {
-    var version = useState("");
-    var buildNumber = useState("");
-
-    useEffect(() {
-      PackageInfo.fromPlatform().then((info) {
-        version.value = info.version;
-        buildNumber.value = info.buildNumber;
-      });
-      // fetch version
-      // Client().get("https://api.github.com/repos/Kr328/ClashForAndroid/releases", (data) => null)
-      return null;
-    });
-
     return Scaffold(
       appBar: AppBar(
         title: Text(S.of(context).titleAbout),
@@ -56,11 +44,36 @@ class AboutView extends HookWidget {
                   S.of(context).appName,
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
-                Text(
-                  S
-                      .of(context)
-                      .fmtVersion("${version.value} ${buildNumber.value}"),
-                  style: Theme.of(context).textTheme.labelSmall,
+                const SizedBox(
+                  height: 8,
+                ),
+                BlocBuilder<VersionCubit, VersionState>(builder: (_, state) {
+                  String version = state.version;
+                  String buildNumber = state.buildNumber;
+                  Version? newVersion = state.newVersion;
+                  if (newVersion != null) {
+                    return GestureDetector(
+                      child: Badge(
+                        label: const Text("New"),
+                        offset: const Offset(16, -4),
+                        child: Text(
+                          S.of(context).fmtVersion("$version $buildNumber"),
+                          style: Theme.of(context).textTheme.labelSmall,
+                        ),
+                      ),
+                      onTap: () {
+
+                      },
+                    );
+                  } else {
+                    return Text(
+                      S.of(context).fmtVersion("$version $buildNumber"),
+                      style: Theme.of(context).textTheme.labelSmall,
+                    );
+                  }
+                }),
+                const SizedBox(
+                  height: 4,
                 ),
                 Text(
                   S.of(context).fmtLicense("AGPL-3.0"),
@@ -90,7 +103,8 @@ class AboutView extends HookWidget {
                       padding: const EdgeInsets.only(bottom: 4),
                       child: IconButton(
                           iconSize: 40,
-                          onPressed: () => openUrl("https://github.com/AGMAIL/Pocket"),
+                          onPressed: () =>
+                              openUrl("https://github.com/AGMAIL/Pocket"),
                           icon: const Icon(Ionicons.logo_github)),
                     ),
                   ],

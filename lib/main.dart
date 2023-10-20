@@ -37,6 +37,7 @@ import 'package:pocket/presentation/cubits/tasks/tasks_cubit.dart';
 import 'package:pocket/presentation/cubits/tasks/url_parsing_cubit.dart';
 import 'package:pocket/presentation/cubits/tool/log_cubit.dart';
 import 'package:pocket/presentation/cubits/url/pre_url_cubit.dart';
+import 'package:pocket/presentation/cubits/version_cubit.dart';
 import 'package:pocket/utils/constants/color.dart';
 
 import 'config/application.dart';
@@ -147,6 +148,9 @@ class MyApp extends StatelessWidget {
         ),
         BlocProvider(
           create: (context) => NsfwBlurCubit(),
+        ),
+        BlocProvider(
+          create: (context) => VersionCubit(),
         ),
       ],
       child: OKToast(

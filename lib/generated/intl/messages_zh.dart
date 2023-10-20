@@ -51,6 +51,7 @@ class MessageLookup extends MessageLookupByLibrary {
         "titleLog": MessageLookupByLibrary.simpleMessage("日志"),
         "titleSpiders": MessageLookupByLibrary.simpleMessage("爬虫"),
         "titleTasks": MessageLookupByLibrary.simpleMessage("当前任务"),
+        "titleUpdate": MessageLookupByLibrary.simpleMessage("版本更新"),
         "toastAddToTask": MessageLookupByLibrary.simpleMessage("添加到任务"),
         "toastCookieRemoved": MessageLookupByLibrary.simpleMessage("清除完成"),
         "toastCookieRemovedError": MessageLookupByLibrary.simpleMessage("清除出错"),

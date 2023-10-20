@@ -24,6 +24,7 @@
   "titleLog": "Log",
   "titleDevTool": "Parse Server",
   "titleAbout": "About Pocket",
+  "titleUpdate": "Version Update",
   "fmtCollectLink": "collect link from: {link}",
   "fmtVersion": "VERSION: {version}",
   "fmtLicense": "LICENSE: {license}",

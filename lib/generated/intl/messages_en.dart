@@ -56,6 +56,7 @@ class MessageLookup extends MessageLookupByLibrary {
         "titleLog": MessageLookupByLibrary.simpleMessage("Log"),
         "titleSpiders": MessageLookupByLibrary.simpleMessage("Spiders"),
         "titleTasks": MessageLookupByLibrary.simpleMessage("Pending Tasks"),
+        "titleUpdate": MessageLookupByLibrary.simpleMessage("Version Update"),
         "toastAddToTask":
             MessageLookupByLibrary.simpleMessage("collect to task"),
         "toastCookieRemoved":
