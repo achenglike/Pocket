@@ -84,8 +84,11 @@ class DatabaseService {
       });
     } else {
       var remove = RemoveEmoji();
-      taskBean.contentWords =
-          await _segment(remove.clean("${taskBean.title} ${Bidi.stripHtmlIfNeeded(taskBean.content ?? "").trim()}",'', false));
+      var segmentValue = remove.clean("${taskBean.title} ${Bidi.stripHtmlIfNeeded(taskBean.content ?? "").trim()}",'', false);
+      if (segmentValue.length > 200) {
+        segmentValue = segmentValue.substring(0, 200);
+      }
+      taskBean.contentWords = await _segment(segmentValue);
       await _isar.writeTxn(() async {
         await _isar.taskBeans.put(taskBean);
       });
