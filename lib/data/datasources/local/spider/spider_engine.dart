@@ -6,6 +6,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_js/flutter_js.dart';
+import 'package:oktoast/oktoast.dart';
 import 'package:pocket/data/datasources/local/spider/exceptions.dart';
 import 'package:pocket/data/datasources/local/spider/spider_browser.dart';
 import 'package:pocket/data/datasources/local/spider/spider_cut_browser.dart';
@@ -59,6 +60,7 @@ class SpiderEngine {
             logger.i("code:${result["code"]}");
             logger.i("message:${result["message"]}");
             if (result["code"].toString() != "0") {
+              showToast(result["message"]);
               throw SpiderException("${result["code"]}:${result["message"]}");
             }
             var data = result['data'];
