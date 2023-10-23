@@ -82,7 +82,7 @@ var logger = kDebugMode
         filter: ProductionFilter(),
         printer: _SimpleLogPrinter(),
         output: _FileOutput(),
-        level: Level.debug);
+        level: Level.warning);
 
 
 class _SimpleLogPrinter extends LogPrinter {
