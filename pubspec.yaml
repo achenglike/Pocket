@@ -123,6 +123,8 @@ dependencies:
   blur: 3.1.0
   # get package info BSD-3-Clause
   package_info_plus: 4.2.0
+  # app update Android&iOS Apache-2.0
+  flutter_app_update: 3.0.3
 
   # Icons
   ionicons: 0.2.2

@@ -20,7 +20,7 @@ class VersionCubit extends Cubit<VersionState> {
 
   remoteVersion() async {
     var versions = await NetClient().get(
-        "https://api.github.com/repos/Kr328/ClashForAndroid/releases",
+        "https://api.github.com/repos/AGMAIL/Pocket/releases",
         (data) => List<Version>.from(
             (data as List? ?? []).map((e) => Version.fromJson(e))));
 

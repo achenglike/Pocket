@@ -3,6 +3,7 @@
 // AGPL-3.0 license that can be found in the LICENSE file.
 
 import 'package:flutter/material.dart';
+import 'package:flutter_app_update/flutter_app_update.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:ionicons/ionicons.dart';
@@ -52,7 +53,7 @@ class AboutView extends HookWidget {
                   String buildNumber = state.buildNumber;
                   Version? newVersion = state.newVersion;
                   if (newVersion != null) {
-                    return GestureDetector(
+                    return InkWell(
                       child: Badge(
                         label: const Text("New"),
                         offset: const Offset(16, -4),
@@ -62,7 +63,7 @@ class AboutView extends HookWidget {
                         ),
                       ),
                       onTap: () {
-
+                        _updateDialog(context, newVersion);
                       },
                     );
                   } else {
@@ -123,6 +124,39 @@ class AboutView extends HookWidget {
         ],
       ),
     );
+  }
+
+  void _updateDialog(BuildContext context, Version newVersion) {
+    showDialog(context: context, builder: (BuildContext context) {
+      return AlertDialog(
+        title: Text(S.of(context).titleUpdate),
+        content: Text(newVersion.body),
+        actions: <Widget>[
+          TextButton(
+            child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+          TextButton(
+            child: Text(MaterialLocalizations.of(context).okButtonLabel),
+            onPressed: () {
+              Navigator.of(context).pop(true);
+              _appUpdate(newVersion);
+            },
+          ),
+        ],
+      );
+    });
+  }
+
+  _appUpdate(Version newVersion) {
+    var asset = newVersion.assets.first;
+    UpdateModel model = UpdateModel(
+      asset.browserDownloadUrl,
+      asset.name,
+      "ic_launcher",
+      'https://itunes.apple.com/',
+    );
+    AzhonAppUpdate.update(model).then((value) => debugPrint('$value'));
   }
 
   _assetLogo(BuildContext context) {

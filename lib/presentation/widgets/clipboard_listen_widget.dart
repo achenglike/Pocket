@@ -53,12 +53,11 @@ Future<bool?> _showConfirmDialog(BuildContext context, RichText info) {
         actions: <Widget>[
           TextButton(
             child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
-            onPressed: () => Navigator.of(context).pop(), // 关闭对话框
+            onPressed: () => Navigator.of(context).pop(),
           ),
           TextButton(
             child: Text(MaterialLocalizations.of(context).okButtonLabel),
             onPressed: () {
-              //关闭对话框并返回true
               Navigator.of(context).pop(true);
             },
           ),

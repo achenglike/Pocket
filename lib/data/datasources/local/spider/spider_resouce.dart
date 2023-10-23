@@ -73,7 +73,7 @@ class SpiderResource {
   }
 
   Future<List<SpiderScript>> getNetSpiderScript() async {
-    return NetClient().get((await getSpiderSource().then((value) => value.proxy())), (data) {
+    return NetClient().get((await getSpiderSource()), (data) {
       var json = jsonDecode(data);
       List extensions = json['extensions'];
       return extensions.map((element) => SpiderScript.fromJson(jsonEncode(element))).toList();
