@@ -50,7 +50,6 @@ class TasksCubit extends BaseCubit<TasksState, List<TaskView>> {
     if (_prev == task.id) {
       _prev = data.isEmpty ? null : data.last.id;
     }
-    emit(const TasksLoading());
     emit(TasksSuccess(tasks: [...data], noMoreData: state.noMoreData));
     _taskRepository.removeTask(task.task);
   }
