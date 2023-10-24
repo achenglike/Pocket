@@ -105,7 +105,8 @@ class AboutView extends HookWidget {
                       padding: const EdgeInsets.only(top: 2),
                       child: IconButton(
                           iconSize: 42,
-                          onPressed: () {},
+                          onPressed: () =>
+                              openUrl("https://t.me/opensourcepocket"),
                           icon: const Icon(
                               IconData(0xf0586, fontFamily: 'MaterialIcons'))),
                     ),
