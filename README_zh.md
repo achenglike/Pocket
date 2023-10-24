@@ -8,7 +8,7 @@ Save your favorite content to Pocket.
 
 ## 关注更新
 
-<p align="center"><img src="https://github.com/achenglike/Pocket/blob/main/doc/img/howtostar.gif" alt="how to star the repo" width="100%" /></p>
+<p align="center"><img src="https://github.com/AGMAIL/Pocket/blob/main/doc/img/howtostar.gif" alt="how to star the repo" width="100%" /></p>
 
 ## 有待改进
 
@@ -16,8 +16,8 @@ Save your favorite content to Pocket.
 * 添加搜索功能
 * 添加主题切换
 
-想要新增特性点[这里](https://github.com/achenglike/Pocket/issues/new?assignees=&labels=&template=feature_request.yaml&title=%5BFR%5D+) <br/>
-提bug点[这里](https://github.com/achenglike/Pocket/issues/new?assignees=&labels=&template=bug_report.yaml&title=%5BBug%5D+)
+想要新增特性点[这里](https://github.com/AGMAIL/Pocket/issues/new?assignees=&labels=&template=feature_request.yaml&title=%5BFR%5D+) <br/>
+提bug点[这里](https://github.com/AGMAIL/Pocket/issues/new?assignees=&labels=&template=bug_report.yaml&title=%5BBug%5D+)
 
 ## **版本**
 
@@ -27,7 +27,7 @@ Save your favorite content to Pocket.
 
 欢迎大家来一起改进代码结构、功能、以及UI。
 这个是个人学习 flutter 过程中创作的应用，很期望与大家一起交流学习。项目中也存在着问题，比如页面分页网络请求部分不够优雅，底层数据层的设计无法适用大量数据的情况，这都是后面需要逐步找到好的方案进行解决的，肯定也会存在其它很多的问题，也肯定有很多实现不是最佳方式。期待与大家一起交流改进共同进步。
-更多内容点[这里](https://github.com/achenglike/Pocket/blob/main/doc/CONTRIBUTE_zh.md)
+更多内容点[这里](https://github.com/AGMAIL/Pocket/blob/main/doc/CONTRIBUTE_zh.md)
 
 ## 初衷
 
@@ -36,4 +36,4 @@ Save your favorite content to Pocket.
 
 ## License
 
-[AGPL-3.0 license](https://github.com/achenglike/Pocket/blob/main/LICENSE)
+[AGPL-3.0 license](https://github.com/AGMAIL/Pocket/blob/main/LICENSE)
