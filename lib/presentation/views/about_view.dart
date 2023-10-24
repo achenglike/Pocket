@@ -11,6 +11,7 @@ import 'package:pocket/config/routes.dart';
 import 'package:pocket/generated/l10n.dart';
 import 'package:pocket/presentation/cubits/version_cubit.dart';
 import 'package:pocket/presentation/models/app_version_model.dart';
+import 'package:pocket/utils/extensions/github_proxy_extensions.dart';
 
 class AboutView extends HookWidget {
   const AboutView({super.key});
@@ -148,10 +149,10 @@ class AboutView extends HookWidget {
     });
   }
 
-  _appUpdate(Version newVersion) {
+  _appUpdate(Version newVersion) async {
     var asset = newVersion.assets.first;
     UpdateModel model = UpdateModel(
-      asset.browserDownloadUrl,
+      await asset.browserDownloadUrl.proxy(),
       asset.name,
       "ic_launcher",
       'https://itunes.apple.com/',
