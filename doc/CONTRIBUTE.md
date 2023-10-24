@@ -37,8 +37,8 @@ Improvements to the project's UI should adhere to the design principles of Mater
 	"extensions":[
 		...
 		{	"id": "wb4",
-			"name": "demo宇宙",
-			"description": "解析x宇宙内容",
+			"name": "demoWorld",
+			"description": "pase demo world content",
 			"triggerRegex": "https?://demoworld\\.com/[0-9]+/[0-9]+",
 			"parseAsset": "https://...../demo.js",
 			"entryMethod": "demo_process",
