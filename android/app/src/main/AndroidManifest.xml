@@ -2,7 +2,7 @@
     package="me.cage.mixpocket">
     <uses-permission android:name="android.permission.INTERNET" />
    <application
-        android:label="pocket"
+        android:label="Pocket"
         android:usesCleartextTraffic="true"
         android:icon="@mipmap/ic_launcher">
         <activity

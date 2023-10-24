@@ -14,13 +14,21 @@ Save your favorite content to Pocket.
 ## Roadmap
 
 * failed task reset to url task base on time, as some platform media has expired time.
-* add two initial note.
+* webdev
 
 If you'd like to propose a feature, submit a feature request [here](https://github.com/AGMAIL/Pocket/issues/new?assignees=&labels=&template=feature_request.yaml&title=%5BFR%5D+) <br/>
 If you'd like to report a bug, submit a bug report [here](https://github.com/AGMAIL/Pocket/issues/new?assignees=&labels=&template=bug_report.yaml&title=%5BBug%5D+)
 
 ## **Releases**
+### 2023-10-24 **1.0.0**
 
+- Feature: Multimedia Content Download
+- Feature: Crawler Store
+- Feature: Tagging Function
+- Feature: Tasks in Progress
+- Feature: NSFW Content Cover Blur
+- Feature: Built-in Browser
+- Feature: Crawler Development Helper Tools
 
 
 ## Contributing
