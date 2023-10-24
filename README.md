@@ -13,8 +13,6 @@ Save your favorite content to Pocket.
 
 ## Roadmap
 
-* large content segment key work latency
-* custom user-agent
 * failed task reset to url task base on time, as some platform media has expired time.
 * add two initial note.
 

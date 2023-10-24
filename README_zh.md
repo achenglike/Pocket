@@ -11,10 +11,8 @@ Save your favorite content to Pocket.
 <p align="center"><img src="https://github.com/AGMAIL/Pocket/blob/main/doc/img/howtostar.gif" alt="how to star the repo" width="100%" /></p>
 
 ## 有待改进
-
-* get_storage 和 shared_preferences选一个
-* 添加搜索功能
-* 添加主题切换
+* 失败的任务时间长了要回滚到url任务，因为有的内容有过期时间
+* 添加两篇初始内容
 
 想要新增特性点[这里](https://github.com/AGMAIL/Pocket/issues/new?assignees=&labels=&template=feature_request.yaml&title=%5BFR%5D+) <br/>
 提bug点[这里](https://github.com/AGMAIL/Pocket/issues/new?assignees=&labels=&template=bug_report.yaml&title=%5BBug%5D+)
