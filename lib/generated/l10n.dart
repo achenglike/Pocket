@@ -140,6 +140,26 @@ class S {
     );
   }
 
+  /// `Menu showed Developer Tool`
+  String get menuDevToolShow {
+    return Intl.message(
+      'Menu showed Developer Tool',
+      name: 'menuDevToolShow',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Menu hide Developer Tool`
+  String get menuDevToolHide {
+    return Intl.message(
+      'Menu hide Developer Tool',
+      name: 'menuDevToolHide',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `About`
   String get menuAbout {
     return Intl.message(

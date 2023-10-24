@@ -7,6 +7,8 @@
   "menuClearCookies": "清除Cookies",
   "menuTaskLog": "日志",
   "menuDevTool": "开发工具",
+  "menuDevToolShow": "菜单中显示了开发工具",
+  "menuDevToolHide": "菜单中隐藏了开发工具",
   "menuAbout": "关于",
   "toastAddToTask": "添加到任务",
   "toastExtractFail": "提取链接失败",

@@ -8,6 +8,8 @@
   "menuClearCookies": "Clear Cookies",
   "menuTaskLog": "Task Log",
   "menuDevTool": "Developer Tool",
+  "menuDevToolShow": "Menu showed Developer Tool",
+  "menuDevToolHide": "Menu hide Developer Tool",
   "menuAbout": "About",
   "toastAddToTask": "collect to task",
   "toastExtractFail": "extract url fail",

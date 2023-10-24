@@ -7,14 +7,19 @@ import 'package:flutter_app_update/flutter_app_update.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:ionicons/ionicons.dart';
+import 'package:oktoast/oktoast.dart';
 import 'package:pocket/config/routes.dart';
 import 'package:pocket/generated/l10n.dart';
+import 'package:pocket/presentation/cubits/setting/devtool_cubit.dart';
 import 'package:pocket/presentation/cubits/version_cubit.dart';
 import 'package:pocket/presentation/models/app_version_model.dart';
 import 'package:pocket/utils/extensions/github_proxy_extensions.dart';
 
 class AboutView extends HookWidget {
-  const AboutView({super.key});
+  final int _logoClickCounts = 8;
+  final List<int> _clickTimes = [];
+
+  AboutView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -29,10 +34,13 @@ class AboutView extends HookWidget {
               top: -20,
               right: 0,
               child: Center(
-                child: Image.asset(
-                  _assetLogo(context),
-                  width: 200,
-                  height: 200,
+                child: GestureDetector(
+                  onTap: () => _logoTap(context),
+                  child: Image.asset(
+                    _assetLogo(context),
+                    width: 200,
+                    height: 200,
+                  ),
                 ),
               )),
           Positioned(
@@ -128,25 +136,28 @@ class AboutView extends HookWidget {
   }
 
   void _updateDialog(BuildContext context, Version newVersion) {
-    showDialog(context: context, builder: (BuildContext context) {
-      return AlertDialog(
-        title: Text(S.of(context).titleUpdate),
-        content: Text(newVersion.body),
-        actions: <Widget>[
-          TextButton(
-            child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
-            onPressed: () => Navigator.of(context).pop(),
-          ),
-          TextButton(
-            child: Text(MaterialLocalizations.of(context).okButtonLabel),
-            onPressed: () {
-              Navigator.of(context).pop(true);
-              _appUpdate(newVersion);
-            },
-          ),
-        ],
-      );
-    });
+    showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return AlertDialog(
+            title: Text(S.of(context).titleUpdate),
+            content: Text(newVersion.body),
+            actions: <Widget>[
+              TextButton(
+                child:
+                    Text(MaterialLocalizations.of(context).cancelButtonLabel),
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+              TextButton(
+                child: Text(MaterialLocalizations.of(context).okButtonLabel),
+                onPressed: () {
+                  Navigator.of(context).pop(true);
+                  _appUpdate(newVersion);
+                },
+              ),
+            ],
+          );
+        });
   }
 
   _appUpdate(Version newVersion) async {
@@ -165,5 +176,19 @@ class AboutView extends HookWidget {
     return isDark
         ? "assets/images/logo-dark-bg-transparent.png"
         : "assets/images/logo-bg-transparent.png";
+  }
+
+  _logoTap(BuildContext context) {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    _clickTimes.add(now);
+    if (_clickTimes.length > _logoClickCounts) {
+      _clickTimes.removeAt(0);
+    }
+    if (_clickTimes.length == _logoClickCounts &&
+        now - _clickTimes.first <= const Duration(seconds: 3).inMilliseconds) {
+      _clickTimes.clear();
+      var show = BlocProvider.of<DevtoolCubit>(context).toggleDevTool();
+      showToast(show ? S.of(context).menuDevToolShow : S.of(context).menuDevToolHide);
+    }
   }
 }

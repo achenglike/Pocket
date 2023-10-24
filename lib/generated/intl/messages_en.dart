@@ -38,6 +38,10 @@ class MessageLookup extends MessageLookupByLibrary {
         "menuClearCookies":
             MessageLookupByLibrary.simpleMessage("Clear Cookies"),
         "menuDevTool": MessageLookupByLibrary.simpleMessage("Developer Tool"),
+        "menuDevToolHide":
+            MessageLookupByLibrary.simpleMessage("Menu hide Developer Tool"),
+        "menuDevToolShow":
+            MessageLookupByLibrary.simpleMessage("Menu showed Developer Tool"),
         "menuNsfwBlur": MessageLookupByLibrary.simpleMessage("Nsfw Cover Blur"),
         "menuPendingTask":
             MessageLookupByLibrary.simpleMessage("Pending Tasks"),

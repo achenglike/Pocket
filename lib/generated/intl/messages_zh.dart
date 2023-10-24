@@ -36,6 +36,8 @@ class MessageLookup extends MessageLookupByLibrary {
         "menuBrowser": MessageLookupByLibrary.simpleMessage("浏览器"),
         "menuClearCookies": MessageLookupByLibrary.simpleMessage("清除Cookies"),
         "menuDevTool": MessageLookupByLibrary.simpleMessage("开发工具"),
+        "menuDevToolHide": MessageLookupByLibrary.simpleMessage("菜单中隐藏了开发工具"),
+        "menuDevToolShow": MessageLookupByLibrary.simpleMessage("菜单中显示了开发工具"),
         "menuNsfwBlur": MessageLookupByLibrary.simpleMessage("模糊NSFW封面"),
         "menuPendingTask": MessageLookupByLibrary.simpleMessage("当前任务"),
         "menuSpiderStore": MessageLookupByLibrary.simpleMessage("爬虫商店"),

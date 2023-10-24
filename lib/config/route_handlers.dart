@@ -83,5 +83,5 @@ var browserHandler = Handler(
 
 var aboutHandler = Handler(
     handlerFunc: (BuildContext? context, Map<String, List<String>> params) {
-      return const AboutView();
+      return AboutView();
     });
