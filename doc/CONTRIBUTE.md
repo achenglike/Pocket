@@ -59,7 +59,7 @@ Improvements to the project's UI should adhere to the design principles of Mater
 * **versionCode**: Node's version number, used for display in the UI and can be used for version updates.
 
 ### Explanation of the parsing script
-Below is an example of a parsing script:
+
 ```
 async function demo_process(input){
     // The input parameter is the URL extracted from user-pasted content
@@ -140,7 +140,6 @@ function mediaNode(url, type) {
 ```
 
 **demo_process:**
-入口方法名[Pocket](https://github.com/AGMAIL/Pocket)在触发此节点时调用，传入的input(用户粘贴内容中提取到的url)
 The entry method is called when [Pocket](https://github.com/AGMAIL/Pocket) trigger this node, and it receives the input (the URL extracted from user-pasted content) as an argument.
 
 **sendMessage('browserHtml', url):**
@@ -184,16 +183,6 @@ The app provides web page parsing functionality, and the returned data includes 
   medias: medias,
 }
 ```
-返回的数据是一个json对象，包含了网页的标题，描述，封面，图片，视频，文件等信息，这就是要返回给[Pocket](https://github.com/AGMAIL/Pocket)的数据结构。
-* **title**: 内容的标题。
-* **description**: 内容的正文。
-* **richText**: description 内容是否是富文本。
-* **cover**: 内容的封面。
-* **medias**: 内容中包含的图片、视频、文件节点。如果description是富文本，要与description中的地址一致。
-
-> medias 中的地址在富文本的情况下，要和description中的图片地址一致，这样才能在[Pocket](https://github.com/AGMAIL/Pocket)中存在多媒体内容，再构建展示。
-> medias 中的地址需要是绝对地址。
-
 
 The success data is a JSON object containing information such as the web page's title, description, cover image, images, videos, files, and more. This is the data structure that needs to be returned to [Pocket](https://github.com/AGMAIL/Pocket).
 * **title**: The title of the content.
