@@ -4,6 +4,7 @@
 
 <p align="center">
 Save your favorite content to Pocket.
+<a href="https://github.com/AGMAIL/Pocket/blob/main/doc/USERMANUAL_zh.md">使用手册</a>
 </p>
 
 ## 关注更新

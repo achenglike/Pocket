@@ -4,7 +4,11 @@
 
 <p align="center">
 Save your favorite content to Pocket.
+<a href="https://github.com/AGMAIL/Pocket/blob/main/doc/USERMANUAL.md">User Manual</a>
+
 <a href="https://github.com/AGMAIL/Pocket/blob/main/README_zh.md">中文</a>
+
+<a href="https://github.com/AGMAIL/Pocket/blob/main/doc/USERMANUAL_zh.md">使用手册</a>
 </p>
 
 ## Stay Up-to-Date
