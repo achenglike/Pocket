@@ -20,6 +20,9 @@
 
   ![](https://github.com/AGMAIL/Pocket/blob/main/doc/img/login_use.gif)
 
+### Change Spider Store Source
+- menu->Spider Store->right top Setting. you could change spider source here.
+
 ### Development Tools
 - This feature is only used when you want to develop a spider. To enable this function, click the logo in the "About" section eight times to reveal the entrance.
 

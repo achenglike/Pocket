@@ -20,6 +20,9 @@
   
   ![](https://github.com/AGMAIL/Pocket/blob/main/doc/img/login_use.gif)
 
+### 更换爬虫源
+- 菜单->爬虫商店->右上角设置。可以在此处更换爬虫源。
+
 ### 开发工具
 - 想要进行爬虫开发才会用到次功能。功能开启从关于中点击8次logo显示入口。
   
