@@ -11,7 +11,7 @@ import 'package:oktoast/oktoast.dart';
 import 'package:pocket/config/routes.dart';
 import 'package:pocket/generated/l10n.dart';
 import 'package:pocket/presentation/cubits/setting/devtool_cubit.dart';
-import 'package:pocket/presentation/cubits/version_cubit.dart';
+import 'package:pocket/presentation/cubits/setting/version_cubit.dart';
 import 'package:pocket/presentation/models/app_version_model.dart';
 import 'package:pocket/utils/extensions/github_proxy_extensions.dart';
 
