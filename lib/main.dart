@@ -186,7 +186,6 @@ class MyApp extends StatelessWidget {
               GlobalCupertinoLocalizations.delegate,
               GlobalWidgetsLocalizations.delegate
             ],
-            // 讲en设置为第一项,没有适配语言时,英语为首选项
             supportedLocales: [...S.delegate.supportedLocales],
           );
         },
