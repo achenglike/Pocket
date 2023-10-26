@@ -2,6 +2,9 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // AGPL-3.0 license that can be found in the LICENSE file.
 
+import 'dart:io';
+
+import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_app_update/flutter_app_update.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -163,6 +166,17 @@ class AboutView extends HookWidget {
 
   _appUpdate(Version newVersion) async {
     var asset = newVersion.assets.first;
+    if (Platform.isAndroid) {
+      var info = await DeviceInfoPlugin().androidInfo;
+      var bestSupport = info.supportedAbis.first.toLowerCase();
+      if (bestSupport == "arm64-v8a") {
+        asset = newVersion.assets.firstWhere((element) => element.name.contains("arm64-v8a"));
+      } else if (bestSupport == "x86_64 ") {
+        asset = newVersion.assets.firstWhere((element) => element.name.contains("x86_64"));
+      } else {
+        asset = newVersion.assets.firstWhere((element) => element.name.contains("armeabi-v7a"));
+      }
+    }
     UpdateModel model = UpdateModel(
       await asset.browserDownloadUrl.proxy(),
       asset.name,
