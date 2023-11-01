@@ -77,6 +77,7 @@ class MyApp extends StatelessWidget {
         BlocProvider(
           create: (context) => PendingTasksCubit(
             locator<TaskRepository>(),
+            locator<SpiderRepository>(),
           ),
         ),
         BlocProvider(
