@@ -89,7 +89,7 @@ class TaskDetailHtmlWidget extends HookWidget {
           <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=0,viewport-fit=cover">
           <style>
             body {
-              width: 375px;
+              width: 100%;
               margin: 0 auto 0 auto;
               padding-top: calc(40px + 20px + env(safe-area-inset-top));
               padding-bottom: env(safe-area-inset-bottom);
@@ -97,6 +97,10 @@ class TaskDetailHtmlWidget extends HookWidget {
             p,
             span {
               word-break: break-all !important;
+            }
+            #js_content {
+              margin-left: auto;
+              margin-right: auto;
             }
           </style>
       </head>

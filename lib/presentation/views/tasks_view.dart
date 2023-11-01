@@ -190,7 +190,7 @@ class TasksView extends HookWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 4),
           child: Text(
-            S.of(context).fmtVersion("$size"),
+            S.of(context).fmtNewMedia("$size"),
             style: theme.textTheme.titleMedium
                 ?.copyWith(color: theme.colorScheme.onSecondary),
             textAlign: TextAlign.center,

@@ -3,6 +3,7 @@
 // AGPL-3.0 license that can be found in the LICENSE file.
 
 import 'dart:async';
+import 'dart:ui';
 
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:pocket/utils/constants/strings.dart';
@@ -15,6 +16,7 @@ class SpiderCutBrowser {
 
   SpiderCutBrowser(this.url) {
     _webView = HeadlessInAppWebView(
+        initialSize: const Size(360, 640),
         initialUrlRequest: URLRequest(url: Uri.parse(url)),
         initialOptions: InAppWebViewGroupOptions(crossPlatform: InAppWebViewOptions(userAgent: globalUserAgent, useShouldOverrideUrlLoading: true)),
         onWebViewCreated: (controller) {},
