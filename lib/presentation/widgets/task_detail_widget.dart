@@ -38,41 +38,47 @@ class TaskDetailHtmlWidget extends HookWidget {
       alignment: Alignment.center,
       child: Stack(
         children: [
-          InAppWebView(
-            initialData: InAppWebViewInitialData(data: _wrapHtml(_insertTitle(_fixMediaUrl()))),
-            shouldOverrideUrlLoading:
-                (controller, navigationAction) async {
-              var uri = navigationAction.request.url!;
+          Opacity(// opacity for fix black splash
+            opacity: progressState.value < 0.5 ? 0 : 1,
+            child: InAppWebView(
+              initialData: InAppWebViewInitialData(
+                  data: _wrapHtml(_insertTitle(_fixMediaUrl()))),
+              initialOptions: InAppWebViewGroupOptions(
+                  crossPlatform:
+                      InAppWebViewOptions(transparentBackground: true)),
+              shouldOverrideUrlLoading: (controller, navigationAction) async {
+                var uri = navigationAction.request.url!;
 
-              if (![
-                "http",
-                "https",
-                "file",
-                "chrome",
-                "data",
-                "javascript",
-                "about"
-              ].contains(uri.scheme)) {
-                if (await canLaunchUrl(uri)) {
-                  // Launch the App
-                  await launchUrl(
-                    uri,
-                  );
-                  // and cancel the request
-                  return NavigationActionPolicy.CANCEL;
+                if (![
+                  "http",
+                  "https",
+                  "file",
+                  "chrome",
+                  "data",
+                  "javascript",
+                  "about"
+                ].contains(uri.scheme)) {
+                  if (await canLaunchUrl(uri)) {
+                    // Launch the App
+                    await launchUrl(
+                      uri,
+                    );
+                    // and cancel the request
+                    return NavigationActionPolicy.CANCEL;
+                  }
                 }
-              }
-              return NavigationActionPolicy.ALLOW;
-            },
-            onLoadError: (controller, url, code, message) {
-              logger.e("$url get error code:$code, message:$message");
-            },
-            onProgressChanged: (controller, progress) {
-              progressState.value = progress / 100;
-            },
-            onConsoleMessage: (controller, consoleMessage) {
-              logger.d(consoleMessage);
-            },
+                return NavigationActionPolicy.ALLOW;
+              },
+              onLoadError: (controller, url, code, message) {
+                logger.e("$url get error code:$code, message:$message");
+              },
+              onProgressChanged: (controller, progress) {
+                progressState.value = progress / 100;
+              },
+              onConsoleMessage: (controller, consoleMessage) {
+                logger.d(consoleMessage);
+              },
+            ),
           ),
           progressState.value < 1.0
               ? LinearProgressIndicator(value: progressState.value)
