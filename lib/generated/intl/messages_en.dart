@@ -24,19 +24,23 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m1(license) => "LICENSE: ${license}";
 
-  static String m2(version) => "VERSION: ${version}";
+  static String m2(size) => "${size} new task added";
+
+  static String m3(version) => "VERSION: ${version}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
         "appName": MessageLookupByLibrary.simpleMessage("Pocket"),
         "fmtCollectLink": m0,
         "fmtLicense": m1,
-        "fmtVersion": m2,
+        "fmtNewMedia": m2,
+        "fmtVersion": m3,
         "hintInputUrl": MessageLookupByLibrary.simpleMessage("input url"),
         "menuAbout": MessageLookupByLibrary.simpleMessage("About"),
         "menuBrowser": MessageLookupByLibrary.simpleMessage("InApp Browser"),
         "menuClearCookies":
             MessageLookupByLibrary.simpleMessage("Clear Cookies"),
+        "menuDelete": MessageLookupByLibrary.simpleMessage("Delete"),
         "menuDevTool": MessageLookupByLibrary.simpleMessage("Developer Tool"),
         "menuDevToolHide":
             MessageLookupByLibrary.simpleMessage("Menu hide Developer Tool"),
@@ -45,15 +49,24 @@ class MessageLookup extends MessageLookupByLibrary {
         "menuNsfwBlur": MessageLookupByLibrary.simpleMessage("Nsfw Cover Blur"),
         "menuPendingTask":
             MessageLookupByLibrary.simpleMessage("Pending Tasks"),
+        "menuRetry": MessageLookupByLibrary.simpleMessage("Retry"),
         "menuSpiderStore": MessageLookupByLibrary.simpleMessage("Spider Store"),
         "menuTagPanel": MessageLookupByLibrary.simpleMessage("Tag Panel"),
         "menuTaskLog": MessageLookupByLibrary.simpleMessage("Task Log"),
+        "pagePageStateEmpty":
+            MessageLookupByLibrary.simpleMessage("No pending task"),
+        "pagePageStateFail":
+            MessageLookupByLibrary.simpleMessage("Pending Task Fail"),
+        "pageStateEmpty": MessageLookupByLibrary.simpleMessage("No Date"),
         "spiderInputHint": MessageLookupByLibrary.simpleMessage("input url"),
         "spiderStoreUrl":
             MessageLookupByLibrary.simpleMessage("Set spider store url"),
         "taskDeleteContent":
             MessageLookupByLibrary.simpleMessage("are you sure?"),
         "taskDeleteTitle": MessageLookupByLibrary.simpleMessage("Delete task"),
+        "taskStateFail": MessageLookupByLibrary.simpleMessage("Failed Task"),
+        "taskStatePending":
+            MessageLookupByLibrary.simpleMessage("Pending Task"),
         "titleAbout": MessageLookupByLibrary.simpleMessage("About Pocket"),
         "titleAllTag": MessageLookupByLibrary.simpleMessage("All Tags"),
         "titleDevTool": MessageLookupByLibrary.simpleMessage("Parse Server"),
@@ -78,6 +91,8 @@ class MessageLookup extends MessageLookupByLibrary {
         "toastUrlEmpty":
             MessageLookupByLibrary.simpleMessage("Url must not be empty"),
         "toastUrlSchemeError": MessageLookupByLibrary.simpleMessage(
-            "Url must start with http or https")
+            "Url must start with http or https"),
+        "urlStateFail": MessageLookupByLibrary.simpleMessage("Failed Url"),
+        "urlStatePending": MessageLookupByLibrary.simpleMessage("Pending Url")
       };
 }

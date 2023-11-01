@@ -26,8 +26,8 @@ class LogView extends HookWidget {
             );
           } else if (state is LogValue) {
             if (state.lines.isEmpty) {
-              return const Center(
-                child: Text('No Data'),
+              return Center(
+                child: Text(S.of(context).pageStateEmpty),
               );
             } else {
               return ListView.builder(

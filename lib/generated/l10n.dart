@@ -170,6 +170,26 @@ class S {
     );
   }
 
+  /// `Retry`
+  String get menuRetry {
+    return Intl.message(
+      'Retry',
+      name: 'menuRetry',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Delete`
+  String get menuDelete {
+    return Intl.message(
+      'Delete',
+      name: 'menuDelete',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `collect to task`
   String get toastAddToTask {
     return Intl.message(
@@ -405,6 +425,86 @@ class S {
     return Intl.message(
       'input url',
       name: 'hintInputUrl',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{size} new task added`
+  String fmtNewMedia(Object size) {
+    return Intl.message(
+      '$size new task added',
+      name: 'fmtNewMedia',
+      desc: '',
+      args: [size],
+    );
+  }
+
+  /// `Pending Task Fail`
+  String get pagePageStateFail {
+    return Intl.message(
+      'Pending Task Fail',
+      name: 'pagePageStateFail',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No pending task`
+  String get pagePageStateEmpty {
+    return Intl.message(
+      'No pending task',
+      name: 'pagePageStateEmpty',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Pending Task`
+  String get taskStatePending {
+    return Intl.message(
+      'Pending Task',
+      name: 'taskStatePending',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Failed Task`
+  String get taskStateFail {
+    return Intl.message(
+      'Failed Task',
+      name: 'taskStateFail',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Pending Url`
+  String get urlStatePending {
+    return Intl.message(
+      'Pending Url',
+      name: 'urlStatePending',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Failed Url`
+  String get urlStateFail {
+    return Intl.message(
+      'Failed Url',
+      name: 'urlStateFail',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No Date`
+  String get pageStateEmpty {
+    return Intl.message(
+      'No Date',
+      name: 'pageStateEmpty',
       desc: '',
       args: [],
     );

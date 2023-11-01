@@ -24,29 +24,39 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m1(license) => "开源协议: ${license}";
 
-  static String m2(version) => "版本: ${version}";
+  static String m2(size) => "${size}条新内容";
+
+  static String m3(version) => "版本: ${version}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
         "fmtCollectLink": m0,
         "fmtLicense": m1,
-        "fmtVersion": m2,
+        "fmtNewMedia": m2,
+        "fmtVersion": m3,
         "hintInputUrl": MessageLookupByLibrary.simpleMessage("输入 url"),
         "menuAbout": MessageLookupByLibrary.simpleMessage("关于"),
         "menuBrowser": MessageLookupByLibrary.simpleMessage("浏览器"),
         "menuClearCookies": MessageLookupByLibrary.simpleMessage("清除Cookies"),
+        "menuDelete": MessageLookupByLibrary.simpleMessage("删除"),
         "menuDevTool": MessageLookupByLibrary.simpleMessage("开发工具"),
         "menuDevToolHide": MessageLookupByLibrary.simpleMessage("菜单中隐藏了开发工具"),
         "menuDevToolShow": MessageLookupByLibrary.simpleMessage("菜单中显示了开发工具"),
         "menuNsfwBlur": MessageLookupByLibrary.simpleMessage("模糊NSFW封面"),
         "menuPendingTask": MessageLookupByLibrary.simpleMessage("当前任务"),
+        "menuRetry": MessageLookupByLibrary.simpleMessage("重试"),
         "menuSpiderStore": MessageLookupByLibrary.simpleMessage("爬虫商店"),
         "menuTagPanel": MessageLookupByLibrary.simpleMessage("全部标签"),
         "menuTaskLog": MessageLookupByLibrary.simpleMessage("日志"),
+        "pagePageStateEmpty": MessageLookupByLibrary.simpleMessage("没有需要处理的任务"),
+        "pagePageStateFail": MessageLookupByLibrary.simpleMessage("获取处理中任务失败"),
+        "pageStateEmpty": MessageLookupByLibrary.simpleMessage("没有内容"),
         "spiderInputHint": MessageLookupByLibrary.simpleMessage("输入url"),
         "spiderStoreUrl": MessageLookupByLibrary.simpleMessage("设置爬虫商店url"),
         "taskDeleteContent": MessageLookupByLibrary.simpleMessage("确定删除?"),
         "taskDeleteTitle": MessageLookupByLibrary.simpleMessage("删除内容"),
+        "taskStateFail": MessageLookupByLibrary.simpleMessage("失败的任务"),
+        "taskStatePending": MessageLookupByLibrary.simpleMessage("待执行任务"),
         "titleAbout": MessageLookupByLibrary.simpleMessage("关于Pocket"),
         "titleAllTag": MessageLookupByLibrary.simpleMessage("全部标签"),
         "titleDevTool": MessageLookupByLibrary.simpleMessage("解析服务"),
@@ -63,6 +73,8 @@ class MessageLookup extends MessageLookupByLibrary {
         "toastOperateFail": MessageLookupByLibrary.simpleMessage("操作失败，请重试"),
         "toastUrlEmpty": MessageLookupByLibrary.simpleMessage("链接不能为空"),
         "toastUrlSchemeError":
-            MessageLookupByLibrary.simpleMessage("链接没有http/https协议头")
+            MessageLookupByLibrary.simpleMessage("链接没有http/https协议头"),
+        "urlStateFail": MessageLookupByLibrary.simpleMessage("失败的Url"),
+        "urlStatePending": MessageLookupByLibrary.simpleMessage("待解析Url")
       };
 }

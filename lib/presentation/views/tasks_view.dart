@@ -121,6 +121,7 @@ class TasksView extends HookWidget {
               return Stack(
                 children: [
                   taskGridView(
+                    context,
                     scrollController,
                     state.tasks,
                     state.noMoreData,
@@ -189,7 +190,7 @@ class TasksView extends HookWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 4),
           child: Text(
-            "$size new task added",
+            S.of(context).fmtVersion("$size"),
             style: theme.textTheme.titleMedium
                 ?.copyWith(color: theme.colorScheme.onSecondary),
             textAlign: TextAlign.center,
@@ -243,7 +244,7 @@ class TagTasksView extends HookWidget {
               return const Center(child: Icon(Ionicons.refresh));
             case TasksSuccess:
               return taskGridView(
-                  scrollController, state.tasks, state.noMoreData, () async {
+                  context, scrollController, state.tasks, state.noMoreData, () async {
                 await tasksCubit.refresh();
               });
             default:

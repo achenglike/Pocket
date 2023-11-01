@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
+import 'package:pocket/generated/l10n.dart';
 
 class UrlItemWidget extends HookWidget {
   final String url;
@@ -36,14 +37,14 @@ class UrlItemWidget extends HookWidget {
                   backgroundColor: Theme.of(context).colorScheme.primary,
                   foregroundColor: Theme.of(context).colorScheme.onPrimary,
                   icon: Icons.refresh,
-                  label: 'Retry',
+                  label: S.of(context).menuRetry,
                 ),
               SlidableAction(
                 onPressed: (context) => _onRemove(),
                 backgroundColor: Theme.of(context).colorScheme.error,
                 foregroundColor: Theme.of(context).colorScheme.onError,
                 icon: Icons.delete,
-                label: 'Delete',
+                label: S.of(context).menuDelete,
                 borderRadius: const BorderRadius.only(
                     topRight: Radius.circular(8),
                     bottomRight: Radius.circular(8)),

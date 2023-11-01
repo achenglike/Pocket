@@ -41,8 +41,8 @@ class PendingTasksView extends HookWidget {
                     state.runtimeType == PendingTasksInit) {
                   return const Center(child: CupertinoActivityIndicator());
                 } else if (state.runtimeType == PendingTasksFail) {
-                  return const Center(
-                    child: Text('Pending Task Fail'),
+                  return Center(
+                    child: Text(S.of(context).pagePageStateFail),
                   );
                 } else {
                   return Padding(
@@ -76,8 +76,8 @@ class PendingTasksView extends HookWidget {
         failedUrl.isEmpty &&
         tasks.isEmpty &&
         failedTasks.isEmpty) {
-      return const Center(
-        child: Text('No pending task'),
+      return Center(
+        child: Text(S.of(context).pagePageStateEmpty),
       );
     }
 
@@ -90,7 +90,7 @@ class PendingTasksView extends HookWidget {
             child: Padding(
               padding: const EdgeInsets.only(left: 8, top: 16),
               child: Text(
-                'Pending Url',
+                S.of(context).urlStatePending,
                 style: Theme.of(context).textTheme.titleMedium,
               ),
             ),
@@ -114,7 +114,7 @@ class PendingTasksView extends HookWidget {
             child: Padding(
               padding: const EdgeInsets.only(left: 8, top: 16),
               child: Text(
-                'Pending Task',
+                S.of(context).taskStatePending,
                 style: Theme.of(context).textTheme.titleMedium,
               ),
             ),
@@ -139,7 +139,7 @@ class PendingTasksView extends HookWidget {
             child: Padding(
               padding: const EdgeInsets.only(left: 8, top: 16),
               child: Text(
-                'Failed Url',
+                S.of(context).urlStateFail,
                 style: Theme.of(context).textTheme.titleMedium,
               ),
             ),
@@ -165,7 +165,7 @@ class PendingTasksView extends HookWidget {
             child: Padding(
               padding: const EdgeInsets.only(left: 8, top: 16),
               child: Text(
-                'Failed Task',
+                S.of(context).taskStateFail,
                 style: Theme.of(context).textTheme.titleMedium,
               ),
             ),

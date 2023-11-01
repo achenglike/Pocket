@@ -10,6 +10,8 @@
   "menuDevToolShow": "菜单中显示了开发工具",
   "menuDevToolHide": "菜单中隐藏了开发工具",
   "menuAbout": "关于",
+  "menuRetry": "重试",
+  "menuDelete": "删除",
   "toastAddToTask": "添加到任务",
   "toastExtractFail": "提取链接失败",
   "toastOperateFail": "操作失败，请重试",
@@ -33,5 +35,13 @@
   "taskDeleteContent": "确定删除?",
   "spiderStoreUrl": "设置爬虫商店url",
   "spiderInputHint": "输入url",
-  "hintInputUrl": "输入 url"
+  "hintInputUrl": "输入 url",
+  "fmtNewMedia": "{size}条新内容",
+  "pagePageStateFail": "获取处理中任务失败",
+  "pagePageStateEmpty": "没有需要处理的任务",
+  "taskStatePending": "待执行任务",
+  "taskStateFail": "失败的任务",
+  "urlStatePending": "待解析Url",
+  "urlStateFail": "失败的Url",
+  "pageStateEmpty": "没有内容"
 }

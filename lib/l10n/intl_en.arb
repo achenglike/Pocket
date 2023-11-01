@@ -11,6 +11,8 @@
   "menuDevToolShow": "Menu showed Developer Tool",
   "menuDevToolHide": "Menu hide Developer Tool",
   "menuAbout": "About",
+  "menuRetry": "Retry",
+  "menuDelete": "Delete",
   "toastAddToTask": "collect to task",
   "toastExtractFail": "extract url fail",
   "toastOperateFail": "operate fail, pls retry",
@@ -34,5 +36,13 @@
   "taskDeleteContent": "are you sure?",
   "spiderStoreUrl": "Set spider store url",
   "spiderInputHint": "input url",
-  "hintInputUrl": "input url"
+  "hintInputUrl": "input url",
+  "fmtNewMedia": "{size} new task added",
+  "pagePageStateFail": "Pending Task Fail",
+  "pagePageStateEmpty": "No pending task",
+  "taskStatePending": "Pending Task",
+  "taskStateFail": "Failed Task",
+  "urlStatePending": "Pending Url",
+  "urlStateFail": "Failed Url",
+  "pageStateEmpty": "No Date"
 }

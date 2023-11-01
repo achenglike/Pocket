@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:ionicons/ionicons.dart';
+import 'package:pocket/generated/l10n.dart';
 import 'package:pocket/presentation/cubits/tasks/search_tasks_cubit.dart';
 import 'package:pocket/utils/extensions/scroll_controller_extensions.dart';
 
@@ -74,8 +75,8 @@ class SearchView extends HookWidget {
           switch (state.runtimeType) {
             case TasksLoading:
               if (_editController.text.isEmpty) {
-                return const Center(
-                  child: Text('no data'),
+                return Center(
+                  child: Text(S.of(context).pageStateEmpty),
                 );
               }
               return const Center(child: CupertinoActivityIndicator());
@@ -83,7 +84,7 @@ class SearchView extends HookWidget {
               return const Center(child: Icon(Ionicons.refresh));
             case TasksSuccess:
               return taskGridView(
-                  _scrollController, state.tasks, state.noMoreData, () async {
+                  context, _scrollController, state.tasks, state.noMoreData, () async {
                 await _tasksCubit.refresh();
               });
 

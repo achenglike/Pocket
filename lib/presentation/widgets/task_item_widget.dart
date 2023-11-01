@@ -13,6 +13,7 @@ import 'package:flutter_js/quickjs/ffi.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:intl/intl.dart';
 import 'package:percent_indicator/linear_percent_indicator.dart';
+import 'package:pocket/generated/l10n.dart';
 import 'package:pocket/presentation/cubits/setting/nsfw_blur_cubit.dart';
 import 'package:pocket/presentation/models/task_view_model.dart';
 import 'package:pocket/utils/string.dart';
@@ -134,14 +135,14 @@ class PendingItemWidget extends HookWidget {
                   backgroundColor: Theme.of(context).colorScheme.primary,
                   foregroundColor: Theme.of(context).colorScheme.onPrimary,
                   icon: Icons.refresh,
-                  label: 'Retry',
+                  label: S.of(context).menuRetry,
                 ),
               SlidableAction(
                 onPressed: (context) => _onRemove(),
                 backgroundColor: Theme.of(context).colorScheme.error,
                 foregroundColor: Theme.of(context).colorScheme.onError,
                 icon: Icons.delete,
-                label: 'Delete',
+                label: S.of(context).menuDelete,
                 borderRadius: const BorderRadius.only(
                     topRight: Radius.circular(8),
                     bottomRight: Radius.circular(8)),

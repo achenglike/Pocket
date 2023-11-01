@@ -16,6 +16,7 @@ import '../cubits/tasks/tasks_cubit.dart';
 import 'task_item_widget.dart';
 
 Widget taskGridView(
+  BuildContext context,
   ScrollController scrollController,
   List<TaskView> tasks,
   bool noMoreData,
@@ -25,8 +26,8 @@ Widget taskGridView(
   return Stack(
     children: [
       if (tasks.isEmpty)
-        const Center(
-          child: Text('No Data'),
+        Center(
+          child: Text(S.of(context).pageStateEmpty),
         ),
       RefreshIndicator(
         onRefresh: onRefresh,
