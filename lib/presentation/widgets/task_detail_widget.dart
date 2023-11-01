@@ -107,6 +107,7 @@ class TaskDetailHtmlWidget extends HookWidget {
             #js_content {
               margin-left: auto;
               margin-right: auto;
+              height: auto !important;
             }
           </style>
       </head>
