@@ -68,7 +68,7 @@ abstract class MediaDownloadStrategy {
       while (retryCount < maxRetries) {
         try {
           logger.i("download: $url");
-          await _dio.download(url, file, options: options,
+          await _dio.download(url.protocolFix(), file, options: options,
               onReceiveProgress: (count, total) {
             progress.call(count, total);
           }, cancelToken: cancelToken);
@@ -87,6 +87,12 @@ abstract class MediaDownloadStrategy {
       }
     }
     return true;
+  }
+}
+
+extension _ProtocolFix on String {
+  String protocolFix() {
+    return startsWith("//") ? "https:$this" : this;
   }
 }
 
