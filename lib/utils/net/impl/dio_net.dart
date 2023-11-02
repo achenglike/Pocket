@@ -17,8 +17,8 @@ class DioHttpClient implements HttpClient {
   DioHttpClient() {
     _dio.interceptors.add(LogInterceptor());
     _dio.options
-      ..sendTimeout = 10000
-      ..receiveTimeout = 10000;
+      ..sendTimeout =  const Duration(seconds: 10)
+      ..receiveTimeout = const Duration(seconds: 10);
   }
 
   @override

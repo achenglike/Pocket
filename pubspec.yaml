@@ -53,11 +53,11 @@ dependencies:
   # flutter official BSD-3-Clause
   path_provider: 2.0.11
   # http client
-  dio: 4.0.6
-  # http logger MIT
-  dio_logger: 4.0.0+7
+  dio: 5.3.3
+#  # http logger MIT
+#  dio_logger: 4.0.0+7
   # dio cookie manager MIT
-  dio_cookie_manager: 2.0.0
+  dio_cookie_manager: 3.1.1
   # crypto BSD-3-Clause
   crypto: 3.0.2
   # swiper MIT
@@ -127,11 +127,11 @@ dependencies:
   device_info_plus: 9.1.0
   # app update Android&iOS Apache-2.0
   flutter_app_update: 3.0.3
+  # webdav tool BSD-3-Clause
+  webdav_client: 1.2.1
 
   # Icons
   ionicons: 0.2.2
-  # Networking
-  retrofit: 3.3.1
   # State Management
   flutter_bloc: 8.1.2
   # Others
@@ -139,7 +139,6 @@ dependencies:
   get_it: 7.2.0
   equatable: ^2.0.5
   oktoast: 3.3.1
-  awesome_dio_interceptor: ^0.0.2+4
 
   http_interceptor: 1.0.2
 
@@ -154,7 +153,6 @@ dev_dependencies:
   # rules and activating additional ones.
   flutter_lints: ^1.0.0
   lint: ^1.8.2
-  retrofit_generator: 4.1.2
   build_runner: 2.3.3
   isar_generator: 3.1.0+1
   flutter_launcher_icons: 0.13.1

@@ -15,7 +15,7 @@ bool? flag;
 Future<bool> isGithubBlocked() async {
   try {
     final response = await Dio().get(appConfig,
-        options: Options(sendTimeout: 5000, receiveTimeout: 5000));
+        options: Options(sendTimeout: const Duration(seconds: 5), receiveTimeout:  const Duration(seconds: 5)));
     logger.d("get github.com response status: ${response.statusCode}");
     if (response.statusCode == HttpStatus.ok) {
       return false;

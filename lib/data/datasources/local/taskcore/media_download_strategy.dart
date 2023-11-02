@@ -61,7 +61,7 @@ abstract class MediaDownloadStrategy {
           !headers.containsKey("connection")) {
         headers["Connection"] = "Keep-Alive";
       }
-      var options = Options(headers: headers, sendTimeout: 1000 * 30);
+      var options = Options(headers: headers, sendTimeout: const Duration(seconds: 30));
 
       var maxRetries = 3;
       var retryCount = 0;
