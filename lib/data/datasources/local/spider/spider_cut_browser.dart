@@ -105,6 +105,11 @@ class SpiderCutBrowser {
             getArticle();
           """;
           var result = await controller.evaluateJavascript(source: source);
+          if (result == null) {
+            _completer.completeError("cut browser get null");
+            logger.d("result is null");
+            return;
+          }
           var title = result['title'].toString();
           if (title.isEmpty) {
             title = await controller.getTitle() ?? "";
