@@ -48,6 +48,7 @@ class MessageLookup extends MessageLookupByLibrary {
         "menuSpiderStore": MessageLookupByLibrary.simpleMessage("爬虫商店"),
         "menuTagPanel": MessageLookupByLibrary.simpleMessage("全部标签"),
         "menuTaskLog": MessageLookupByLibrary.simpleMessage("日志"),
+        "menuWebDAV": MessageLookupByLibrary.simpleMessage("WebDAV同步"),
         "pagePageStateEmpty": MessageLookupByLibrary.simpleMessage("没有需要处理的任务"),
         "pagePageStateFail": MessageLookupByLibrary.simpleMessage("获取处理中任务失败"),
         "pageStateEmpty": MessageLookupByLibrary.simpleMessage("没有内容"),
@@ -64,6 +65,7 @@ class MessageLookup extends MessageLookupByLibrary {
         "titleSpiders": MessageLookupByLibrary.simpleMessage("爬虫"),
         "titleTasks": MessageLookupByLibrary.simpleMessage("当前任务"),
         "titleUpdate": MessageLookupByLibrary.simpleMessage("版本更新"),
+        "titleWebDAV": MessageLookupByLibrary.simpleMessage("WebDAV"),
         "toastAddToTask": MessageLookupByLibrary.simpleMessage("添加到任务"),
         "toastCookieRemoved": MessageLookupByLibrary.simpleMessage("清除完成"),
         "toastCookieRemovedError": MessageLookupByLibrary.simpleMessage("清除出错"),
@@ -75,6 +77,11 @@ class MessageLookup extends MessageLookupByLibrary {
         "toastUrlSchemeError":
             MessageLookupByLibrary.simpleMessage("链接没有http/https协议头"),
         "urlStateFail": MessageLookupByLibrary.simpleMessage("失败的Url"),
-        "urlStatePending": MessageLookupByLibrary.simpleMessage("待解析Url")
+        "urlStatePending": MessageLookupByLibrary.simpleMessage("待解析Url"),
+        "webDAVConnectFail": MessageLookupByLibrary.simpleMessage("WebDAV连接失败"),
+        "webDAVPassword": MessageLookupByLibrary.simpleMessage("密码"),
+        "webDAVSetTitle": MessageLookupByLibrary.simpleMessage("设置WebDAV"),
+        "webDAVUrl": MessageLookupByLibrary.simpleMessage("服务器地址"),
+        "webDAVUsername": MessageLookupByLibrary.simpleMessage("用户名")
       };
 }

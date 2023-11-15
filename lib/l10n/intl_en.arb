@@ -4,6 +4,7 @@
   "menuSpiderStore": "Spider Store",
   "menuPendingTask": "Pending Tasks",
   "menuNsfwBlur": "Nsfw Cover Blur",
+  "menuWebDAV": "WebDAV Sync",
   "menuBrowser": "InApp Browser",
   "menuClearCookies": "Clear Cookies",
   "menuTaskLog": "Task Log",
@@ -29,6 +30,7 @@
   "titleDevTool": "Parse Server",
   "titleAbout": "About Pocket",
   "titleUpdate": "Version Update",
+  "titleWebDAV": "WebDAV",
   "fmtCollectLink": "collect link from: {link}",
   "fmtVersion": "VERSION: {version}",
   "fmtLicense": "LICENSE: {license}",
@@ -44,5 +46,10 @@
   "taskStateFail": "Failed Task",
   "urlStatePending": "Pending Url",
   "urlStateFail": "Failed Url",
-  "pageStateEmpty": "No Date"
+  "pageStateEmpty": "No Date",
+  "webDAVSetTitle": "WebDAV Setting",
+  "webDAVUrl": "Url address",
+  "webDAVUsername": "username",
+  "webDAVPassword": "password",
+  "webDAVConnectFail": "WebDAV connect fail"
 }

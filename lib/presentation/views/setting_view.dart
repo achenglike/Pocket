@@ -8,12 +8,16 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:ionicons/ionicons.dart';
+import 'package:oktoast/oktoast.dart';
 import 'package:pocket/generated/l10n.dart';
 import 'package:pocket/presentation/cubits/setting/devtool_cubit.dart';
 import 'package:pocket/presentation/cubits/setting/nsfw_blur_cubit.dart';
+import 'package:pocket/presentation/cubits/webdav/webdav_cubit.dart';
 import 'package:pocket/utils/logger.dart';
+import 'package:tuple/tuple.dart';
 
 import '../../config/application.dart';
+import '../widgets/web_dav_widget.dart';
 import 'tags_view.dart';
 
 class NavigationDrawerView extends HookWidget {
@@ -99,6 +103,13 @@ List<_DrawerDestination> createMenu(BuildContext context) {
         const Icon(Icons.pending_actions_rounded), (context) {
       Application.router.navigateTo(context, "/pendings",
           transition: TransitionType.inFromRight);
+    }),
+    _DrawerDestination(
+        S.of(context).menuWebDAV,
+        const Icon(Icons.cloud_outlined),
+        const Icon(Icons.cloud_rounded), (context) {
+      Application.router
+          .navigateTo(context, "/webdav", transition: TransitionType.inFromRight);
     }),
     _DrawerDestination(
         S.of(context).menuNsfwBlur,

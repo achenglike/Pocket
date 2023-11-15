@@ -100,6 +100,16 @@ class S {
     );
   }
 
+  /// `WebDAV Sync`
+  String get menuWebDAV {
+    return Intl.message(
+      'WebDAV Sync',
+      name: 'menuWebDAV',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `InApp Browser`
   String get menuBrowser {
     return Intl.message(
@@ -350,6 +360,16 @@ class S {
     );
   }
 
+  /// `WebDAV`
+  String get titleWebDAV {
+    return Intl.message(
+      'WebDAV',
+      name: 'titleWebDAV',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `collect link from: {link}`
   String fmtCollectLink(Object link) {
     return Intl.message(
@@ -505,6 +525,56 @@ class S {
     return Intl.message(
       'No Date',
       name: 'pageStateEmpty',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `WebDAV Setting`
+  String get webDAVSetTitle {
+    return Intl.message(
+      'WebDAV Setting',
+      name: 'webDAVSetTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Url address`
+  String get webDAVUrl {
+    return Intl.message(
+      'Url address',
+      name: 'webDAVUrl',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `username`
+  String get webDAVUsername {
+    return Intl.message(
+      'username',
+      name: 'webDAVUsername',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `password`
+  String get webDAVPassword {
+    return Intl.message(
+      'password',
+      name: 'webDAVPassword',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `WebDAV connect fail`
+  String get webDAVConnectFail {
+    return Intl.message(
+      'WebDAV connect fail',
+      name: 'webDAVConnectFail',
       desc: '',
       args: [],
     );

@@ -1,0 +1,72 @@
+// Copyright (c) 2023, Cage. https://github.com/AGMAIL
+// for details. All rights reserved. Use of this source code is governed by a
+// AGPL-3.0 license that can be found in the LICENSE file.
+
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:oktoast/oktoast.dart';
+import 'package:pocket/generated/l10n.dart';
+import 'package:pocket/presentation/cubits/webdav/webdav_cubit.dart';
+import 'package:pocket/presentation/widgets/web_dav_widget.dart';
+
+class WebDAVView extends HookWidget {
+  const WebDAVView({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    useEffect(() {
+      WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
+        var webDAVCubit = BlocProvider.of<WebDAVCubit>(context);
+        if (WebDAVHelper.isStoredUserInfo()) {
+          webDAVCubit.autoConnect().then((connected) {
+            if (!connected) {
+              webDAVLoginDialog(context, webDAVCubit);
+            }
+          });
+        } else {
+          webDAVLoginDialog(context, webDAVCubit);
+        }
+      });
+      return null;
+    }, const <Object>[]);
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          S.of(context).titleWebDAV,
+        ),
+        actions: [
+          // IconButton(
+          //   icon: const Icon(Ionicons.settings_outline),
+          //   onPressed: () async {
+          //     var nowUrl = await spidersNetCubit.getSpiderSource();
+          //     var url = await _spiderSourceSet(context, nowUrl);
+          //     if (url != null) {
+          //       await spidersNetCubit.updateSpiderSource(url);
+          //       await spidersNetCubit.fetch();
+          //     }
+          //   },
+          // ),
+        ],
+      ),
+      body: BlocBuilder<WebDAVCubit, WebDAVState>(builder: (_, localState) {
+        switch (localState.runtimeType) {
+          case WebDAVInit:
+            return const Center(child: CupertinoActivityIndicator());
+          case WebDAVFail:
+            showToast(S.of(context).webDAVConnectFail);
+            return const Center(child: CupertinoActivityIndicator());
+          // case WebDAVValue:
+          //   return _buildSpiders(
+          //     spidersLocalCubit,
+          //     netState.spiderScripts,
+          //     localState.spiderScripts,
+          //   );
+          default:
+            return const SizedBox();
+        }
+      }),
+    );
+  }
+}

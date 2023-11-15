@@ -18,6 +18,7 @@ import 'package:oktoast/oktoast.dart';
 import 'package:pocket/domain/repositories/tag_repository.dart';
 import 'package:pocket/domain/repositories/spider_repository.dart';
 import 'package:pocket/domain/repositories/task_repository.dart';
+import 'package:pocket/domain/repositories/webdav_repository.dart';
 import 'package:pocket/generated/l10n.dart';
 import 'package:pocket/presentation/cubits/clipboard/clipboard_cubit.dart';
 import 'package:pocket/presentation/cubits/setting/devtool_cubit.dart';
@@ -39,6 +40,7 @@ import 'package:pocket/presentation/cubits/tasks/url_parsing_cubit.dart';
 import 'package:pocket/presentation/cubits/tool/log_cubit.dart';
 import 'package:pocket/presentation/cubits/url/pre_url_cubit.dart';
 import 'package:pocket/presentation/cubits/setting/version_cubit.dart';
+import 'package:pocket/presentation/cubits/webdav/webdav_cubit.dart';
 import 'package:pocket/utils/constants/color.dart';
 
 import 'config/application.dart';
@@ -143,6 +145,11 @@ class MyApp extends StatelessWidget {
         BlocProvider(
           create: (context) => TaskCompleteEventCubit(
             locator<TaskRepository>(),
+          ),
+        ),
+        BlocProvider(
+          create: (context) => WebDAVCubit(
+            locator<WebDAVRepository>(),
           ),
         ),
         BlocProvider(

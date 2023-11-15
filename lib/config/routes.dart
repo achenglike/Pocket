@@ -32,6 +32,7 @@ class Routes {
       transitionType: TransitionType.custom,
       transitionBuilder: _scaleTransition(),
     );
+    router.define("/webdav", handler: webDAVHandler);
   }
 }
 

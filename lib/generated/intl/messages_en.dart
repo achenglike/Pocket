@@ -53,6 +53,7 @@ class MessageLookup extends MessageLookupByLibrary {
         "menuSpiderStore": MessageLookupByLibrary.simpleMessage("Spider Store"),
         "menuTagPanel": MessageLookupByLibrary.simpleMessage("Tag Panel"),
         "menuTaskLog": MessageLookupByLibrary.simpleMessage("Task Log"),
+        "menuWebDAV": MessageLookupByLibrary.simpleMessage("WebDAV Sync"),
         "pagePageStateEmpty":
             MessageLookupByLibrary.simpleMessage("No pending task"),
         "pagePageStateFail":
@@ -74,6 +75,7 @@ class MessageLookup extends MessageLookupByLibrary {
         "titleSpiders": MessageLookupByLibrary.simpleMessage("Spiders"),
         "titleTasks": MessageLookupByLibrary.simpleMessage("Pending Tasks"),
         "titleUpdate": MessageLookupByLibrary.simpleMessage("Version Update"),
+        "titleWebDAV": MessageLookupByLibrary.simpleMessage("WebDAV"),
         "toastAddToTask":
             MessageLookupByLibrary.simpleMessage("collect to task"),
         "toastCookieRemoved":
@@ -93,6 +95,13 @@ class MessageLookup extends MessageLookupByLibrary {
         "toastUrlSchemeError": MessageLookupByLibrary.simpleMessage(
             "Url must start with http or https"),
         "urlStateFail": MessageLookupByLibrary.simpleMessage("Failed Url"),
-        "urlStatePending": MessageLookupByLibrary.simpleMessage("Pending Url")
+        "urlStatePending": MessageLookupByLibrary.simpleMessage("Pending Url"),
+        "webDAVConnectFail":
+            MessageLookupByLibrary.simpleMessage("WebDAV connect fail"),
+        "webDAVPassword": MessageLookupByLibrary.simpleMessage("password"),
+        "webDAVSetTitle":
+            MessageLookupByLibrary.simpleMessage("WebDAV Setting"),
+        "webDAVUrl": MessageLookupByLibrary.simpleMessage("Url address"),
+        "webDAVUsername": MessageLookupByLibrary.simpleMessage("username")
       };
 }

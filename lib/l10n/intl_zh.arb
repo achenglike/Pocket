@@ -3,6 +3,7 @@
   "menuSpiderStore": "爬虫商店",
   "menuPendingTask": "当前任务",
   "menuNsfwBlur": "模糊NSFW封面",
+  "menuWebDAV": "WebDAV同步",
   "menuBrowser": "浏览器",
   "menuClearCookies": "清除Cookies",
   "menuTaskLog": "日志",
@@ -28,6 +29,7 @@
   "titleDevTool": "解析服务",
   "titleAbout": "关于Pocket",
   "titleUpdate": "版本更新",
+  "titleWebDAV": "WebDAV",
   "fmtCollectLink": "从以下内容提取链接: {link}",
   "fmtVersion": "版本: {version}",
   "fmtLicense": "开源协议: {license}",
@@ -43,5 +45,10 @@
   "taskStateFail": "失败的任务",
   "urlStatePending": "待解析Url",
   "urlStateFail": "失败的Url",
-  "pageStateEmpty": "没有内容"
+  "pageStateEmpty": "没有内容",
+  "webDAVSetTitle": "设置WebDAV",
+  "webDAVUrl": "服务器地址",
+  "webDAVUsername": "用户名",
+  "webDAVPassword": "密码",
+  "webDAVConnectFail": "WebDAV连接失败"
 }
