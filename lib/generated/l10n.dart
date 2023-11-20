@@ -200,6 +200,46 @@ class S {
     );
   }
 
+  /// `Cloud`
+  String get menuDeleteCloud {
+    return Intl.message(
+      'Cloud',
+      name: 'menuDeleteCloud',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Local`
+  String get menuDeleteLocal {
+    return Intl.message(
+      'Local',
+      name: 'menuDeleteLocal',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `upload`
+  String get menuUpload {
+    return Intl.message(
+      'upload',
+      name: 'menuUpload',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `download`
+  String get menuDownload {
+    return Intl.message(
+      'download',
+      name: 'menuDownload',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `collect to task`
   String get toastAddToTask {
     return Intl.message(

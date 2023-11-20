@@ -43,7 +43,7 @@ class TaskView {
     return (task.cover != null && File(task.cover!.url).existsSync()
             ? task.cover
             : task.medias.firstWhereOrNull(
-                (e) => e.type == ContentMainType.image && File(e.url).existsSync() && isImageUrl(e.url)))
+                (e) => e.type == ContentMainType.image && File(e.url).existsSync() && isImageName(e.url)))
         ?.url;
   }
 }

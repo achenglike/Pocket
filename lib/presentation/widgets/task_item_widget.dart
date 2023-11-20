@@ -157,7 +157,7 @@ class PendingItemWidget extends HookWidget {
               children: [
                 Row(
                   children: [
-                    if (_cover(task) != null) _buildImage(context),
+                    if (taskCover(task) != null) _buildImage(context),
                     Expanded(
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -225,7 +225,7 @@ class PendingItemWidget extends HookWidget {
             color: Colors.black.withOpacity(0.08),
           ),
           child: Image.network(
-            _cover(task) ?? '',
+            taskCover(task) ?? '',
             fit: BoxFit.cover,
             errorBuilder: (_, __, ___) {
               return const Center(
@@ -256,14 +256,6 @@ class PendingItemWidget extends HookWidget {
 
 String _desc(Task task) {
   return task.richText ? task.content.sample() : task.content.sample();
-}
-
-String? _cover(Task task) {
-  return (task.cover != null && File(task.cover!.url).existsSync()
-      ? task.cover
-      : task.medias.firstWhereOrNull(
-          (e) => e.type == ContentMainType.image && File(e.url).existsSync() && isImageUrl(e.url)))
-      ?.url;
 }
 
 extension _StringX on String {

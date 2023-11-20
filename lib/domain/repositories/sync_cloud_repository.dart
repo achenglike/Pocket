@@ -12,4 +12,6 @@ abstract class SyncCloudRepository {
   Future<void> disconnect();
 
   Stream<List<SyncMedia>> syncMedias();
+
+  Future<void> syncToCloud(SyncMedia media);
 }

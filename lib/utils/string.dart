@@ -24,7 +24,7 @@ String? extractUrl(String info) {
   }
 }
 
-bool isImageUrl(String url) {
+bool isImageName(String url) {
   final regex = RegExp(r'(jpg|jpeg|png|webp|gif|bmp)');
   return regex.hasMatch(url);
 }

@@ -155,6 +155,8 @@ class TaskEngine {
     return Directory('${_taskFolder.path}/$_taskPrefixName-$taskId');
   }
 
+  Directory taskDirectory(String taskId) => _localFolder(taskId);
+
   Future<List<Task>> readTasks(List<String> list) async {
     List<Task> tasks = [];
     for (var id in list) {

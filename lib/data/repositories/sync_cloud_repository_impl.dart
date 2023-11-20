@@ -8,6 +8,7 @@ import 'package:pocket/data/datasources/local/database_service.dart';
 import 'package:pocket/data/datasources/remote/cloud/models/cloud_models.dart';
 import 'package:pocket/data/datasources/remote/sync_cloud_service.dart';
 import 'package:pocket/domain/models/cloud_sync_model.dart';
+import 'package:pocket/domain/models/task_model.dart';
 import 'package:pocket/domain/repositories/sync_cloud_repository.dart';
 
 import '../datasources/local/task_service.dart';
@@ -22,9 +23,9 @@ class SyncCloudRepositoryImpl extends SyncCloudRepository {
   SyncCloudRepositoryImpl(
       this._syncCloudService, this._databaseService, this._taskService) {
     _syncCloudService.couldMedias.listen((event) async {
-      var syncStates = event.item1;
-      var descList = event.item2;
-      var merged = await _mergeLocalCloud(syncStates, descList);
+      // merge cloud, local and state
+      var descList = event;
+      var merged = await _mergeLocalCloud(descList);
       _syncMedia.add(merged);
     });
   }
@@ -44,16 +45,28 @@ class SyncCloudRepositoryImpl extends SyncCloudRepository {
     return _syncMedia.stream;
   }
 
-  Future<List<SyncMedia>> _mergeLocalCloud(
-      List<WebDAVSyncState> syncStates, List<MediaDesc> descList) async {
+  @override
+  Future<void> syncToCloud(SyncMedia media) async {
+    var task = await _taskService.taskDetail(media.mediaId);
+    var cover = taskCover(task);
+    if (cover != null) {
+      cover = cover.substring(cover.lastIndexOf('/') + 1);
+    }
+    var mediaDesc = MediaDesc(task.id, task.title, cover, task.createTime);
+    _syncCloudService.syncToCloud(mediaDesc, _taskService.taskDirectory(task.id));
+  }
+
+  Future<List<SyncMedia>> _mergeLocalCloud(List<MediaDesc> descList) async {
     // get data from db
     var localTaskIds =
         (await _databaseService.getFinishTaskId()).whereType<String>().toList();
     // merge cloud, local and state
     Map<String, SyncMedia> mediaMap = {};
     for (var desc in descList) {
-      mediaMap[desc.id] = SyncMedia(
-          desc.id, desc.title, desc.cover, desc.createTime, syncStateCloud);
+      var id = desc.id;
+      var state = localTaskIds.contains(id) ? syncStateSync : syncStateCloud;
+      mediaMap[id] =
+          SyncMedia(id, desc.title, desc.cover, desc.createTime, state);
     }
 
     // query unset task
@@ -63,18 +76,11 @@ class SyncCloudRepositoryImpl extends SyncCloudRepository {
     for (var task in localTasks) {
       mediaMap.putIfAbsent(
           task.id,
-          () => SyncMedia(task.id, task.title, task.cover?.url, task.createTime,
-              syncStateCloud));
+          () => SyncMedia(task.id, task.title, taskCover(task), task.createTime,
+              syncStateLocal));
     }
-
-    // merge sync state
-    for (var syncState in syncStates) {
-      mediaMap[syncState.mediaId]?.state = syncState.syncMediaState;
-    }
-
     var merged = mediaMap.values.toList();
     merged.sort((a, b) => b.createTime.compareTo(a.createTime));
     return merged;
   }
-
 }

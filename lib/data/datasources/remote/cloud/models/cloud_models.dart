@@ -9,6 +9,7 @@ import 'package:equatable/equatable.dart';
 class MediaDesc with EquatableMixin {
   String id;
   String title;
+  // file name not include path
   String? cover;
   int createTime;
 
@@ -31,27 +32,35 @@ class MediaDesc with EquatableMixin {
       };
 }
 
-class WebDAVSyncState with EquatableMixin {
+class WebDAVSynchronizingState with EquatableMixin {
   String mediaId;
 
-  // 0:sync 1:only cloud  2:only local
+  // 1: need upload sync 2:need download sync
   int syncSet;
 
-  WebDAVSyncState(this.mediaId, this.syncSet);
+  // local save path
+  String terminalPath;
+
+  MediaDesc mediaDesc;
+
+  WebDAVSynchronizingState(
+      this.mediaId, this.syncSet, this.terminalPath, this.mediaDesc);
 
   @override
   List<Object?> get props => [mediaId, syncSet];
 
-  static WebDAVSyncState fromJson(String content) {
+  static WebDAVSynchronizingState fromJson(String content) {
     var map = jsonDecode(content);
-    return WebDAVSyncState(map["mediaId"], map["syncSet"]);
+    return WebDAVSynchronizingState(map["mediaId"], map["syncSet"],
+        map["terminalPath"], MediaDesc.fromJson(map["mediaDesc"]));
   }
 
   String toJson() {
-    return jsonEncode({"mediaId": mediaId, "syncSet": syncSet});
+    return jsonEncode({
+      "mediaId": mediaId,
+      "syncSet": syncSet,
+      "terminalPath": terminalPath,
+      "mediaDesc": mediaDesc.toJson()
+    });
   }
-}
-
-extension SyncMediaStateConvert on WebDAVSyncState {
-  int get syncMediaState => syncSet;
 }

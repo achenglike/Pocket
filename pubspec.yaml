@@ -129,6 +129,8 @@ dependencies:
   flutter_app_update: 3.0.3
   # webdav tool BSD-3-Clause
   webdav_client: 1.2.1
+  # archive MIT
+  archive: 3.3.9
 
   # Icons
   ionicons: 0.2.2

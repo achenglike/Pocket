@@ -9,6 +9,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:oktoast/oktoast.dart';
 import 'package:pocket/generated/l10n.dart';
 import 'package:pocket/presentation/cubits/webdav/webdav_cubit.dart';
+import 'package:pocket/presentation/widgets/sync_item_widget.dart';
 import 'package:pocket/presentation/widgets/web_dav_widget.dart';
 import 'package:pocket/utils/logger.dart';
 
@@ -62,15 +63,18 @@ class WebDAVView extends HookWidget {
                 child: Text(S.of(context).pageStateEmpty),
               );
             } else {
-              return Center(
-                child: Text("temptelate"),
+              var medias = localState.medias;
+              return ListView.builder(
+                padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                itemCount: medias.length,
+                itemBuilder: (_, index) {
+                  return SyncItemWidget(
+                    media: medias[index],
+                    onUpload: (media) => BlocProvider.of<WebDAVCubit>(context).syncToCloud(media),
+                  );
+                },
               );
             }
-            // return _buildSpiders(
-            //   spidersLocalCubit,
-            //   netState.spiderScripts,
-            //   localState.spiderScripts,
-            // );
           default:
             return const SizedBox();
         }

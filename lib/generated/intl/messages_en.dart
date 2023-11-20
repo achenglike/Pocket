@@ -41,11 +41,14 @@ class MessageLookup extends MessageLookupByLibrary {
         "menuClearCookies":
             MessageLookupByLibrary.simpleMessage("Clear Cookies"),
         "menuDelete": MessageLookupByLibrary.simpleMessage("Delete"),
+        "menuDeleteCloud": MessageLookupByLibrary.simpleMessage("Cloud"),
+        "menuDeleteLocal": MessageLookupByLibrary.simpleMessage("Local"),
         "menuDevTool": MessageLookupByLibrary.simpleMessage("Developer Tool"),
         "menuDevToolHide":
             MessageLookupByLibrary.simpleMessage("Menu hide Developer Tool"),
         "menuDevToolShow":
             MessageLookupByLibrary.simpleMessage("Menu showed Developer Tool"),
+        "menuDownload": MessageLookupByLibrary.simpleMessage("download"),
         "menuNsfwBlur": MessageLookupByLibrary.simpleMessage("Nsfw Cover Blur"),
         "menuPendingTask":
             MessageLookupByLibrary.simpleMessage("Pending Tasks"),
@@ -53,6 +56,7 @@ class MessageLookup extends MessageLookupByLibrary {
         "menuSpiderStore": MessageLookupByLibrary.simpleMessage("Spider Store"),
         "menuTagPanel": MessageLookupByLibrary.simpleMessage("Tag Panel"),
         "menuTaskLog": MessageLookupByLibrary.simpleMessage("Task Log"),
+        "menuUpload": MessageLookupByLibrary.simpleMessage("upload"),
         "menuWebDAV": MessageLookupByLibrary.simpleMessage("WebDAV Sync"),
         "pagePageStateEmpty":
             MessageLookupByLibrary.simpleMessage("No pending task"),

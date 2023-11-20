@@ -2,8 +2,12 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // AGPL-3.0 license that can be found in the LICENSE file.
 
+import 'dart:io';
+
 import 'package:equatable/equatable.dart';
+import 'package:flutter_js/quickjs/ffi.dart';
 import 'package:pocket/utils/html.dart';
+import 'package:pocket/utils/string.dart';
 import 'package:uuid/uuid.dart';
 
 const int taskStateWaiting = 0;
@@ -227,6 +231,15 @@ Task newTask(String url, String redirectUrl, String title, String content,
       DateTime.now().millisecondsSinceEpoch,
       state);
 }
+
+String? taskCover(Task task) {
+  return (task.cover != null && File(task.cover!.url).existsSync()
+      ? task.cover
+      : task.medias.firstWhereOrNull(
+          (e) => e.type == ContentMainType.image && File(e.url).existsSync() && isImageName(e.url)))
+      ?.url;
+}
+
 
 class DownNow {
   Task task;

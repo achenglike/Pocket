@@ -1,6 +1,7 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:pocket/domain/models/cloud_sync_model.dart';
 import 'package:pocket/domain/repositories/sync_cloud_repository.dart';
 import 'package:pocket/utils/logger.dart';
 
@@ -29,6 +30,10 @@ class WebDAVCubit extends Cubit<WebDAVState> {
       emit(WebDAVFail(error: Exception(e)));
       return false;
     }
+  }
+
+  Future<void> syncToCloud(SyncMedia media) {
+    return _webDAVRepository.syncToCloud(media);
   }
 }
 

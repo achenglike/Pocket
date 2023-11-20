@@ -3,6 +3,7 @@
 // AGPL-3.0 license that can be found in the LICENSE file.
 
 import 'dart:async';
+import 'dart:io';
 
 import 'package:pocket/data/datasources/local/taskcore/task_engine.dart';
 import 'package:pocket/domain/models/task_model.dart';
@@ -30,6 +31,10 @@ class TaskService {
 
   Future<void> removeTask(Task task) {
     return TaskEngine().removeTask(task);
+  }
+  
+  Directory taskDirectory(String taskId) {
+    return TaskEngine().taskDirectory(taskId);
   }
 
   void retryTask(Task task) {
