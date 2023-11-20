@@ -45,37 +45,7 @@ class SyncCloudService {
         if (syncNode.syncSet == 1) {
           // upload
           // zip dir to taskid.zip
-          var encoder = ZipFileEncoder();
-          var cacheFolder = (await getTemporaryDirectory()).path;
-          var fileName = "${syncNode.mediaId}.$_zipMediaExt";
-          var targetFile = "$cacheFolder${Platform.pathSeparator}$fileName";
-          encoder.zipDirectory(Directory(syncNode.terminalPath),
-              filename: targetFile);
-          // upload to cloud
-          if (_clientNow.item2 != null && _clientNow.item3 != null) {
-            var client = _clientNow.item2!;
-            await client.writeFromFile(targetFile,
-                "$_remoteWebDAVDir${Platform.pathSeparator}$fileName");
-            io.File(targetFile).deleteSync();
-            var mediaDesc = syncNode.mediaDesc;
-            // write desc
-            var descFile =
-                "$_remoteWebDAVDir${Platform.pathSeparator}${mediaDesc.id}.$_mediaDescExt";
-            await client.write(
-                descFile,
-                Uint8List.fromList(
-                    utf8.encode(jsonEncode(mediaDesc.toJson()))));
-            // write cover
-            var cover = mediaDesc.cover;
-            if (cover != null) {
-              var localCover =
-                  syncNode.terminalPath + Platform.pathSeparator + cover;
-              await client.writeFromFile(localCover,
-                  "$_remoteWebDAVDir${Platform.pathSeparator}$cover");
-            }
-          } else {
-            throw Exception("webdav client not ready");
-          }
+          await _uploadToCloud(syncNode);
 
           // write cover
           // delete file
@@ -86,10 +56,45 @@ class SyncCloudService {
         }
         _synchronizingMedias.remove(syncNode);
         await _writeSyncSet();
+        _loadWebDAVDir();
       } else {
         _syncCompleter = Completer();
         await _syncCompleter?.future;
       }
+    }
+  }
+
+  Future<void> _uploadToCloud(WebDAVSynchronizingState syncNode) async {
+    var encoder = ZipFileEncoder();
+    var cacheFolder = (await getTemporaryDirectory()).path;
+    var fileName = "${syncNode.mediaId}.$_zipMediaExt";
+    var targetFile = "$cacheFolder${Platform.pathSeparator}$fileName";
+    encoder.zipDirectory(Directory(syncNode.terminalPath),
+        filename: targetFile);
+    // upload to cloud
+    if (_clientNow.item2 != null && _clientNow.item3 != null) {
+      var client = _clientNow.item2!;
+      await client.writeFromFile(targetFile,
+          "$_remoteWebDAVDir${Platform.pathSeparator}$fileName");
+      io.File(targetFile).deleteSync();
+      var mediaDesc = syncNode.mediaDesc;
+      // write desc
+      var descFile =
+          "$_remoteWebDAVDir${Platform.pathSeparator}${mediaDesc.id}.$_mediaDescExt";
+      await client.write(
+          descFile,
+          Uint8List.fromList(
+              utf8.encode(jsonEncode(mediaDesc.toJson()))));
+      // write cover
+      var cover = mediaDesc.cover;
+      if (cover != null) {
+        var localCover =
+            syncNode.terminalPath + Platform.pathSeparator + cover;
+        await client.writeFromFile(localCover,
+            "$_remoteWebDAVDir${Platform.pathSeparator}$cover");
+      }
+    } else {
+      throw Exception("webdav client not ready");
     }
   }
 
@@ -113,6 +118,7 @@ class SyncCloudService {
       _clientNow = Tuple3(key, client, localCacheFolder);
     }
     _loadWebDAVDir();
+    _startProcessing();
   }
 
   Future<void> disconnect() async {
@@ -131,7 +137,6 @@ class SyncCloudService {
       _readDescList(client, localCacheFolder);
       _synchronizingMedias = await _readSyncSet(client);
       // todo check up complate media source if exist
-      _startProcessing();
       var medias = await _readDescList(client, localCacheFolder);
       // notify stream
       _couldMedias.add(medias);
