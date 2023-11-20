@@ -187,6 +187,14 @@ class DatabaseService {
         .findAll();
   }
 
+  Future<List<String?>> getFinishTaskId() {
+    return _isar.taskBeans
+        .filter()
+        .stateEqualTo(taskStateFinish)
+        .persistenceIdProperty()
+        .findAll();
+  }
+
   Future<List<TaskBean>> searchTask(int page, int count, String word) {
     return _isar.taskBeans
         .where()

@@ -4,8 +4,12 @@
 
 
 
-abstract class WebDAVRepository {
+import '../models/cloud_sync_model.dart';
+
+abstract class SyncCloudRepository {
   Future<void> connect(String url, String user, String password);
 
   Future<void> disconnect();
+
+  Stream<List<SyncMedia>> syncMedias();
 }

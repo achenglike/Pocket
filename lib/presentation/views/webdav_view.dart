@@ -10,27 +10,26 @@ import 'package:oktoast/oktoast.dart';
 import 'package:pocket/generated/l10n.dart';
 import 'package:pocket/presentation/cubits/webdav/webdav_cubit.dart';
 import 'package:pocket/presentation/widgets/web_dav_widget.dart';
+import 'package:pocket/utils/logger.dart';
 
 class WebDAVView extends HookWidget {
   const WebDAVView({super.key});
 
   @override
   Widget build(BuildContext context) {
-    useEffect(() {
-      WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
-        var webDAVCubit = BlocProvider.of<WebDAVCubit>(context);
-        if (WebDAVHelper.isStoredUserInfo()) {
-          webDAVCubit.autoConnect().then((connected) {
-            if (!connected) {
-              webDAVLoginDialog(context, webDAVCubit);
-            }
-          });
-        } else {
-          webDAVLoginDialog(context, webDAVCubit);
-        }
-      });
-      return null;
-    }, const <Object>[]);
+    WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
+      logger.d("webdav view build called network");
+      var webDAVCubit = BlocProvider.of<WebDAVCubit>(context);
+      if (WebDAVHelper.isStoredUserInfo()) {
+        webDAVCubit.autoConnect().then((connected) {
+          if (!connected) {
+            webDAVLoginDialog(context, webDAVCubit);
+          }
+        });
+      } else {
+        webDAVLoginDialog(context, webDAVCubit);
+      }
+    });
     return Scaffold(
       appBar: AppBar(
         title: Text(
@@ -57,12 +56,21 @@ class WebDAVView extends HookWidget {
           case WebDAVFail:
             showToast(S.of(context).webDAVConnectFail);
             return const Center(child: CupertinoActivityIndicator());
-          // case WebDAVValue:
-          //   return _buildSpiders(
-          //     spidersLocalCubit,
-          //     netState.spiderScripts,
-          //     localState.spiderScripts,
-          //   );
+          case WebDAVValue:
+            if (localState.medias.isEmpty) {
+              return Center(
+                child: Text(S.of(context).pageStateEmpty),
+              );
+            } else {
+              return Center(
+                child: Text("temptelate"),
+              );
+            }
+            // return _buildSpiders(
+            //   spidersLocalCubit,
+            //   netState.spiderScripts,
+            //   localState.spiderScripts,
+            // );
           default:
             return const SizedBox();
         }

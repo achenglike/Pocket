@@ -6,15 +6,15 @@ import 'package:get_it/get_it.dart';
 import 'package:pocket/data/datasources/local/database_service.dart';
 import 'package:pocket/data/datasources/local/spider_service.dart';
 import 'package:pocket/data/datasources/local/task_service.dart';
-import 'package:pocket/data/datasources/local/webdav_service.dart';
+import 'package:pocket/data/datasources/remote/sync_cloud_service.dart';
 import 'package:pocket/data/repositories/spider_repository_impl.dart';
-import 'package:pocket/data/repositories/task_repository_impl.dart';
 import 'package:pocket/data/repositories/tag_repository_impl.dart';
-import 'package:pocket/data/repositories/webdav_repository_impl.dart';
-import 'package:pocket/domain/repositories/tag_repository.dart';
+import 'package:pocket/data/repositories/task_repository_impl.dart';
+import 'package:pocket/data/repositories/sync_cloud_repository_impl.dart';
 import 'package:pocket/domain/repositories/spider_repository.dart';
+import 'package:pocket/domain/repositories/tag_repository.dart';
 import 'package:pocket/domain/repositories/task_repository.dart';
-import 'package:pocket/domain/repositories/webdav_repository.dart';
+import 'package:pocket/domain/repositories/sync_cloud_repository.dart';
 import 'package:pocket/presentation/service/nsfw_service.dart';
 import 'package:pocket/utils/constants/strings.dart';
 
@@ -30,8 +30,7 @@ Future<void> initializeDependencies() async {
   );
 
   locator.registerSingleton<DatabaseService>(
-      DatabaseService(await DatabaseService.initDatabase())
-  );
+      DatabaseService(await DatabaseService.initDatabase()));
 
   locator.registerSingleton<TaskRepository>(
     TaskRepositoryImpl(locator<TaskService>(), locator<DatabaseService>()),
@@ -42,15 +41,17 @@ Future<void> initializeDependencies() async {
   );
 
   locator.registerSingleton<TagRepository>(
-    TagRepositoryImpl(locator<DatabaseService>(), locator<TaskService>(), locator<SpiderService>()),
+    TagRepositoryImpl(locator<DatabaseService>(), locator<TaskService>(),
+        locator<SpiderService>()),
   );
 
-  locator.registerSingleton<WebDAVService>(
-    WebDAVService(),
+  locator.registerSingleton<SyncCloudService>(
+    SyncCloudService(),
   );
 
-  locator.registerSingleton<WebDAVRepository>(
-      WebDAVRepositoryImpl(locator<WebDAVService>()),
+  locator.registerSingleton<SyncCloudRepository>(
+    SyncCloudRepositoryImpl(locator<SyncCloudService>(), locator<DatabaseService>(),
+        locator<TaskService>()),
   );
 
   locator.registerSingleton<NsfwService>(

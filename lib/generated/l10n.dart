@@ -520,10 +520,10 @@ class S {
     );
   }
 
-  /// `No Date`
+  /// `No Data`
   String get pageStateEmpty {
     return Intl.message(
-      'No Date',
+      'No Data',
       name: 'pageStateEmpty',
       desc: '',
       args: [],

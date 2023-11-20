@@ -15,8 +15,7 @@ Save your favorite content to Pocket.
 
 ## Roadmap
 
-* failed task reset to url task base on time, as some platform media has expired time.
-* webdev
+* webdev login loading
 
 If you'd like to propose a feature, submit a feature request [here](https://github.com/AGMAIL/Pocket/issues/new?assignees=&labels=&template=feature_request.yaml&title=%5BFR%5D+) <br/>
 If you'd like to report a bug, submit a bug report [here](https://github.com/AGMAIL/Pocket/issues/new?assignees=&labels=&template=bug_report.yaml&title=%5BBug%5D+)

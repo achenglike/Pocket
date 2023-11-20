@@ -58,7 +58,7 @@ class MessageLookup extends MessageLookupByLibrary {
             MessageLookupByLibrary.simpleMessage("No pending task"),
         "pagePageStateFail":
             MessageLookupByLibrary.simpleMessage("Pending Task Fail"),
-        "pageStateEmpty": MessageLookupByLibrary.simpleMessage("No Date"),
+        "pageStateEmpty": MessageLookupByLibrary.simpleMessage("No Data"),
         "spiderInputHint": MessageLookupByLibrary.simpleMessage("input url"),
         "spiderStoreUrl":
             MessageLookupByLibrary.simpleMessage("Set spider store url"),

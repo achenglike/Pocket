@@ -46,7 +46,7 @@
   "taskStateFail": "Failed Task",
   "urlStatePending": "Pending Url",
   "urlStateFail": "Failed Url",
-  "pageStateEmpty": "No Date",
+  "pageStateEmpty": "No Data",
   "webDAVSetTitle": "WebDAV Setting",
   "webDAVUrl": "Url address",
   "webDAVUsername": "username",

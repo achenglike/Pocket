@@ -1,0 +1,80 @@
+// Copyright (c) 2023, Cage. https://github.com/AGMAIL
+// for details. All rights reserved. Use of this source code is governed by a
+// AGPL-3.0 license that can be found in the LICENSE file.
+
+import 'dart:async';
+
+import 'package:pocket/data/datasources/local/database_service.dart';
+import 'package:pocket/data/datasources/remote/cloud/models/cloud_models.dart';
+import 'package:pocket/data/datasources/remote/sync_cloud_service.dart';
+import 'package:pocket/domain/models/cloud_sync_model.dart';
+import 'package:pocket/domain/repositories/sync_cloud_repository.dart';
+
+import '../datasources/local/task_service.dart';
+
+class SyncCloudRepositoryImpl extends SyncCloudRepository {
+  final SyncCloudService _syncCloudService;
+  final DatabaseService _databaseService;
+  final TaskService _taskService;
+
+  final StreamController<List<SyncMedia>> _syncMedia = StreamController();
+
+  SyncCloudRepositoryImpl(
+      this._syncCloudService, this._databaseService, this._taskService) {
+    _syncCloudService.couldMedias.listen((event) async {
+      var syncStates = event.item1;
+      var descList = event.item2;
+      var merged = await _mergeLocalCloud(syncStates, descList);
+      _syncMedia.add(merged);
+    });
+  }
+
+  @override
+  Future<void> connect(String url, String user, String password) {
+    return _syncCloudService.connect(url, user, password);
+  }
+
+  @override
+  Future<void> disconnect() {
+    return _syncCloudService.disconnect();
+  }
+
+  @override
+  Stream<List<SyncMedia>> syncMedias() {
+    return _syncMedia.stream;
+  }
+
+  Future<List<SyncMedia>> _mergeLocalCloud(
+      List<WebDAVSyncState> syncStates, List<MediaDesc> descList) async {
+    // get data from db
+    var localTaskIds =
+        (await _databaseService.getFinishTaskId()).whereType<String>().toList();
+    // merge cloud, local and state
+    Map<String, SyncMedia> mediaMap = {};
+    for (var desc in descList) {
+      mediaMap[desc.id] = SyncMedia(
+          desc.id, desc.title, desc.cover, desc.createTime, syncStateCloud);
+    }
+
+    // query unset task
+    var queryTaskIds =
+        localTaskIds.where((taskId) => !mediaMap.containsKey(taskId)).toList();
+    var localTasks = await _taskService.tasksByIds(queryTaskIds);
+    for (var task in localTasks) {
+      mediaMap.putIfAbsent(
+          task.id,
+          () => SyncMedia(task.id, task.title, task.cover?.url, task.createTime,
+              syncStateCloud));
+    }
+
+    // merge sync state
+    for (var syncState in syncStates) {
+      mediaMap[syncState.mediaId]?.state = syncState.syncMediaState;
+    }
+
+    var merged = mediaMap.values.toList();
+    merged.sort((a, b) => b.createTime.compareTo(a.createTime));
+    return merged;
+  }
+
+}
