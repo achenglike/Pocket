@@ -40,6 +40,7 @@ import 'package:pocket/presentation/cubits/tasks/url_parsing_cubit.dart';
 import 'package:pocket/presentation/cubits/tool/log_cubit.dart';
 import 'package:pocket/presentation/cubits/url/pre_url_cubit.dart';
 import 'package:pocket/presentation/cubits/setting/version_cubit.dart';
+import 'package:pocket/presentation/cubits/webdav/sync_pending_cubit.dart';
 import 'package:pocket/presentation/cubits/webdav/webdav_cubit.dart';
 import 'package:pocket/utils/constants/color.dart';
 
@@ -149,6 +150,11 @@ class MyApp extends StatelessWidget {
         ),
         BlocProvider(
           create: (context) => WebDAVCubit(
+            locator<SyncCloudRepository>(),
+          ),
+        ),
+        BlocProvider(
+          create: (context) => SyncPendingCubit(
             locator<SyncCloudRepository>(),
           ),
         ),

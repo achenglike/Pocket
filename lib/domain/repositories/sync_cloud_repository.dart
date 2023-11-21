@@ -18,4 +18,6 @@ abstract class SyncCloudRepository {
   Future<void> removeCloud(SyncMedia media);
 
   Future<void> downFromCloud(SyncMedia media);
+
+  Stream<List<String>> synchronizingPending();
 }

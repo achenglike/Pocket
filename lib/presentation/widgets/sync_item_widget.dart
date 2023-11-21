@@ -5,12 +5,14 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:pocket/domain/models/cloud_sync_model.dart';
 import 'package:pocket/generated/l10n.dart';
-import 'package:pocket/utils/logger.dart';
+import 'package:pocket/presentation/cubits/webdav/sync_pending_cubit.dart';
 import 'package:pocket/utils/string.dart';
+import 'package:shimmer/shimmer.dart';
 
 class SyncItemWidget extends HookWidget {
   final SyncMedia media;
@@ -28,65 +30,86 @@ class SyncItemWidget extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      shadowColor: Colors.transparent,
-      child: ClipRect(
-        child: Slidable(
-          key: UniqueKey(),
-          endActionPane: ActionPane(
-            motion: const ScrollMotion(),
-            children: [
-              if (media.state == syncStateSync) ...[
-                _buildRemoteDeleteAction(context),
-              ] else if (media.state == syncStateCloud) ...[
-                _buildDownloadAction(context),
-                _buildRemoteDeleteAction(context),
-              ] else if (media.state == syncStateLocal) ...[
-                _buildUploadAction(context),
-              ]
-            ],
-          ),
-          child: Container(
-            height: 88,
-            padding: const EdgeInsetsDirectional.only(
-                start: 8, top: 8, end: 24, bottom: 8),
-            child: Stack(
+    return BlocBuilder<SyncPendingCubit, SyncPendingState>(
+        builder: (_, pendingState) {
+      var pending = pendingState is SyncPendingValue &&
+          pendingState.pending.indexOf(media.mediaId) > 0;
+      var processing = pendingState is SyncPendingValue &&
+          pendingState.pending.indexOf(media.mediaId) == 0;
+      return Card(
+        shadowColor: Colors.transparent,
+        child: ClipRect(
+          child: Slidable(
+            key: UniqueKey(),
+            endActionPane: ActionPane(
+              motion: const ScrollMotion(),
               children: [
-                Row(
-                  children: [
-                    if (media.mediaCover?.isNotEmpty ?? false)
-                      _buildImage(context),
-                    Expanded(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            media.mediaName,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context).textTheme.bodyLarge,
-                          ),
-                          Text(
-                            fmtTime(media.createTime),
-                            style: Theme.of(context).textTheme.bodyMedium,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                Positioned(
-                  top: 0,
-                  right: 0,
-                  child: _stateIcon(media.state),
-                ),
+                if (pending || processing)
+                  ...[]
+                else if (media.state == syncStateSync) ...[
+                  _buildRemoteDeleteAction(context),
+                ] else if (media.state == syncStateCloud) ...[
+                  _buildDownloadAction(context),
+                  _buildRemoteDeleteAction(context),
+                ] else if (media.state == syncStateLocal) ...[
+                  _buildUploadAction(context),
+                ]
               ],
+            ),
+            child: Container(
+              height: 88,
+              padding: const EdgeInsetsDirectional.only(
+                  start: 8, top: 8, end: 24, bottom: 8),
+              child: Stack(
+                children: [
+                  Row(
+                    children: [
+                      if (media.mediaCover?.isNotEmpty ?? false)
+                        _buildImage(context),
+                      Expanded(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              media.mediaName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.bodyLarge,
+                            ),
+                            Text(
+                              fmtTime(media.createTime),
+                              style: Theme.of(context).textTheme.bodyMedium,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  Positioned(
+                    top: 0,
+                    right: 0,
+                    child: processing
+                        ? Shimmer.fromColors(
+                            baseColor: Colors.grey,
+                            highlightColor: Colors.black,
+                            child: _stateIcon(media.state),
+                          )
+                        : (pending
+                            ? Shimmer.fromColors(
+                                baseColor: Colors.grey,
+                                highlightColor: Colors.grey,
+                                child: _stateIcon(media.state),
+                              )
+                            : _stateIcon(media.state)),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
-      ),
-    );
+      );
+    });
   }
 
   SlidableAction _buildRemoteDeleteAction(BuildContext context) {

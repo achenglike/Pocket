@@ -22,8 +22,9 @@ import 'cloud/models/cloud_models.dart';
 typedef SynchronizingResultCall = void Function(WebDAVSynchronizingPending synchronizing);
 
 class SyncCloudService {
+  final StreamController<List<String>> _synchronizingPending = StreamController();
+  Stream<List<String>> get synchronizingPending => _synchronizingPending.stream;
   final StreamController<List<MediaDesc>> _couldMedias = StreamController();
-
   Stream<List<MediaDesc>> get couldMedias => _couldMedias.stream;
 
   final String _remoteWebDAVDir = "/_pocketPrivate";
@@ -43,6 +44,7 @@ class SyncCloudService {
 
   Future<void> _startProcessing() async {
     while (true) {
+      _synchronizingPending.add(_synchronizingMedias.map((e) => e.mediaId).toList());
       if (_synchronizingMedias.isNotEmpty) {
         var syncNode = _synchronizingMedias.first;
         logger.d("sync media:${syncNode.toJson()}");
@@ -55,6 +57,7 @@ class SyncCloudService {
         await _writeSyncSet();
         synchronizingResultCall?.call(syncNode);
         _loadWebDAVDir();
+        _synchronizingPending.add(_synchronizingMedias.map((e) => e.mediaId).toList());
       } else {
         _syncCompleter = Completer();
         await _syncCompleter?.future;
@@ -249,7 +252,7 @@ class SyncCloudService {
     }));
   }
 
-  Future<void> _synchronizingPending(MediaDesc mediaDesc,
+  Future<void> _addSynchronizingPending(MediaDesc mediaDesc,
       Directory taskDirectory, int operation) async {
     var sync =
     _synchronizingMedias.firstWhereOrNull((e) => e.mediaId == mediaDesc.id);
@@ -257,6 +260,7 @@ class SyncCloudService {
       _synchronizingMedias.add(WebDAVSynchronizingPending(
           mediaDesc.id, operation, taskDirectory.path, mediaDesc));
       await _writeSyncSet();
+      _synchronizingPending.add(_synchronizingMedias.map((e) => e.mediaId).toList());
       if (_syncCompleter != null && !_syncCompleter!.isCompleted) {
         _syncCompleter?.complete();
       }
@@ -264,13 +268,13 @@ class SyncCloudService {
   }
 
   Future<void> syncToCloud(MediaDesc mediaDesc, Directory taskDirectory) async {
-    return _synchronizingPending(
+    return _addSynchronizingPending(
         mediaDesc, taskDirectory, webDAVSynchronizingUpload);
   }
 
   Future<void> downFromCloud(MediaDesc mediaDesc,
       Directory taskDirectory) async {
-    return _synchronizingPending(
+    return _addSynchronizingPending(
         mediaDesc, taskDirectory, webDAVSynchronizingDownload);
   }
 

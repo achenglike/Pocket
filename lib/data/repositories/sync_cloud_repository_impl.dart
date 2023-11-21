@@ -6,6 +6,7 @@ import 'dart:async';
 
 import 'package:pocket/data/datasources/local/database/convert/bean_convert.dart';
 import 'package:pocket/data/datasources/local/database_service.dart';
+import 'package:pocket/data/datasources/local/task_service.dart';
 import 'package:pocket/data/datasources/remote/cloud/models/cloud_models.dart';
 import 'package:pocket/data/datasources/remote/sync_cloud_service.dart';
 import 'package:pocket/domain/models/cloud_sync_model.dart';
@@ -13,7 +14,6 @@ import 'package:pocket/domain/models/task_model.dart';
 import 'package:pocket/domain/repositories/sync_cloud_repository.dart';
 import 'package:pocket/utils/logger.dart';
 
-import '../datasources/local/task_service.dart';
 
 class SyncCloudRepositoryImpl extends SyncCloudRepository {
   final SyncCloudService _syncCloudService;
@@ -80,6 +80,12 @@ class SyncCloudRepositoryImpl extends SyncCloudRepository {
   @override
   Future<void> removeCloud(SyncMedia media) {
     return _syncCloudService.removeCloud(media);
+  }
+
+
+  @override
+  Stream<List<String>> synchronizingPending() {
+    return _syncCloudService.synchronizingPending;
   }
 
   Future<List<SyncMedia>> _mergeLocalCloud(List<MediaDesc> descList) async {
