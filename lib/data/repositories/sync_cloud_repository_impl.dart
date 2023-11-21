@@ -25,7 +25,6 @@ class SyncCloudRepositoryImpl extends SyncCloudRepository {
   SyncCloudRepositoryImpl(
       this._syncCloudService, this._databaseService, this._taskService) {
     _syncCloudService.couldMedias.listen((event) async {
-      logger.d("receive SyncCloudService event:${event.toString()}");
       // merge cloud, local and state
       var descList = event;
       var merged = await _mergeLocalCloud(descList);
