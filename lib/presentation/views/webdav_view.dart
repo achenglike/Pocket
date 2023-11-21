@@ -19,7 +19,6 @@ class WebDAVView extends HookWidget {
   @override
   Widget build(BuildContext context) {
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
-      logger.d("webdav view build called network");
       var webDAVCubit = BlocProvider.of<WebDAVCubit>(context);
       if (WebDAVHelper.isStoredUserInfo()) {
         webDAVCubit.autoConnect().then((connected) {
@@ -71,6 +70,7 @@ class WebDAVView extends HookWidget {
                   return SyncItemWidget(
                     media: medias[index],
                     onUpload: (media) => BlocProvider.of<WebDAVCubit>(context).syncToCloud(media),
+                    onRemoteDelete: (media) => BlocProvider.of<WebDAVCubit>(context).removeCloud(media),
                   );
                 },
               );

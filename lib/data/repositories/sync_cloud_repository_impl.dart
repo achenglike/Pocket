@@ -10,6 +10,7 @@ import 'package:pocket/data/datasources/remote/sync_cloud_service.dart';
 import 'package:pocket/domain/models/cloud_sync_model.dart';
 import 'package:pocket/domain/models/task_model.dart';
 import 'package:pocket/domain/repositories/sync_cloud_repository.dart';
+import 'package:pocket/utils/logger.dart';
 
 import '../datasources/local/task_service.dart';
 
@@ -23,6 +24,7 @@ class SyncCloudRepositoryImpl extends SyncCloudRepository {
   SyncCloudRepositoryImpl(
       this._syncCloudService, this._databaseService, this._taskService) {
     _syncCloudService.couldMedias.listen((event) async {
+      logger.d("receive SyncCloudService event:${event.toString()}");
       // merge cloud, local and state
       var descList = event;
       var merged = await _mergeLocalCloud(descList);
@@ -53,7 +55,13 @@ class SyncCloudRepositoryImpl extends SyncCloudRepository {
       cover = cover.substring(cover.lastIndexOf('/') + 1);
     }
     var mediaDesc = MediaDesc(task.id, task.title, cover, task.createTime);
-    _syncCloudService.syncToCloud(mediaDesc, _taskService.taskDirectory(task.id));
+    return _syncCloudService.syncToCloud(
+        mediaDesc, _taskService.taskDirectory(task.id));
+  }
+
+  @override
+  Future<void> removeCloud(SyncMedia media) {
+    return _syncCloudService.removeCloud(media);
   }
 
   Future<List<SyncMedia>> _mergeLocalCloud(List<MediaDesc> descList) async {

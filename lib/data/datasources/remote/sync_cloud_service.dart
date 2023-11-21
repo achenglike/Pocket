@@ -11,6 +11,7 @@ import 'dart:typed_data';
 import 'package:archive/archive_io.dart';
 import 'package:flutter_js/quickjs/ffi.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:pocket/domain/models/cloud_sync_model.dart';
 import 'package:pocket/utils/logger.dart';
 import 'package:pocket/utils/string.dart';
 import 'package:tuple/tuple.dart';
@@ -74,24 +75,21 @@ class SyncCloudService {
     // upload to cloud
     if (_clientNow.item2 != null && _clientNow.item3 != null) {
       var client = _clientNow.item2!;
-      await client.writeFromFile(targetFile,
-          "$_remoteWebDAVDir${Platform.pathSeparator}$fileName");
+      await client.writeFromFile(
+          targetFile, "$_remoteWebDAVDir${Platform.pathSeparator}$fileName");
       io.File(targetFile).deleteSync();
       var mediaDesc = syncNode.mediaDesc;
       // write desc
       var descFile =
           "$_remoteWebDAVDir${Platform.pathSeparator}${mediaDesc.id}.$_mediaDescExt";
-      await client.write(
-          descFile,
-          Uint8List.fromList(
-              utf8.encode(jsonEncode(mediaDesc.toJson()))));
+      await client.write(descFile,
+          Uint8List.fromList(utf8.encode(jsonEncode(mediaDesc.toJson()))));
       // write cover
       var cover = mediaDesc.cover;
       if (cover != null) {
-        var localCover =
-            syncNode.terminalPath + Platform.pathSeparator + cover;
-        await client.writeFromFile(localCover,
-            "$_remoteWebDAVDir${Platform.pathSeparator}$cover");
+        var localCover = syncNode.terminalPath + Platform.pathSeparator + cover;
+        await client.writeFromFile(
+            localCover, "$_remoteWebDAVDir${Platform.pathSeparator}$cover");
       }
     } else {
       throw Exception("webdav client not ready");
@@ -104,7 +102,7 @@ class SyncCloudService {
     await client.mkdir(_remoteWebDAVDir);
     var key = calculateMD5("$url$user");
     if (_clientNow.item1 != key) {
-      _couldMedias.add([]);
+      // _couldMedias.add([]);
       var appDir = await getApplicationSupportDirectory();
       // create local cache for webdav description files
       var localCacheFolder = io.Directory(appDir.path +
@@ -148,6 +146,17 @@ class SyncCloudService {
 
   Future<void> _syncDesc2Local(List<File> webDAVFiles,
       io.Directory localCacheFolder, Client client) async {
+    // remove cloud not existed old files
+    for (var file in localCacheFolder.listSync()) {
+      if (file is io.File) {
+
+        if (!webDAVFiles.any((element) => element.name == uriGetFileName(file.path))) {
+          logger.e("deleted file:${file.path}");
+          file.deleteSync();
+        }
+      }
+    }
+    // sync desc files
     for (var webDAVFile in webDAVFiles) {
       if (isImageName(webDAVFile.name ?? "") || _isDescFile(webDAVFile.name)) {
         var localFilePath =
@@ -160,6 +169,7 @@ class SyncCloudService {
         }
       }
     }
+
   }
 
   bool _isDescFile(String? fileName) {
@@ -208,7 +218,7 @@ class SyncCloudService {
       var desc = MediaDesc.fromJson(jsonDecode(value));
       if (desc.cover?.isNotEmpty == true) {
         desc.cover =
-            localCacheFolder.path + io.Platform.pathSeparator + desc.cover!;
+            localCacheFolder.path + desc.cover!;
       }
       return desc;
     }));
@@ -224,6 +234,22 @@ class SyncCloudService {
       if (_syncCompleter != null && !_syncCompleter!.isCompleted) {
         _syncCompleter?.complete();
       }
+    }
+  }
+
+  Future<void> removeCloud(SyncMedia media) async {
+    // zip,cover,desc
+    if (_clientNow.item2 != null && _clientNow.item3 != null) {
+      var client = _clientNow.item2!;
+      if (media.mediaCover?.isNotEmpty ?? false) {
+        await client.remove(
+            "$_remoteWebDAVDir${Platform.pathSeparator}${uriGetFileName(media.mediaCover ?? "")}");
+      }
+      await client.remove(
+          "$_remoteWebDAVDir${Platform.pathSeparator}${media.mediaId}.$_zipMediaExt");
+      await client.remove(
+          "$_remoteWebDAVDir${Platform.pathSeparator}${media.mediaId}.$_mediaDescExt");
+      _loadWebDAVDir();
     }
   }
 }

@@ -55,3 +55,8 @@ int fastHash(String string) {
 
   return hash;
 }
+
+String uriGetFileName(String url) {
+  var uri = Uri.parse(url);
+  return uri.pathSegments.last;
+}

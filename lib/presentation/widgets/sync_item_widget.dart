@@ -14,7 +14,6 @@ import 'package:pocket/utils/string.dart';
 
 class SyncItemWidget extends HookWidget {
   final SyncMedia media;
-  final Future<void> Function(SyncMedia media)? onLocalDelete;
   final Future<void> Function(SyncMedia media)? onRemoteDelete;
   final Future<void> Function(SyncMedia media)? onDownload;
   final Future<void> Function(SyncMedia media)? onUpload;
@@ -22,7 +21,6 @@ class SyncItemWidget extends HookWidget {
   const SyncItemWidget(
       {Key? key,
       required this.media,
-      this.onLocalDelete,
       this.onRemoteDelete,
       this.onDownload,
       this.onUpload})
@@ -39,13 +37,11 @@ class SyncItemWidget extends HookWidget {
             motion: const ScrollMotion(),
             children: [
               if (media.state == syncStateSync) ...[
-                _buildLocalDeleteAction(context),
                 _buildRemoteDeleteAction(context),
               ] else if (media.state == syncStateCloud) ...[
                 _buildDownloadAction(context),
                 _buildRemoteDeleteAction(context),
               ] else if (media.state == syncStateLocal) ...[
-                _buildLocalDeleteAction(context),
                 _buildUploadAction(context),
               ]
             ],
@@ -124,16 +120,6 @@ class SyncItemWidget extends HookWidget {
       label: S.of(context).menuUpload,
       borderRadius: const BorderRadius.only(
           topRight: Radius.circular(8), bottomRight: Radius.circular(8)),
-    );
-  }
-
-  SlidableAction _buildLocalDeleteAction(BuildContext context) {
-    return SlidableAction(
-      onPressed: (context) => onLocalDelete?.call(media),
-      backgroundColor: Theme.of(context).colorScheme.error,
-      foregroundColor: Theme.of(context).colorScheme.onError,
-      icon: Icons.delete,
-      label: S.of(context).menuDeleteLocal,
     );
   }
 
