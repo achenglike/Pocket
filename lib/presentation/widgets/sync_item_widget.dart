@@ -132,12 +132,12 @@ class SyncItemWidget extends HookWidget {
         );
       case syncStateLocal:
         return const Icon(
-          Icons.cloud_off,
+          Icons.cloud_upload,
           color: Colors.red,
         );
       case syncStateCloud:
         return const Icon(
-          Icons.cloud_upload,
+          Icons.cloud_download,
           color: Colors.blue,
         );
       default:

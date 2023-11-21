@@ -32,7 +32,10 @@ class MediaDesc with EquatableMixin {
       };
 }
 
-class WebDAVSynchronizingState with EquatableMixin {
+const int webDAVSynchronizingUpload = 1;
+const int webDAVSynchronizingDownload = 2;
+
+class WebDAVSynchronizingPending with EquatableMixin {
   String mediaId;
 
   // 1: need upload sync 2:need download sync
@@ -43,15 +46,15 @@ class WebDAVSynchronizingState with EquatableMixin {
 
   MediaDesc mediaDesc;
 
-  WebDAVSynchronizingState(
+  WebDAVSynchronizingPending(
       this.mediaId, this.syncSet, this.terminalPath, this.mediaDesc);
 
   @override
   List<Object?> get props => [mediaId, syncSet];
 
-  static WebDAVSynchronizingState fromJson(String content) {
+  static WebDAVSynchronizingPending fromJson(String content) {
     var map = jsonDecode(content);
-    return WebDAVSynchronizingState(map["mediaId"], map["syncSet"],
+    return WebDAVSynchronizingPending(map["mediaId"], map["syncSet"],
         map["terminalPath"], MediaDesc.fromJson(map["mediaDesc"]));
   }
 

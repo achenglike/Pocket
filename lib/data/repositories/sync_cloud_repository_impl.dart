@@ -4,6 +4,7 @@
 
 import 'dart:async';
 
+import 'package:pocket/data/datasources/local/database/convert/bean_convert.dart';
 import 'package:pocket/data/datasources/local/database_service.dart';
 import 'package:pocket/data/datasources/remote/cloud/models/cloud_models.dart';
 import 'package:pocket/data/datasources/remote/sync_cloud_service.dart';
@@ -30,6 +31,15 @@ class SyncCloudRepositoryImpl extends SyncCloudRepository {
       var merged = await _mergeLocalCloud(descList);
       _syncMedia.add(merged);
     });
+
+    _syncCloudService.synchronizingResultCall = (synchronizing) async {
+      if (synchronizing.syncSet == webDAVSynchronizingDownload) {
+        // convert json file to Task
+        Task task = await _taskService.readTaskDir(synchronizing.terminalPath);
+        // update Task to db
+        await _databaseService.updateTask(task.toTaskBean());
+      }
+    };
   }
 
   @override
@@ -57,6 +67,14 @@ class SyncCloudRepositoryImpl extends SyncCloudRepository {
     var mediaDesc = MediaDesc(task.id, task.title, cover, task.createTime);
     return _syncCloudService.syncToCloud(
         mediaDesc, _taskService.taskDirectory(task.id));
+  }
+
+  @override
+  Future<void> downFromCloud(SyncMedia media) {
+    var mediaDesc = MediaDesc(
+        media.mediaId, media.mediaName, media.mediaCover, media.createTime);
+    return _syncCloudService.downFromCloud(
+        mediaDesc, _taskService.taskDirectory(media.mediaId));
   }
 
   @override

@@ -39,6 +39,10 @@ class WebDAVCubit extends Cubit<WebDAVState> {
   Future<void> removeCloud(SyncMedia media) {
     return _webDAVRepository.removeCloud(media);
   }
+
+  Future<void> downFromCloud(SyncMedia media) {
+    return _webDAVRepository.downFromCloud(media);
+  }
 }
 
 class WebDAVHelper {

@@ -16,4 +16,6 @@ abstract class SyncCloudRepository {
   Future<void> syncToCloud(SyncMedia media);
 
   Future<void> removeCloud(SyncMedia media);
+
+  Future<void> downFromCloud(SyncMedia media);
 }

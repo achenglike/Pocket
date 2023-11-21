@@ -17,6 +17,10 @@ class TaskService {
     return TaskEngine().readTask(id);
   }
 
+  Future<Task> readTaskDir(String dir) async {
+    return TaskEngine().readTaskDir(dir);
+  }
+
   StreamController<DownNow?> downNow() {
     return TaskEngine().progressNow;
   }

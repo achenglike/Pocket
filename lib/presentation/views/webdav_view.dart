@@ -71,6 +71,7 @@ class WebDAVView extends HookWidget {
                     media: medias[index],
                     onUpload: (media) => BlocProvider.of<WebDAVCubit>(context).syncToCloud(media),
                     onRemoteDelete: (media) => BlocProvider.of<WebDAVCubit>(context).removeCloud(media),
+                    onDownload: (media) => BlocProvider.of<WebDAVCubit>(context).downFromCloud(media),
                   );
                 },
               );

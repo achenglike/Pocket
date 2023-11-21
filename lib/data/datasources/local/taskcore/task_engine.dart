@@ -170,6 +170,14 @@ class TaskEngine {
     return tasks;
   }
 
+  Future<Task> readTaskDir(String dir) async {
+    var task = await _readTaskConfig(dir);
+    if (task == null) {
+      throw LocalTaskNoFoundException(dir, message: "read task from $dir fail");
+    }
+    return task;
+  }
+
   Future<Task> readTask(String taskId) async {
     var dir = _localFolder(taskId);
     var task = await _readTaskConfig(dir.path);
