@@ -40,12 +40,28 @@ class WebDAVCubit extends Cubit<WebDAVState> {
     return _webDAVRepository.syncToCloud(media);
   }
 
+  Future<void> syncAllToCloud() {
+    // find all local only call syncToCloud
+    var localOnly =
+        state.medias.where((element) => element.state == syncStateLocal);
+    return Future.wait(
+        localOnly.map((element) => _webDAVRepository.syncToCloud(element)));
+  }
+
   Future<void> removeCloud(SyncMedia media) {
     return _webDAVRepository.removeCloud(media);
   }
 
   Future<void> downFromCloud(SyncMedia media) {
     return _webDAVRepository.downFromCloud(media);
+  }
+
+  Future<void> downAllFromCloud() {
+    // find all cloud only call downFromCloud
+    var localOnly =
+        state.medias.where((element) => element.state == syncStateCloud);
+    return Future.wait(
+        localOnly.map((element) => _webDAVRepository.downFromCloud(element)));
   }
 }
 

@@ -5,7 +5,7 @@
 part of 'webdav_cubit.dart';
 
 abstract class WebDAVState extends Equatable {
-  final List medias;
+  final List<SyncMedia> medias;
   final Exception? error;
 
   const WebDAVState({this.medias = const [], this.error});

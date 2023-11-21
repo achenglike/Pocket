@@ -36,17 +36,18 @@ class WebDAVView extends HookWidget {
           S.of(context).titleWebDAV,
         ),
         actions: [
-          // IconButton(
-          //   icon: const Icon(Ionicons.settings_outline),
-          //   onPressed: () async {
-          //     var nowUrl = await spidersNetCubit.getSpiderSource();
-          //     var url = await _spiderSourceSet(context, nowUrl);
-          //     if (url != null) {
-          //       await spidersNetCubit.updateSpiderSource(url);
-          //       await spidersNetCubit.fetch();
-          //     }
-          //   },
-          // ),
+          IconButton(
+            icon: const Icon(Icons.cloud_upload),
+            onPressed: () async {
+              BlocProvider.of<WebDAVCubit>(context).syncAllToCloud();
+            },
+          ),
+          IconButton(
+            icon: const Icon(Icons.cloud_download),
+            onPressed: () async {
+              BlocProvider.of<WebDAVCubit>(context).downAllFromCloud();
+            },
+          ),
         ],
       ),
       body: BlocBuilder<WebDAVCubit, WebDAVState>(builder: (_, localState) {
@@ -69,9 +70,13 @@ class WebDAVView extends HookWidget {
                 itemBuilder: (_, index) {
                   return SyncItemWidget(
                     media: medias[index],
-                    onUpload: (media) => BlocProvider.of<WebDAVCubit>(context).syncToCloud(media),
-                    onRemoteDelete: (media) => BlocProvider.of<WebDAVCubit>(context).removeCloud(media),
-                    onDownload: (media) => BlocProvider.of<WebDAVCubit>(context).downFromCloud(media),
+                    onUpload: (media) => BlocProvider.of<WebDAVCubit>(context)
+                        .syncToCloud(media),
+                    onRemoteDelete: (media) =>
+                        BlocProvider.of<WebDAVCubit>(context)
+                            .removeCloud(media),
+                    onDownload: (media) => BlocProvider.of<WebDAVCubit>(context)
+                        .downFromCloud(media),
                   );
                 },
               );
