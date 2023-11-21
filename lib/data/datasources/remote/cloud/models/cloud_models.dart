@@ -34,6 +34,7 @@ class MediaDesc with EquatableMixin {
 
 const int webDAVSynchronizingUpload = 1;
 const int webDAVSynchronizingDownload = 2;
+const int webDAVSynchronizingRemoveCloud = 3;
 
 class WebDAVSynchronizingPending with EquatableMixin {
   String mediaId;

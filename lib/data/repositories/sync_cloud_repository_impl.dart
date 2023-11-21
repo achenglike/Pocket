@@ -78,7 +78,8 @@ class SyncCloudRepositoryImpl extends SyncCloudRepository {
 
   @override
   Future<void> removeCloud(SyncMedia media) {
-    return _syncCloudService.removeCloud(media);
+    return _syncCloudService.removeCloud(MediaDesc(
+        media.mediaId, media.mediaName, media.mediaCover, media.createTime));
   }
 
 
