@@ -2,6 +2,9 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // AGPL-3.0 license that can be found in the LICENSE file.
 
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:bloc/bloc.dart';
 import 'package:encrypt/encrypt.dart';
 import 'package:equatable/equatable.dart';
@@ -77,15 +80,18 @@ class WebDAVHelper {
   static const String _webDAVPassword = "_webdav_password";
   static const String _webDAVAutoConnect = "_webdav_auto_connect";
 
-  static final _iv = IV.fromLength(16);
+  static final _iv = IV.fromSecureRandom(16);
   static final _encrypter = Encrypter(AES(Key.fromUtf8('ypeHy4gqdh63QhES')));
 
   static Future<void> saveUserinfo(
       String url, String user, String password) async {
     await GetStorage().write(_webDAVUrl, url);
     await GetStorage().write(_webDAVUser, user);
+
+    final encrypted = _encrypter.encrypt(password, iv: _iv);
     await GetStorage()
-        .write(_webDAVPassword, _encrypter.encrypt(password, iv: _iv).base64);
+        .write(_webDAVPassword, base64.encode(_iv.bytes) + encrypted.base64);
+
     await GetStorage().write(_webDAVAutoConnect, true);
   }
 
@@ -115,7 +121,10 @@ class WebDAVHelper {
     var encrypted = GetStorage().read(_webDAVPassword);
     if (encrypted != null) {
       try {
-        return _encrypter.decrypt64(encrypted, iv: _iv);
+        final ivLength = base64.encode(_iv.bytes).length;
+        final extractedIV = IV(Uint8List.fromList(base64.decode(encrypted.substring(0, ivLength))));
+        final encryptedText = encrypted.substring(ivLength);
+        return _encrypter.decrypt64(encryptedText, iv: extractedIV);
       } catch (e) {
         logger.e(e);
         return '';
