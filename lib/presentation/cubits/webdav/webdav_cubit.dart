@@ -3,6 +3,7 @@
 // AGPL-3.0 license that can be found in the LICENSE file.
 
 import 'package:bloc/bloc.dart';
+import 'package:encrypt/encrypt.dart';
 import 'package:equatable/equatable.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:pocket/domain/models/cloud_sync_model.dart';
@@ -76,11 +77,15 @@ class WebDAVHelper {
   static const String _webDAVPassword = "_webdav_password";
   static const String _webDAVAutoConnect = "_webdav_auto_connect";
 
+  static final _iv = IV.fromLength(16);
+  static final _encrypter = Encrypter(AES(Key.fromUtf8('ypeHy4gqdh63QhES')));
+
   static Future<void> saveUserinfo(
       String url, String user, String password) async {
     await GetStorage().write(_webDAVUrl, url);
     await GetStorage().write(_webDAVUser, user);
-    await GetStorage().write(_webDAVPassword, password);
+    await GetStorage()
+        .write(_webDAVPassword, _encrypter.encrypt(password, iv: _iv).base64);
     await GetStorage().write(_webDAVAutoConnect, true);
   }
 
@@ -107,6 +112,16 @@ class WebDAVHelper {
   }
 
   static String getPassword() {
-    return GetStorage().read(_webDAVPassword) ?? '';
+    var encrypted = GetStorage().read(_webDAVPassword);
+    if (encrypted != null) {
+      try {
+        return _encrypter.decrypt64(encrypted, iv: _iv);
+      } catch (e) {
+        logger.e(e);
+        return '';
+      }
+    } else {
+      return '';
+    }
   }
 }

@@ -131,6 +131,8 @@ dependencies:
   webdav_client: 1.2.1
   # archive MIT
   archive: 3.3.9
+  # encrypt BSD-3-Clause
+  encrypt: 5.0.3
 
   # Icons
   ionicons: 0.2.2
