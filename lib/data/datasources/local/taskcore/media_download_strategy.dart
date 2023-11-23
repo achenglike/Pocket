@@ -79,7 +79,7 @@ abstract class MediaDownloadStrategy {
           if (e is DioError && e.type == DioErrorType.cancel) {
             rethrow;
           } else if (retryCount < maxRetries) {
-            await Future.delayed(const Duration(seconds: 2)); // 5秒后重试
+            await Future.delayed(const Duration(seconds: 2));
           } else {
             rethrow;
           }

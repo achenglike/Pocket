@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:pocket/generated/l10n.dart';
 import 'package:pocket/presentation/cubits/webdav/webdav_cubit.dart';
+import 'package:pocket/presentation/widgets/custom_widget.dart';
 import 'package:pocket/utils/logger.dart';
 import 'package:tuple/tuple.dart';
 
@@ -15,12 +16,16 @@ Future<bool?> webDAVLoginDialog(BuildContext context, WebDAVCubit webDAVCubit) {
       TextEditingController(text: WebDAVHelper.getUser());
   TextEditingController _passwordEditController =
       TextEditingController(text: WebDAVHelper.getPassword());
+  final _scrollController = ScrollController();
   return showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
       title: Text(S.of(context).webDAVSetTitle),
-      content: IntrinsicHeight(
-        child: Column(
+      content: Container(
+        width: double.maxFinite,
+        child: ListView(
+          controller: _scrollController,
+          shrinkWrap: true,
           children: [
             TextField(
               controller: _urlEditController,
@@ -29,6 +34,9 @@ Future<bool?> webDAVLoginDialog(BuildContext context, WebDAVCubit webDAVCubit) {
                   helperStyle: const TextStyle(overflow: TextOverflow.visible),
                   filled: true,
                   border: const UnderlineInputBorder()),
+              onEditingComplete: () {
+                FocusScope.of(context).nextFocus();
+              },
             ),
             Padding(
               padding: const EdgeInsets.only(top: 12, bottom: 12),
@@ -40,15 +48,29 @@ Future<bool?> webDAVLoginDialog(BuildContext context, WebDAVCubit webDAVCubit) {
                         const TextStyle(overflow: TextOverflow.visible),
                     filled: true,
                     border: const UnderlineInputBorder()),
+                onEditingComplete: () {
+                  FocusScope.of(context).nextFocus();
+                },
               ),
             ),
             TextField(
               controller: _passwordEditController,
+              obscureText: true,
               decoration: InputDecoration(
                   hintText: S.of(context).webDAVPassword,
                   helperStyle: const TextStyle(overflow: TextOverflow.visible),
                   filled: true,
                   border: const UnderlineInputBorder()),
+              onTap: () {
+                // listview scroll to bottom
+                Future.delayed(const Duration(milliseconds: 500), () {
+                  _scrollController.animateTo(
+                    _scrollController.position.maxScrollExtent,
+                    duration: const Duration(milliseconds: 200),
+                    curve: Curves.easeInOut,
+                  );
+                });
+              },
             )
           ],
         ),
@@ -58,7 +80,7 @@ Future<bool?> webDAVLoginDialog(BuildContext context, WebDAVCubit webDAVCubit) {
           child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        FilledButton(
+        FilledLoadingButton(
           child: Text(MaterialLocalizations.of(context).okButtonLabel),
           onPressed: () async {
             var value = _urlEditController.text;

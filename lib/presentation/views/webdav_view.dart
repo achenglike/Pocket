@@ -20,7 +20,7 @@ class WebDAVView extends HookWidget {
   Widget build(BuildContext context) {
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
       var webDAVCubit = BlocProvider.of<WebDAVCubit>(context);
-      if (WebDAVHelper.isStoredUserInfo()) {
+      if (WebDAVHelper.isStoredUserInfo() && WebDAVHelper.isAutoConnect()) {
         webDAVCubit.autoConnect().then((connected) {
           if (!connected) {
             webDAVLoginDialog(context, webDAVCubit);
@@ -46,6 +46,12 @@ class WebDAVView extends HookWidget {
             icon: const Icon(Icons.cloud_download),
             onPressed: () async {
               BlocProvider.of<WebDAVCubit>(context).downAllFromCloud();
+            },
+          ),
+          IconButton(
+            icon: const Icon(Icons.logout),
+            onPressed: () async {
+              BlocProvider.of<WebDAVCubit>(context).logoutWebDav().then((value) => Navigator.of(context).pop());
             },
           ),
         ],

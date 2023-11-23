@@ -48,6 +48,11 @@ class WebDAVCubit extends Cubit<WebDAVState> {
         localOnly.map((element) => _webDAVRepository.syncToCloud(element)));
   }
 
+  Future<void> logoutWebDav() async {
+    await WebDAVHelper.setAutoConnect(false);
+    return _webDAVRepository.disconnect();
+  }
+
   Future<void> removeCloud(SyncMedia media) {
     return _webDAVRepository.removeCloud(media);
   }
@@ -69,18 +74,28 @@ class WebDAVHelper {
   static const String _webDAVUrl = "_webdav_url";
   static const String _webDAVUser = "_webdav_user";
   static const String _webDAVPassword = "_webdav_password";
+  static const String _webDAVAutoConnect = "_webdav_auto_connect";
 
   static Future<void> saveUserinfo(
       String url, String user, String password) async {
     await GetStorage().write(_webDAVUrl, url);
     await GetStorage().write(_webDAVUser, user);
     await GetStorage().write(_webDAVPassword, password);
+    await GetStorage().write(_webDAVAutoConnect, true);
   }
 
   static bool isStoredUserInfo() {
     return GetStorage().hasData(_webDAVUrl) &&
         GetStorage().hasData(_webDAVUser) &&
         GetStorage().hasData(_webDAVPassword);
+  }
+
+  static Future<void> setAutoConnect(bool autoConnect) async {
+    await GetStorage().write(_webDAVAutoConnect, autoConnect);
+  }
+
+  static bool isAutoConnect() {
+    return GetStorage().read(_webDAVAutoConnect) ?? false;
   }
 
   static String getUrl() {
