@@ -4,6 +4,7 @@
 
 import 'dart:async';
 
+import 'package:flutter_js/quickjs/ffi.dart';
 import 'package:pocket/data/datasources/local/database/convert/bean_convert.dart';
 import 'package:pocket/data/datasources/local/database_service.dart';
 import 'package:pocket/data/datasources/local/task_service.dart';
@@ -20,15 +21,16 @@ class SyncCloudRepositoryImpl extends SyncCloudRepository {
   final DatabaseService _databaseService;
   final TaskService _taskService;
 
-  final StreamController<List<SyncMedia>> _syncMedia = StreamController();
+  List<SyncMedia> _syncMedia = [];
+  final StreamController<List<SyncMedia>> _syncMediaController = StreamController();
 
   SyncCloudRepositoryImpl(
       this._syncCloudService, this._databaseService, this._taskService) {
     _syncCloudService.couldMedias.listen((event) async {
       // merge cloud, local and state
       var descList = event;
-      var merged = await _mergeLocalCloud(descList);
-      _syncMedia.add(merged);
+      _syncMedia = await _mergeLocalCloud(descList);
+      _syncMediaController.add(_syncMedia);
     });
 
     _syncCloudService.synchronizingResultCall = (synchronizing) async {
@@ -38,6 +40,20 @@ class SyncCloudRepositoryImpl extends SyncCloudRepository {
         // update Task to db
         await _databaseService.updateTask(task.toTaskBean());
       }
+      // update state
+      var media = _syncMedia.firstWhereOrNull((element) => element.mediaId == synchronizing.mediaId);
+      switch (synchronizing.syncSet) {
+        case webDAVSynchronizingDownload:
+          media?.state = syncStateSync;
+          break;
+        case webDAVSynchronizingUpload:
+          media?.state = syncStateSync;
+          break;
+        case webDAVSynchronizingRemoveCloud:
+          media?.state = syncStateLocal;
+          break;
+      }
+      _syncMediaController.add(_syncMedia);
     };
   }
 
@@ -53,7 +69,7 @@ class SyncCloudRepositoryImpl extends SyncCloudRepository {
 
   @override
   Stream<List<SyncMedia>> syncMedias() {
-    return _syncMedia.stream;
+    return _syncMediaController.stream;
   }
 
   @override

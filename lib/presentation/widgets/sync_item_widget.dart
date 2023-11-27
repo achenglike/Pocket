@@ -40,7 +40,6 @@ class SyncItemWidget extends HookWidget {
         shadowColor: Colors.transparent,
         child: ClipRect(
           child: Slidable(
-            key: UniqueKey(),
             endActionPane: ActionPane(
               motion: const ScrollMotion(),
               children: [

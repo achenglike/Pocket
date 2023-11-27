@@ -75,6 +75,7 @@ class WebDAVView extends HookWidget {
                 itemCount: medias.length,
                 itemBuilder: (_, index) {
                   return SyncItemWidget(
+                    key: Key(medias[index].mediaId),
                     media: medias[index],
                     onUpload: (media) => BlocProvider.of<WebDAVCubit>(context)
                         .syncToCloud(media),

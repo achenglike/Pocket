@@ -39,7 +39,7 @@ const int webDAVSynchronizingRemoveCloud = 3;
 class WebDAVSynchronizingPending with EquatableMixin {
   String mediaId;
 
-  // 1: need upload sync 2:need download sync
+  // 1: need upload sync 2:need download sync 3: remove remote media
   int syncSet;
 
   // local save path
