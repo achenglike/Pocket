@@ -40,7 +40,7 @@ extension GithubProxy on String {
   // if in China use proxy
   Future<String> proxy() async {
     return (_githubReg.hasMatch(this) && await blocked())
-        ? "https://ghproxy.com/$this"
+        ? "https://mirror.ghproxy.com/$this"
         : this;
   }
 }
