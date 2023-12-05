@@ -56,7 +56,10 @@ class SpiderEngine {
               spiderParsing.add(null);
               throw SpiderException(promiseResolved.stringResult);
             }
-            var result = jsonDecode(jsonDecode(promiseResolved.stringResult));
+            var result = jsonDecode(promiseResolved.stringResult);
+            if (result is String) {
+              result = jsonDecode(result);
+            }
             logger.i("code:${result["code"]}");
             logger.i("message:${result["message"]}");
             if (result["code"].toString() != "0") {
