@@ -13,11 +13,11 @@ abstract class SyncCloudRepository {
 
   Stream<List<SyncMedia>> syncMedias();
 
-  Future<void> syncToCloud(SyncMedia media);
+  Future<void> syncToCloud(List<SyncMedia> medias);
 
   Future<void> removeCloud(SyncMedia media);
 
-  Future<void> downFromCloud(SyncMedia media);
+  Future<void> downFromCloud(List<SyncMedia> medias);
 
   Stream<List<String>> synchronizingPending();
 }

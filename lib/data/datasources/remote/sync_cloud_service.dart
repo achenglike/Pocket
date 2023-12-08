@@ -9,9 +9,9 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:archive/archive_io.dart';
-import 'package:flutter_js/quickjs/ffi.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:pocket/utils/extensions/remeber_stream_controller.dart';
+import 'package:pocket/utils/functions.dart';
 import 'package:pocket/utils/logger.dart';
 import 'package:pocket/utils/string.dart';
 import 'package:tuple/tuple.dart';
@@ -53,13 +53,15 @@ class SyncCloudService {
       if (_synchronizingMedias.isNotEmpty) {
         var syncNode = _synchronizingMedias.first;
         logger.d("sync media:${syncNode.toJson()}");
-        if (syncNode.syncSet == webDAVSynchronizingUpload) {
-          await _uploadToCloud(syncNode);
-        } else if (syncNode.syncSet == webDAVSynchronizingDownload) {
-          await _downloadFromCloud(syncNode);
-        } else if (syncNode.syncSet == webDAVSynchronizingRemoveCloud) {
-          await _removeFromCloud(syncNode);
-        }
+        await retry(() async {
+          if (syncNode.syncSet == webDAVSynchronizingUpload) {
+            await _uploadToCloud(syncNode);
+          } else if (syncNode.syncSet == webDAVSynchronizingDownload) {
+            await _downloadFromCloud(syncNode);
+          } else if (syncNode.syncSet == webDAVSynchronizingRemoveCloud) {
+            await _removeFromCloud(syncNode);
+          }
+        });
         _synchronizingMedias.remove(syncNode);
         await _writeSyncSet();
         synchronizingResultCall?.call(syncNode);
@@ -301,34 +303,37 @@ class SyncCloudService {
   }
 
   Future<void> _addSynchronizingPending(
-      MediaDesc mediaDesc, Directory? taskDirectory, int operation) async {
-    var sync =
-        _synchronizingMedias.firstWhereOrNull((e) => e.mediaId == mediaDesc.id);
-    if (sync == null) {
+      List<Tuple2<MediaDesc, Directory?>> mediaTuples, int operation) async {
+    var synchronizingMediaIds =
+        _synchronizingMedias.map((e) => e.mediaId).toList();
+    var couldAppendMedias = mediaTuples.where(
+        (tuple) => synchronizingMediaIds.contains(tuple.item1.id) == false);
+    for (var mediaTuple in couldAppendMedias) {
+      var mediaDesc = mediaTuple.item1;
+      var taskDirectory = mediaTuple.item2;
       _synchronizingMedias.add(WebDAVSynchronizingPending(
           mediaDesc.id, operation, taskDirectory?.path ?? "/tmp", mediaDesc));
-      await _writeSyncSet();
       _synchronizingPending
           .add(_synchronizingMedias.map((e) => e.mediaId).toList());
-      if (_syncCompleter != null && !_syncCompleter!.isCompleted) {
-        _syncCompleter?.complete();
-      }
+    }
+    await _writeSyncSet();
+    if (_syncCompleter != null && !_syncCompleter!.isCompleted) {
+      _syncCompleter?.complete();
     }
   }
 
-  Future<void> syncToCloud(MediaDesc mediaDesc, Directory taskDirectory) async {
-    return _addSynchronizingPending(
-        mediaDesc, taskDirectory, webDAVSynchronizingUpload);
+  Future<void> syncToCloud(
+      List<Tuple2<MediaDesc, Directory>> mediaTuples) async {
+    return _addSynchronizingPending(mediaTuples, webDAVSynchronizingUpload);
   }
 
   Future<void> downFromCloud(
-      MediaDesc mediaDesc, Directory taskDirectory) async {
-    return _addSynchronizingPending(
-        mediaDesc, taskDirectory, webDAVSynchronizingDownload);
+      List<Tuple2<MediaDesc, Directory>> mediaTuples) async {
+    return _addSynchronizingPending(mediaTuples, webDAVSynchronizingDownload);
   }
 
   Future<void> removeCloud(MediaDesc mediaDesc) async {
     return _addSynchronizingPending(
-        mediaDesc, null, webDAVSynchronizingRemoveCloud);
+        [Tuple2(mediaDesc, null)], webDAVSynchronizingRemoveCloud);
   }
 }

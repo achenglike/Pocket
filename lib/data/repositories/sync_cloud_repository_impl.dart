@@ -13,7 +13,7 @@ import 'package:pocket/data/datasources/remote/sync_cloud_service.dart';
 import 'package:pocket/domain/models/cloud_sync_model.dart';
 import 'package:pocket/domain/models/task_model.dart';
 import 'package:pocket/domain/repositories/sync_cloud_repository.dart';
-import 'package:pocket/utils/logger.dart';
+import 'package:tuple/tuple.dart';
 
 
 class SyncCloudRepositoryImpl extends SyncCloudRepository {
@@ -73,23 +73,27 @@ class SyncCloudRepositoryImpl extends SyncCloudRepository {
   }
 
   @override
-  Future<void> syncToCloud(SyncMedia media) async {
-    var task = await _taskService.taskDetail(media.mediaId);
-    var cover = taskCover(task);
-    if (cover != null) {
-      cover = cover.substring(cover.lastIndexOf('/') + 1);
-    }
-    var mediaDesc = MediaDesc(task.id, task.title, cover, task.createTime);
-    return _syncCloudService.syncToCloud(
-        mediaDesc, _taskService.taskDirectory(task.id));
+  Future<void> syncToCloud(List<SyncMedia> medias) async {
+    var tasks = await _taskService.tasksByIds(medias.map((e) => e.mediaId).toList());
+    var mediaTuples = tasks.map((task) {
+      var cover = taskCover(task);
+      if (cover != null) {
+        cover = cover.substring(cover.lastIndexOf('/') + 1);
+      }
+      return Tuple2(MediaDesc(task.id, task.title, cover, task.createTime), _taskService.taskDirectory(task.id));
+    }).toList();
+    return _syncCloudService.syncToCloud(mediaTuples);
   }
 
   @override
-  Future<void> downFromCloud(SyncMedia media) {
-    var mediaDesc = MediaDesc(
-        media.mediaId, media.mediaName, media.mediaCover, media.createTime);
-    return _syncCloudService.downFromCloud(
-        mediaDesc, _taskService.taskDirectory(media.mediaId));
+  Future<void> downFromCloud(List<SyncMedia> medias) {
+    var mediaTuples = medias
+        .map((media) => Tuple2(
+            MediaDesc(media.mediaId, media.mediaName, media.mediaCover,
+                media.createTime),
+            _taskService.taskDirectory(media.mediaId)))
+        .toList();
+    return _syncCloudService.downFromCloud(mediaTuples);
   }
 
   @override
