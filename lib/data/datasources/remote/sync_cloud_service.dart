@@ -53,20 +53,35 @@ class SyncCloudService {
       if (_synchronizingMedias.isNotEmpty) {
         var syncNode = _synchronizingMedias.first;
         logger.d("sync media:${syncNode.toJson()}");
-        await retry(() async {
-          if (syncNode.syncSet == webDAVSynchronizingUpload) {
-            await _uploadToCloud(syncNode);
-          } else if (syncNode.syncSet == webDAVSynchronizingDownload) {
-            await _downloadFromCloud(syncNode);
-          } else if (syncNode.syncSet == webDAVSynchronizingRemoveCloud) {
-            await _removeFromCloud(syncNode);
-          }
-        });
-        _synchronizingMedias.remove(syncNode);
-        await _writeSyncSet();
-        synchronizingResultCall?.call(syncNode);
-        _synchronizingPending
-            .add(_synchronizingMedias.map((e) => e.mediaId).toList());
+        bool taskSuccess = false;
+        try {
+          await retry(() async {
+            if (syncNode.syncSet == webDAVSynchronizingUpload) {
+              await _uploadToCloud(syncNode);
+            } else if (syncNode.syncSet == webDAVSynchronizingDownload) {
+              await _downloadFromCloud(syncNode);
+            } else if (syncNode.syncSet == webDAVSynchronizingRemoveCloud) {
+              await _removeFromCloud(syncNode);
+            }
+          });
+          taskSuccess = true;
+        } catch (e, stack) {
+          logger.e(e, "task:${syncNode.mediaDesc} error", stack);
+        }
+        if (taskSuccess) {
+          _synchronizingMedias.remove(syncNode);
+          await _writeSyncSet();
+          synchronizingResultCall?.call(syncNode);
+          _synchronizingPending
+              .add(_synchronizingMedias.map((e) => e.mediaId).toList());
+        } else {
+          // take this task to end to continue next task
+          logger.w("skip task:${syncNode.mediaDesc}");
+          _synchronizingMedias.remove(syncNode);
+          _synchronizingMedias.add(syncNode);
+          _synchronizingPending
+              .add(_synchronizingMedias.map((e) => e.mediaId).toList());
+        }
       } else {
         _syncCompleter = Completer();
         await _syncCompleter?.future;
@@ -192,7 +207,7 @@ class SyncCloudService {
       }
       _clientNow = Tuple3(key, client, localCacheFolder);
     }
-    _loadWebDAVDir();
+    await _loadWebDAVDir();
     _startProcessing();
   }
 
