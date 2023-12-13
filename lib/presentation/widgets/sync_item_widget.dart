@@ -193,6 +193,7 @@ class SyncItemWidget extends HookWidget {
                 )
               : Image.file(
                   File(media.mediaCover ?? ''),
+                  key: ValueKey<String>(uriGetFileName(media.mediaCover ?? '')),
                   fit: BoxFit.cover,
                   errorBuilder: (_, __, ___) {
                     return const Center(
