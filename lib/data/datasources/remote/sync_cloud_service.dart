@@ -207,8 +207,7 @@ class SyncCloudService {
       }
       _clientNow = Tuple3(key, client, localCacheFolder);
     }
-    await _loadWebDAVDir();
-    _startProcessing();
+    _loadWebDAVDir();
   }
 
   Future<void> disconnect() async {
@@ -228,6 +227,7 @@ class SyncCloudService {
       var medias = await _readDescList(localCacheFolder);
       // notify stream
       _couldMedias.add(medias);
+      _startProcessing();
     } else {
       _synchronizingMedias = [];
       _couldMedias.add([]);
