@@ -12,6 +12,8 @@ Save your favorite content to Pocket.
 <p align="center"><img src="https://github.com/AGMAIL/Pocket/blob/main/doc/img/howtostar.gif" alt="how to star the repo" width="100%" /></p>
 
 ## 有待改进
+- 前台任务
+- 远程同步任务信息需要关联设备
 
 
 想要新增特性点[这里](https://github.com/AGMAIL/Pocket/issues/new?assignees=&labels=&template=feature_request.yaml&title=%5BFR%5D+) <br/>

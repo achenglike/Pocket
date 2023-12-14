@@ -10,6 +10,7 @@ import 'package:ffmpeg_kit_flutter/ffmpeg_kit.dart';
 import 'package:ffmpeg_kit_flutter/return_code.dart';
 import 'package:pocket/domain/models/task_model.dart';
 import 'package:pocket/utils/constants/strings.dart';
+import 'package:pocket/utils/extensions/dio_download_extensions.dart';
 import 'package:pocket/utils/html.dart';
 import 'package:pocket/utils/logger.dart';
 import 'package:pocket/utils/math.dart';
@@ -68,7 +69,7 @@ abstract class MediaDownloadStrategy {
       while (retryCount < maxRetries) {
         try {
           logger.i("download: $url");
-          await _dio.download(url.protocolFix(), file, options: options,
+          await _dio.resumeDownload(url.protocolFix(), file, options: options,
               onReceiveProgress: (count, total) {
             progress.call(count, total);
           }, cancelToken: cancelToken);
