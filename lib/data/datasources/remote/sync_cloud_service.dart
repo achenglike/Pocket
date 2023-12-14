@@ -10,6 +10,7 @@ import 'dart:typed_data';
 
 import 'package:archive/archive_io.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:pocket/utils/device.dart';
 import 'package:pocket/utils/extensions/remeber_stream_controller.dart';
 import 'package:pocket/utils/functions.dart';
 import 'package:pocket/utils/logger.dart';
@@ -33,8 +34,10 @@ class SyncCloudService {
 
   final String _remoteWebDAVDir = "/_pocketPrivate";
 
-  String get _remoteWebDAVSynchronizingConfig =>
-      _remoteWebDAVDir + "/synchronizing.conf";
+  Future<String> _remoteWebDAVSynchronizingConfig() async {
+    return _remoteWebDAVDir + "/${(await deviceId())}-synchronizing.conf";
+  }
+
   final String _mediaDescExt = "des";
   List<WebDAVSynchronizingPending> _synchronizingMedias = [];
   SynchronizingResultCall? synchronizingResultCall;
@@ -283,7 +286,7 @@ class SyncCloudService {
       // convert _synchronizingMedias to json string
       client.c.options.contentType = "application/octet-stream";
       await client.write(
-          _remoteWebDAVSynchronizingConfig,
+          await _remoteWebDAVSynchronizingConfig(),
           Uint8List.fromList(utf8.encode(jsonEncode(
               _synchronizingMedias.map((e) => e.toJson()).toList()))));
     } else {
@@ -293,7 +296,7 @@ class SyncCloudService {
 
   Future<List<WebDAVSynchronizingPending>> _readSyncSet(Client client) async {
     try {
-      var bytes = await client.read(_remoteWebDAVSynchronizingConfig);
+      var bytes = await client.read(await _remoteWebDAVSynchronizingConfig(),);
       List<WebDAVSynchronizingPending> list =
           List<WebDAVSynchronizingPending>.from(jsonDecode(utf8.decode(bytes))
               .map((e) => WebDAVSynchronizingPending.fromJson(e)));
