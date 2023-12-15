@@ -81,6 +81,10 @@ class SpiderBrowser {
              window._pocket_xhr_;
             """;
       xhrRecords = await controller.evaluateJavascript(source: getXHRRecordsJS).timeout(const Duration(seconds: 5));
+      // 如果xhrRecords 是字符串类型，就decode
+      if (xhrRecords is String) {
+        xhrRecords = json.decode(xhrRecords);
+      }
     } catch (e) {
       logger.d("xhr time out set _records");
       xhrRecords = _records;
