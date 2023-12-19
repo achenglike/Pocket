@@ -48,6 +48,8 @@ dependencies:
   logger: 1.4.0
   # local storage MIT
   get_storage: 2.0.3
+  # flutter_secure_storage BSD 3-Clause
+  flutter_secure_storage: 9.0.0
   # browser Apache-2.0   platform: Android iOS
   flutter_inappwebview: 5.8.0
   # flutter official BSD-3-Clause
@@ -133,6 +135,8 @@ dependencies:
   archive: 3.3.9
   # encrypt BSD-3-Clause
   encrypt: 5.0.3
+  # in_app_purchase BSD-3-Clause
+  in_app_purchase: 3.1.11
 
   # Icons
   ionicons: 0.2.2

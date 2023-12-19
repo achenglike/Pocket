@@ -21,6 +21,7 @@ import 'package:pocket/domain/repositories/task_repository.dart';
 import 'package:pocket/domain/repositories/sync_cloud_repository.dart';
 import 'package:pocket/generated/l10n.dart';
 import 'package:pocket/presentation/cubits/clipboard/clipboard_cubit.dart';
+import 'package:pocket/presentation/cubits/purchase/in_app_purchase_cubit.dart';
 import 'package:pocket/presentation/cubits/setting/devtool_cubit.dart';
 import 'package:pocket/presentation/cubits/setting/nsfw_blur_cubit.dart';
 import 'package:pocket/presentation/cubits/spider/spiders_local_cubit.dart';
@@ -169,6 +170,9 @@ class MyApp extends StatelessWidget {
         ),
         BlocProvider(
           create: (context) => DevtoolCubit(),
+        ),
+        BlocProvider(
+          create: (context) => InAppPurchaseCubit(),
         ),
       ],
       child: OKToast(
