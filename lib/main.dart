@@ -56,7 +56,6 @@ void main() async {
   if (Platform.isAndroid) {
     await AndroidInAppWebViewController.setWebContentsDebuggingEnabled(true);
   }
-  Application.router = Routes.configureRoutes();
   runApp(const MyApp());
 }
 
@@ -181,7 +180,7 @@ class MyApp extends StatelessWidget {
             statusBarIconBrightness: Brightness.dark,
           ));
           return MaterialApp.router(
-            routerConfig: Application.router,
+            routerConfig: Routes.goRouter,
             title: 'Pocket',
             themeMode: ThemeMode.system,
             debugShowCheckedModeBanner: false,
