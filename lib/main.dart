@@ -4,7 +4,6 @@
 
 import 'dart:io';
 
-import 'package:fluro/fluro.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -57,9 +56,7 @@ void main() async {
   if (Platform.isAndroid) {
     await AndroidInAppWebViewController.setWebContentsDebuggingEnabled(true);
   }
-  final router = FluroRouter();
-  Routes.configureRoutes(router);
-  Application.router = router;
+  Application.router = Routes.configureRoutes();
   runApp(const MyApp());
 }
 
@@ -183,7 +180,8 @@ class MyApp extends StatelessWidget {
             statusBarColor: Colors.transparent,
             statusBarIconBrightness: Brightness.dark,
           ));
-          return MaterialApp(
+          return MaterialApp.router(
+            routerConfig: Application.router,
             title: 'Pocket',
             themeMode: ThemeMode.system,
             debugShowCheckedModeBanner: false,
@@ -197,7 +195,6 @@ class MyApp extends StatelessWidget {
               useMaterial3: true,
               brightness: Brightness.dark,
             ),
-            onGenerateRoute: Application.router.generator,
             localizationsDelegates: const [
               S.delegate,
               GlobalMaterialLocalizations.delegate,

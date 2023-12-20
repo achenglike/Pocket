@@ -3,15 +3,14 @@
 // AGPL-3.0 license that can be found in the LICENSE file.
 
 import 'package:clipboard/clipboard.dart';
-import 'package:fluro/fluro.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:go_router/go_router.dart';
 import 'package:ionicons/ionicons.dart';
 import 'package:oktoast/oktoast.dart';
 import 'package:percent_indicator/circular_percent_indicator.dart';
-import 'package:pocket/config/application.dart';
 import 'package:pocket/domain/models/tag_model.dart';
 import 'package:pocket/generated/l10n.dart';
 import 'package:pocket/presentation/cubits/tasks/tag_tasks_cubit.dart';
@@ -104,8 +103,7 @@ class TasksView extends HookWidget {
           IconButton(
             icon: const Icon(Icons.search),
             onPressed: () {
-              Application.router.navigateTo(context, "/search",
-                  transition: TransitionType.inFromRight);
+              context.push("/search");
             },
           ),
         ],
@@ -201,8 +199,7 @@ class TasksView extends HookWidget {
   }
 
   _openPendingViews(BuildContext context) {
-    Application.router.navigateTo(context, "/pendings",
-        transition: TransitionType.inFromRight);
+    context.push("/pendings");
   }
 }
 

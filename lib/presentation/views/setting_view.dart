@@ -2,22 +2,17 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // AGPL-3.0 license that can be found in the LICENSE file.
 
-import 'package:fluro/fluro.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
+import 'package:go_router/go_router.dart';
 import 'package:ionicons/ionicons.dart';
-import 'package:oktoast/oktoast.dart';
 import 'package:pocket/generated/l10n.dart';
 import 'package:pocket/presentation/cubits/setting/devtool_cubit.dart';
 import 'package:pocket/presentation/cubits/setting/nsfw_blur_cubit.dart';
-import 'package:pocket/presentation/cubits/webdav/webdav_cubit.dart';
 import 'package:pocket/utils/logger.dart';
-import 'package:tuple/tuple.dart';
 
-import '../../config/application.dart';
-import '../widgets/web_dav_widget.dart';
 import 'tags_view.dart';
 
 class NavigationDrawerView extends HookWidget {
@@ -93,23 +88,20 @@ List<_DrawerDestination> createMenu(BuildContext context) {
       const Icon(Icons.storefront_outlined), // icon
       const Icon(Icons.storefront_rounded), // selectedIcon
       (BuildContext context) {
-        Application.router.navigateTo(context, "/spiders",
-            transition: TransitionType.inFromRight);
+        context.push("/spiders");
       }, // onTap
     ),
     _DrawerDestination(
         S.of(context).menuPendingTask,
         const Icon(Icons.pending_actions_outlined),
         const Icon(Icons.pending_actions_rounded), (context) {
-      Application.router.navigateTo(context, "/pendings",
-          transition: TransitionType.inFromRight);
+      context.push("/pendings");
     }),
     _DrawerDestination(
         S.of(context).menuWebDAV,
         const Icon(Icons.cloud_outlined),
         const Icon(Icons.cloud_rounded), (context) {
-      Application.router
-          .navigateTo(context, "/webdav", transition: TransitionType.inFromRight);
+      context.push("/webdav");
     }),
     _DrawerDestination(
         S.of(context).menuNsfwBlur,
@@ -148,8 +140,7 @@ List<_DrawerDestination> createMenu(BuildContext context) {
         S.of(context).menuBrowser,
         const Icon(Icons.open_in_browser_outlined),
         const Icon(Icons.open_in_browser_rounded), (context) {
-      Application.router.navigateTo(context, "/browser",
-          transition: TransitionType.inFromRight);
+      context.push("/browser");
     }),
     _DrawerDestination(
         S.of(context).menuClearCookies,
@@ -175,20 +166,17 @@ List<_DrawerDestination> createMenu(BuildContext context) {
         S.of(context).menuTaskLog,
         const Icon(Icons.feed_outlined),
         const Icon(Icons.feed_rounded), (context) {
-      Application.router
-          .navigateTo(context, "/log", transition: TransitionType.inFromRight);
+      context.push("/log");
     }, dev: true),
     _DrawerDestination(
         S.of(context).menuDevTool,
         const Icon(Icons.developer_mode_outlined),
         const Icon(Icons.developer_mode_rounded), (context) {
-      Application.router.navigateTo(context, "/developer",
-          transition: TransitionType.inFromRight);
+      context.push("/developer");
     }, dev: true),
     _DrawerDestination(S.of(context).menuAbout, const Icon(Icons.help_outline),
         const Icon(Icons.help_rounded), (context) {
-      Application.router.navigateTo(context, "/about",
-          transition: TransitionType.inFromRight);
+          context.push("/about");
     })
   ];
 }

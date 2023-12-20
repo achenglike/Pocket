@@ -2,13 +2,12 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // AGPL-3.0 license that can be found in the LICENSE file.
 
-import 'package:fluro/fluro.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
+import 'package:go_router/go_router.dart';
 import 'package:pocket/config/application.dart';
-import 'package:pocket/domain/models/task_model.dart';
 import 'package:pocket/generated/l10n.dart';
 import 'package:pocket/presentation/models/task_view_model.dart';
 
@@ -51,9 +50,7 @@ Widget taskGridView(
                       key: Key(tasks[index].id),
                       task: tasks[index],
                       onTaskPressed: (e) => {
-                        Application.router.navigateTo(
-                            context, "/detail_task/${e.id}",
-                            transition: TransitionType.inFromRight)
+                        context.push("/detail_task/${e.id}")
                       },
                       onLongPressed: (e) {
                         if (!removable) {

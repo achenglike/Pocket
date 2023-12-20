@@ -2,10 +2,10 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // AGPL-3.0 license that can be found in the LICENSE file.
 
-import 'package:fluro/fluro.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:go_router/go_router.dart';
 import 'package:pocket/config/application.dart';
 import 'package:pocket/generated/l10n.dart';
 
@@ -45,9 +45,7 @@ class TagsView extends HookWidget {
                             label: Text(tag.name),
                             onPressed: () {
                               Navigator.of(context).pop(true);
-                              Application.router.navigateTo(
-                                  context, "/tagtasks/${tag.name}",
-                                  transition: TransitionType.inFromRight);
+                              context.push("/tagtasks/${tag.name}");
                             },
                           ))
                     ],
