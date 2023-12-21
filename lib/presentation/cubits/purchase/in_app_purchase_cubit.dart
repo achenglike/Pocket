@@ -41,7 +41,7 @@ class InAppPurchaseCubit extends Cubit<InAppPurchaseState> {
           logger.e(e);
         }
       } else {
-        // todo await InAppPurchase.instance.restorePurchases();
+        InAppPurchase.instance.restorePurchases();
       }
     });
   }
@@ -89,7 +89,7 @@ class InAppPurchaseCubit extends Cubit<InAppPurchaseState> {
   }
 
   void _deliverProduct(PurchaseDetails purchaseDetails) {
-    _secureStorage.write(key: _orderKey, value: jsonEncode(purchaseDetails));
+    _secureStorage.write(key: _orderKey, value: jsonEncode(purchaseDetails.verificationData.localVerificationData));
   }
 
   void _handleInvalidPurchase(PurchaseDetails purchaseDetails) {
@@ -97,7 +97,13 @@ class InAppPurchaseCubit extends Cubit<InAppPurchaseState> {
   }
 
   _verifyPurchase(PurchaseDetails purchaseDetails) {
-    logger.e(purchaseDetails);
+    purchaseDetails.verificationData;
+    logger.e(purchaseDetails.productID);
+    logger.e(purchaseDetails.purchaseID);
+    logger.e(purchaseDetails.transactionDate);
+    logger.e(purchaseDetails.verificationData.source);
+    logger.e(purchaseDetails.verificationData.localVerificationData);
+    logger.e(purchaseDetails.verificationData.serverVerificationData);
     return true;
   }
 
@@ -106,3 +112,32 @@ class InAppPurchaseCubit extends Cubit<InAppPurchaseState> {
     return state is InAppPurchaseResult && (state as InAppPurchaseResult).purchased;
   }
 }
+
+class _LocalPurchaseVerification {
+  _LocalPurchaseVerification({
+    required this.localVerificationData,
+    required this.source,
+    required this.purchaseId,
+    required this.productId,
+    required this.purchaseTime,
+    required this.periodUnit,
+    required this.periodNum
+  });
+
+  final String localVerificationData;
+  final String source;
+  final String purchaseId;
+  final String productId;
+  final String purchaseTime;
+  final _PeriodUnit periodUnit;
+  final int periodNum;
+
+}
+
+enum _PeriodUnit {
+  day,
+  week,
+  month,
+  year,
+}
+
