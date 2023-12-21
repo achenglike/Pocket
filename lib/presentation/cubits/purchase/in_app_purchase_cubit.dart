@@ -15,6 +15,7 @@ import 'package:pocket/utils/logger.dart';
 part 'in_app_purchase_state.dart';
 
 class InAppPurchaseCubit extends Cubit<InAppPurchaseState> {
+  final Set<String> _kIds = <String>{'product1', 'product2'};
   final String _orderKey = "orderInfo";
 
   final _secureStorage = const FlutterSecureStorage(
@@ -122,6 +123,7 @@ class InAppPurchaseCubit extends Cubit<InAppPurchaseState> {
   }
 
   _verifyPurchase(PurchaseDetails purchaseDetails) {
+    // todo verify purchase
     purchaseDetails.verificationData;
     logger.e(purchaseDetails.productID);
     logger.e(purchaseDetails.purchaseID);
@@ -133,8 +135,11 @@ class InAppPurchaseCubit extends Cubit<InAppPurchaseState> {
   }
 
   bool isPurchased() {
-    // todo refactor to future wait for cache info
     return state is InAppPurchaseResult && (state as InAppPurchaseResult).purchased;
+  }
+
+  Future<ProductDetailsResponse> fetchProductions() {
+    return InAppPurchase.instance.queryProductDetails(_kIds);
   }
 }
 
