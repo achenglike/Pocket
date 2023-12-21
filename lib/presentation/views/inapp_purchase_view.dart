@@ -5,7 +5,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:in_app_purchase_storekit/in_app_purchase_storekit.dart';
-import 'package:in_app_purchase_storekit/src/store_kit_wrappers/sk_product_wrapper.dart';
 import 'package:pocket/generated/l10n.dart';
 import 'package:pocket/presentation/cubits/purchase/in_app_productions_cubit.dart';
 
@@ -14,6 +13,12 @@ class InappPurchaseView extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
+
+    useEffect(() {
+      BlocProvider.of<InAppProductionsCubit>(context).loadProductions();
+      return null;
+    }, []);
+
     return Scaffold(
       appBar: AppBar(
           title: Text(

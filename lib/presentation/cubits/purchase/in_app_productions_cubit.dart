@@ -7,7 +7,10 @@ part 'in_app_productions_state.dart';
 class InAppProductionsCubit extends Cubit<InAppProductionsState> {
   final Set<String> _kIds = <String>{'product1', 'product2'};
 
-  InAppProductionsCubit() : super(const InAppProductionsInitial()) {
+  InAppProductionsCubit() : super(const InAppProductionsInitial());
+
+  void loadProductions() {
+    emit(const InAppProductionsInitial());
     InAppPurchase.instance.queryProductDetails(_kIds).then((response) {
       if (response.error != null) {
         emit(InAppProductionsError(response.error!));

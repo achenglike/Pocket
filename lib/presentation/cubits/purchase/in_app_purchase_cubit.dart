@@ -26,10 +26,9 @@ class InAppPurchaseCubit extends Cubit<InAppPurchaseState> {
 
   InAppPurchaseCubit() : super(InAppPurchaseInitial()) {
     _listenPurchase();
-    _readCache();
   }
 
-  void _readCache() {
+  void loadOrder() {
     _secureStorage.read(key: _orderKey).then((value) {
       if (value != null && value.isNotEmpty) {
         try {
@@ -114,6 +113,7 @@ class InAppPurchaseCubit extends Cubit<InAppPurchaseState> {
     );
   }
   void _deliverProduct(_LocalPurchaseVerification deliver) {
+    // todo refactor: save deliver list
     _secureStorage.write(key: _orderKey, value: jsonEncode(deliver.toJson()));
   }
 

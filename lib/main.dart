@@ -183,6 +183,7 @@ class MyApp extends StatelessWidget {
             statusBarColor: Colors.transparent,
             statusBarIconBrightness: Brightness.dark,
           ));
+          BlocProvider.of<InAppPurchaseCubit>(context).loadOrder();
           return MaterialApp.router(
             routerConfig: Routes.goRouter,
             title: 'Pocket',
