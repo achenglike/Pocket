@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:go_router/go_router.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:in_app_purchase_storekit/in_app_purchase_storekit.dart';
 import 'package:ionicons/ionicons.dart';
@@ -30,26 +31,31 @@ class InappPurchaseView extends HookWidget {
     final snapshot = useFuture(myFuture);
 
     return Scaffold(
-      appBar: AppBar(
-          title: Text(
-        S.of(context).titlePurchase,
-      )),
-      body: snapshot.hasData
-          ? Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8.0),
-              child: Column(
-                children: (snapshot.data ?? [])
-                    .map((e) => _productionItem(e))
-                    .toList(),
-              ),
-            )
-          : (snapshot.hasError
-              ? GestureDetector(
-                  onTap: () => retryCount.value++,
-                  child: const Center(child: Icon(Ionicons.refresh)),
+        appBar: AppBar(
+            title: Text(
+          S.of(context).titlePurchase,
+        )),
+        body: BlocBuilder<InAppPurchaseCubit, InAppPurchaseState>(
+            builder: (context, state) {
+          if (state is InAppPurchaseResult && state.purchased) {
+            context.go("/");
+          }
+          return snapshot.hasData
+              ? Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                  child: Column(
+                    children: (snapshot.data ?? [])
+                        .map((e) => _productionItem(e))
+                        .toList(),
+                  ),
                 )
-              : const Center(child: CupertinoActivityIndicator())),
-    );
+              : (snapshot.hasError
+                  ? GestureDetector(
+                      onTap: () => retryCount.value++,
+                      child: const Center(child: Icon(Ionicons.refresh)),
+                    )
+                  : const Center(child: CupertinoActivityIndicator()));
+        }));
   }
 
   TextButton _productionItem(ProductDetails details) {

@@ -63,7 +63,7 @@ class InAppPurchaseCubit extends Cubit<InAppPurchaseState> {
         emit(InAppPurchaseLoading());
       } else {
         if (purchaseDetails.status == PurchaseStatus.error) {
-          emit(InAppPurchaseInitial());
+          emit(InAppPurchaseError(Exception("${purchaseDetails.error?.code} ${purchaseDetails.error?.message}")));
           _handleError(purchaseDetails.error!);
         } else if (purchaseDetails.status == PurchaseStatus.purchased ||
             purchaseDetails.status == PurchaseStatus.restored) {
@@ -83,7 +83,7 @@ class InAppPurchaseCubit extends Cubit<InAppPurchaseState> {
               }
             }
           } else {
-            emit(InAppPurchaseInitial());
+            emit(InAppPurchaseError(Exception("purchase valid fail")));
             _handleInvalidPurchase(purchaseDetails);
           }
         }
