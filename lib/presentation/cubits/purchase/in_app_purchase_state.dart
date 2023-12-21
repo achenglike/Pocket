@@ -13,7 +13,6 @@ class InAppPurchaseInitial extends InAppPurchaseState {
   List<Object> get props => [];
 }
 
-
 class InAppPurchaseLoading extends InAppPurchaseState {
   @override
   List<Object> get props => [];
@@ -26,4 +25,13 @@ class InAppPurchaseResult extends InAppPurchaseState {
 
   @override
   List<Object> get props => [purchased];
+}
+
+class InAppPurchaseError extends InAppPurchaseState {
+  final Exception exception;
+
+  const InAppPurchaseError(this.exception);
+
+  @override
+  List<Object> get props => [exception];
 }

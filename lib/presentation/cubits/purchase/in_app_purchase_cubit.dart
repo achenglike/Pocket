@@ -33,10 +33,10 @@ class InAppPurchaseCubit extends Cubit<InAppPurchaseState> {
     _secureStorage.read(key: _orderKey).then((value) {
       if (value != null && value.isNotEmpty) {
         try {
-          PurchaseDetails purchaseDetails =
-              (jsonDecode(value) as PurchaseDetails);
-          // todo 校验合法性质 时间范围
-          emit(const InAppPurchaseResult(true));
+          var deliver = _LocalPurchaseVerification.fromJson(jsonDecode(value));
+          if (_validateDeliver(deliver)) {
+            emit(const InAppPurchaseResult(true));
+          }
         } on Exception catch (e) {
           logger.e(e);
         }
@@ -69,9 +69,19 @@ class InAppPurchaseCubit extends Cubit<InAppPurchaseState> {
             purchaseDetails.status == PurchaseStatus.restored) {
           bool valid = await _verifyPurchase(purchaseDetails);
           if (valid) {
-            // todo 校验合法性质 时间范围
-            emit(const InAppPurchaseResult(true));
-            _deliverProduct(purchaseDetails);
+            var purchaseID = purchaseDetails.purchaseID;
+            var transactionDate = purchaseDetails.transactionDate;
+            if (purchaseID == null || transactionDate == null) {
+              emit(InAppPurchaseError(Exception("illegal purchase id:$purchaseID or date:$transactionDate")));
+            } else {
+              var deliver = _productToDeliver(purchaseDetails, purchaseID, transactionDate);
+              if (_validateDeliver(deliver)) {
+                emit(const InAppPurchaseResult(true));
+                _deliverProduct(deliver);
+              } else {
+                emit(InAppPurchaseError(Exception("validate deliver fail")));
+              }
+            }
           } else {
             emit(InAppPurchaseInitial());
             _handleInvalidPurchase(purchaseDetails);
@@ -88,8 +98,23 @@ class InAppPurchaseCubit extends Cubit<InAppPurchaseState> {
     showToast(iapError.message);
   }
 
-  void _deliverProduct(PurchaseDetails purchaseDetails) {
-    _secureStorage.write(key: _orderKey, value: jsonEncode(purchaseDetails.verificationData.localVerificationData));
+  bool _validateDeliver(_LocalPurchaseVerification deliver) {
+    return true;
+  }
+
+  _LocalPurchaseVerification _productToDeliver(PurchaseDetails purchaseDetails, String purchaseID, String transactionDate) {
+    return _LocalPurchaseVerification(
+        localVerificationData: purchaseDetails.verificationData.localVerificationData,
+        source: purchaseDetails.verificationData.source,
+        purchaseId: purchaseID,
+        productId: purchaseDetails.productID,
+        purchaseTime: transactionDate,
+        periodNum: 1,
+        periodUnit: _PeriodUnit.day
+    );
+  }
+  void _deliverProduct(_LocalPurchaseVerification deliver) {
+    _secureStorage.write(key: _orderKey, value: jsonEncode(deliver.toJson()));
   }
 
   void _handleInvalidPurchase(PurchaseDetails purchaseDetails) {
@@ -132,6 +157,28 @@ class _LocalPurchaseVerification {
   final _PeriodUnit periodUnit;
   final int periodNum;
 
+  Map<String, dynamic> toJson() {
+    return {
+      "localVerificationData": localVerificationData,
+      "source": source,
+      "purchaseId": purchaseId,
+      "productId": productId,
+      "purchaseTime": purchaseTime,
+      "periodUnit": periodUnit.toString(),
+      "periodNum": periodNum,
+    };
+  }
+
+  static _LocalPurchaseVerification fromJson(Map<String, dynamic> json) {
+    return _LocalPurchaseVerification(
+      localVerificationData: json["localVerificationData"],
+      source: json["source"],
+      purchaseId: json["purchaseId"],
+      productId: json["productId"],
+      purchaseTime: json["purchaseTime"],
+      periodUnit: _PeriodUnit.values.firstWhere((e) => e.toString() == json["periodUnit"]),
+      periodNum: json["periodNum"]);
+    }
 }
 
 enum _PeriodUnit {
