@@ -9,7 +9,7 @@ import 'package:pocket/presentation/widgets/custom_widget.dart';
 import 'package:pocket/utils/logger.dart';
 import 'package:tuple/tuple.dart';
 
-Future<bool?> webDAVLoginDialog(BuildContext context, WebDAVCubit webDAVCubit) {
+Future<bool?> webDAVLoginDialog(BuildContext context, WebDAVCubit webDAVCubit, {VoidCallback? onCancel}) {
   TextEditingController _urlEditController =
       TextEditingController(text: WebDAVHelper.getUrl());
   TextEditingController _userEditController =
@@ -78,7 +78,10 @@ Future<bool?> webDAVLoginDialog(BuildContext context, WebDAVCubit webDAVCubit) {
       actions: <Widget>[
         TextButton(
           child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
-          onPressed: () => Navigator.of(context).pop(),
+          onPressed: () {
+            Navigator.of(context).pop();
+            onCancel?.call();
+          },
         ),
         FilledLoadingButton(
           child: Text(MaterialLocalizations.of(context).okButtonLabel),

@@ -23,11 +23,11 @@ class WebDAVView extends HookWidget {
       if (WebDAVHelper.isStoredUserInfo() && WebDAVHelper.isAutoConnect()) {
         webDAVCubit.autoConnect().then((connected) {
           if (!connected) {
-            webDAVLoginDialog(context, webDAVCubit);
+            webDAVLoginDialog(context, webDAVCubit, onCancel: () => Navigator.of(context).pop());
           }
         });
       } else {
-        webDAVLoginDialog(context, webDAVCubit);
+        webDAVLoginDialog(context, webDAVCubit, onCancel: () => Navigator.of(context).pop());
       }
     });
     return Scaffold(
