@@ -76,6 +76,7 @@ class MessageLookup extends MessageLookupByLibrary {
         "titleAllTag": MessageLookupByLibrary.simpleMessage("All Tags"),
         "titleDevTool": MessageLookupByLibrary.simpleMessage("Parse Server"),
         "titleLog": MessageLookupByLibrary.simpleMessage("Log"),
+        "titlePurchase": MessageLookupByLibrary.simpleMessage("Subscribe"),
         "titleSpiders": MessageLookupByLibrary.simpleMessage("Spiders"),
         "titleTasks": MessageLookupByLibrary.simpleMessage("Pending Tasks"),
         "titleUpdate": MessageLookupByLibrary.simpleMessage("Version Update"),

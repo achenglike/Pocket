@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import 'package:pocket/domain/models/tag_model.dart';
 import 'package:pocket/presentation/cubits/purchase/in_app_purchase_cubit.dart';
 import 'package:pocket/presentation/views/about_view.dart';
+import 'package:pocket/presentation/views/inapp_purchase_view.dart';
 import 'package:pocket/presentation/views/inbrowser_view.dart';
 import 'package:pocket/presentation/views/log_view.dart';
 import 'package:pocket/presentation/views/manual_html_content.dart';
@@ -43,7 +44,7 @@ class Routes {
       builder: (context, state) => const WebDAVView(),
       redirect: (BuildContext context, GoRouterState state) {
         if (!BlocProvider.of<InAppPurchaseCubit>(context).isPurchased()) {
-          return '/login';
+          return '/purchase';
         } else {
           return null; // return "null" to display the intended route without redirecting
         }
@@ -68,6 +69,10 @@ class Routes {
     GoRoute(
       path: '/search',
       builder: (context, state) => SearchView(),
+    ),
+    GoRoute(
+      path: '/purchase',
+      builder: (context, state) => const InappPurchaseView(),
     ),
     GoRoute(
       path: '/tagtasks/:tag',

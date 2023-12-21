@@ -35,6 +35,7 @@
   "titleAbout": "About Pocket",
   "titleUpdate": "Version Update",
   "titleWebDAV": "WebDAV",
+  "titlePurchase": "Subscribe",
   "fmtCollectLink": "collect link from: {link}",
   "fmtVersion": "VERSION: {version}",
   "fmtLicense": "LICENSE: {license}",

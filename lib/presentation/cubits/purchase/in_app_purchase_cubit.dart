@@ -40,6 +40,8 @@ class InAppPurchaseCubit extends Cubit<InAppPurchaseState> {
         } on Exception catch (e) {
           logger.e(e);
         }
+      } else {
+        // todo await InAppPurchase.instance.restorePurchases();
       }
     });
   }
@@ -100,6 +102,7 @@ class InAppPurchaseCubit extends Cubit<InAppPurchaseState> {
   }
 
   bool isPurchased() {
+    // todo refactor to future wait for cache info
     return state is InAppPurchaseResult && (state as InAppPurchaseResult).purchased;
   }
 }

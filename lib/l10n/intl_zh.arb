@@ -34,6 +34,7 @@
   "titleAbout": "关于Pocket",
   "titleUpdate": "版本更新",
   "titleWebDAV": "WebDAV",
+  "titlePurchase": "订阅",
   "fmtCollectLink": "从以下内容提取链接: {link}",
   "fmtVersion": "版本: {version}",
   "fmtLicense": "开源协议: {license}",

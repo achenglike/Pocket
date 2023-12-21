@@ -66,6 +66,7 @@ class MessageLookup extends MessageLookupByLibrary {
         "titleAllTag": MessageLookupByLibrary.simpleMessage("全部标签"),
         "titleDevTool": MessageLookupByLibrary.simpleMessage("解析服务"),
         "titleLog": MessageLookupByLibrary.simpleMessage("日志"),
+        "titlePurchase": MessageLookupByLibrary.simpleMessage("订阅"),
         "titleSpiders": MessageLookupByLibrary.simpleMessage("爬虫"),
         "titleTasks": MessageLookupByLibrary.simpleMessage("当前任务"),
         "titleUpdate": MessageLookupByLibrary.simpleMessage("版本更新"),

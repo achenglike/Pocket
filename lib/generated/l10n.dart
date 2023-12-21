@@ -410,6 +410,16 @@ class S {
     );
   }
 
+  /// `Subscribe`
+  String get titlePurchase {
+    return Intl.message(
+      'Subscribe',
+      name: 'titlePurchase',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `collect link from: {link}`
   String fmtCollectLink(Object link) {
     return Intl.message(
