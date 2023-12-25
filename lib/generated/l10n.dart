@@ -629,6 +629,16 @@ class S {
       args: [],
     );
   }
+
+  /// `Device time error, please check your device time`
+  String get deviceTimeError {
+    return Intl.message(
+      'Device time error, please check your device time',
+      name: 'deviceTimeError',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {

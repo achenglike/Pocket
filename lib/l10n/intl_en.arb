@@ -56,5 +56,6 @@
   "webDAVUrl": "Url address",
   "webDAVUsername": "username",
   "webDAVPassword": "password",
-  "webDAVConnectFail": "WebDAV connect fail"
+  "webDAVConnectFail": "WebDAV connect fail",
+  "deviceTimeError": "Device time error, please check your device time"
 }

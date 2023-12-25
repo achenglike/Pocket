@@ -55,5 +55,6 @@
   "webDAVUrl": "服务器地址",
   "webDAVUsername": "用户名",
   "webDAVPassword": "密码",
-  "webDAVConnectFail": "WebDAV连接失败"
+  "webDAVConnectFail": "WebDAV连接失败",
+  "deviceTimeError": "当前设备时间错误，请检查设备时间"
 }

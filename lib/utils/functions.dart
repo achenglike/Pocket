@@ -4,14 +4,13 @@
 
 import 'package:pocket/utils/logger.dart';
 
-Future<void> retry(Future<void> Function() codeBlock,
+Future<T> retry<T>(Future<T> Function() codeBlock,
     {int maxAttempts = 3}) async {
   int attempt = 0;
 
   while (true) {
     try {
-      await codeBlock();
-      return;
+      return await codeBlock();
     } catch (error) {
       logger.e("Attempt $attempt failed: $error");
       attempt++;

@@ -31,6 +31,8 @@ class MessageLookup extends MessageLookupByLibrary {
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
         "appName": MessageLookupByLibrary.simpleMessage("Pocket"),
+        "deviceTimeError": MessageLookupByLibrary.simpleMessage(
+            "Device time error, please check your device time"),
         "fmtCollectLink": m0,
         "fmtLicense": m1,
         "fmtNewMedia": m2,
