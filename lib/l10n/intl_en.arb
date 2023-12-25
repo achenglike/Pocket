@@ -57,5 +57,11 @@
   "webDAVUsername": "username",
   "webDAVPassword": "password",
   "webDAVConnectFail": "WebDAV connect fail",
-  "deviceTimeError": "Device time error, please check your device time"
+  "deviceTimeError": "Device time error, please check your device time",
+  "paySuccess": "Pay Success",
+  "payDescFmt": "{time} subscribe for {num}{unit}",
+  "timeDay": "Day",
+  "timeMonth": "Month",
+  "timeYear": "Year",
+  "timeWeek": "Week"
 }

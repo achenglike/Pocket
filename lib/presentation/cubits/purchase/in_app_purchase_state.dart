@@ -19,12 +19,14 @@ class InAppPurchaseLoading extends InAppPurchaseState {
 }
 
 class InAppPurchaseResult extends InAppPurchaseState {
-  final bool purchased;
+  final String purchaseTime;
+  final int periodNum;
+  final PeriodUnit periodUnit;
 
-  const InAppPurchaseResult(this.purchased);
+  const InAppPurchaseResult(this.purchaseTime, this.periodNum, this.periodUnit);
 
   @override
-  List<Object> get props => [purchased];
+  List<Object> get props => [purchaseTime, periodNum, periodUnit];
 }
 
 class InAppPurchaseError extends InAppPurchaseState {

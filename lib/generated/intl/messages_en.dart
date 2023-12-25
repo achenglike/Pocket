@@ -28,6 +28,8 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m3(version) => "VERSION: ${version}";
 
+  static String m4(time, num, unit) => "${time} subscribe for ${num}${unit}";
+
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
         "appName": MessageLookupByLibrary.simpleMessage("Pocket"),
@@ -65,6 +67,8 @@ class MessageLookup extends MessageLookupByLibrary {
         "pagePageStateFail":
             MessageLookupByLibrary.simpleMessage("Pending Task Fail"),
         "pageStateEmpty": MessageLookupByLibrary.simpleMessage("No Data"),
+        "payDescFmt": m4,
+        "paySuccess": MessageLookupByLibrary.simpleMessage("Pay Success"),
         "spiderInputHint": MessageLookupByLibrary.simpleMessage("input url"),
         "spiderStoreUrl":
             MessageLookupByLibrary.simpleMessage("Set spider store url"),
@@ -74,6 +78,10 @@ class MessageLookup extends MessageLookupByLibrary {
         "taskStateFail": MessageLookupByLibrary.simpleMessage("Failed Task"),
         "taskStatePending":
             MessageLookupByLibrary.simpleMessage("Pending Task"),
+        "timeDay": MessageLookupByLibrary.simpleMessage("Day"),
+        "timeMonth": MessageLookupByLibrary.simpleMessage("Month"),
+        "timeWeek": MessageLookupByLibrary.simpleMessage("Week"),
+        "timeYear": MessageLookupByLibrary.simpleMessage("Year"),
         "titleAbout": MessageLookupByLibrary.simpleMessage("About Pocket"),
         "titleAllTag": MessageLookupByLibrary.simpleMessage("All Tags"),
         "titleDevTool": MessageLookupByLibrary.simpleMessage("Parse Server"),

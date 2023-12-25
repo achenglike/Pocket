@@ -56,5 +56,11 @@
   "webDAVUsername": "用户名",
   "webDAVPassword": "密码",
   "webDAVConnectFail": "WebDAV连接失败",
-  "deviceTimeError": "当前设备时间错误，请检查设备时间"
+  "deviceTimeError": "当前设备时间错误，请检查设备时间",
+  "paySuccess": "支付成功",
+  "payDescFmt": "{time}订阅了{num}{unit}",
+  "timeDay": "天",
+  "timeMonth": "月",
+  "timeYear": "年",
+  "timeWeek": "周"
 }

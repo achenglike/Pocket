@@ -37,25 +37,85 @@ class InappPurchaseView extends HookWidget {
         )),
         body: BlocBuilder<InAppPurchaseCubit, InAppPurchaseState>(
             builder: (context, state) {
-          if (state is InAppPurchaseResult && state.purchased) {
-            context.go("/");
+          if (state is InAppPurchaseResult) {
+            _showSubscribeDialog(state, context);
           }
-          return snapshot.hasData
-              ? Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                  child: Column(
-                    children: (snapshot.data ?? [])
-                        .map((e) => _productionItem(e))
-                        .toList(),
+          return Stack(
+            children: [
+              Positioned(
+                top: 0,
+                left: 0,
+                bottom: 0,
+                right: 0,
+                child: Center(
+                  child: snapshot.hasData
+                      ? Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                          child: Column(
+                            children: (snapshot.data ?? [])
+                                .map((e) => _productionItem(e))
+                                .toList(),
+                          ),
+                        )
+                      : (snapshot.hasError
+                          ? GestureDetector(
+                              onTap: () => retryCount.value++,
+                              child:
+                                  const Center(child: Icon(Ionicons.refresh)),
+                            )
+                          : const Center(child: CupertinoActivityIndicator())),
+                ),
+              ),
+              if (state is InAppPurchaseLoading)
+                const Positioned(
+                  top: 0,
+                  left: 0,
+                  bottom: 0,
+                  right: 0,
+                  child: Center(
+                    child: Center(child: CupertinoActivityIndicator())
                   ),
                 )
-              : (snapshot.hasError
-                  ? GestureDetector(
-                      onTap: () => retryCount.value++,
-                      child: const Center(child: Icon(Ionicons.refresh)),
-                    )
-                  : const Center(child: CupertinoActivityIndicator()));
+            ],
+          );
         }));
+  }
+
+  void _showSubscribeDialog(InAppPurchaseResult state, BuildContext context) {
+    late String periodUnit;
+    switch (state.periodUnit) {
+      case PeriodUnit.day:
+        periodUnit = S.of(context).timeDay;
+        break;
+      case PeriodUnit.week:
+        periodUnit = S.of(context).timeWeek;
+        break;
+      case PeriodUnit.month:
+        periodUnit = S.of(context).timeMonth;
+        break;
+      case PeriodUnit.year:
+        periodUnit = S.of(context).timeYear;
+    }
+    var desc = S.of(context).payDescFmt(
+        DateTime.parse(state.purchaseTime).toLocal().toString(),
+        state.periodNum,
+        periodUnit);
+    showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return AlertDialog(
+            title: Text(S.of(context).paySuccess),
+            content: Text(desc),
+            actions: [
+              TextButton(
+                onPressed: () {
+                  context.go("/");
+                },
+                child: Text(MaterialLocalizations.of(context).okButtonLabel),
+              ),
+            ],
+          );
+        });
   }
 
   TextButton _productionItem(ProductDetails details) {

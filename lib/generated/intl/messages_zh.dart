@@ -28,6 +28,8 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m3(version) => "版本: ${version}";
 
+  static String m4(time, num, unit) => "${time}订阅了${num}${unit}";
+
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
         "deviceTimeError":
@@ -58,12 +60,18 @@ class MessageLookup extends MessageLookupByLibrary {
         "pagePageStateEmpty": MessageLookupByLibrary.simpleMessage("没有需要处理的任务"),
         "pagePageStateFail": MessageLookupByLibrary.simpleMessage("获取处理中任务失败"),
         "pageStateEmpty": MessageLookupByLibrary.simpleMessage("没有内容"),
+        "payDescFmt": m4,
+        "paySuccess": MessageLookupByLibrary.simpleMessage("支付成功"),
         "spiderInputHint": MessageLookupByLibrary.simpleMessage("输入url"),
         "spiderStoreUrl": MessageLookupByLibrary.simpleMessage("设置爬虫商店url"),
         "taskDeleteContent": MessageLookupByLibrary.simpleMessage("确定删除?"),
         "taskDeleteTitle": MessageLookupByLibrary.simpleMessage("删除内容"),
         "taskStateFail": MessageLookupByLibrary.simpleMessage("失败的任务"),
         "taskStatePending": MessageLookupByLibrary.simpleMessage("待执行任务"),
+        "timeDay": MessageLookupByLibrary.simpleMessage("天"),
+        "timeMonth": MessageLookupByLibrary.simpleMessage("月"),
+        "timeWeek": MessageLookupByLibrary.simpleMessage("周"),
+        "timeYear": MessageLookupByLibrary.simpleMessage("年"),
         "titleAbout": MessageLookupByLibrary.simpleMessage("关于Pocket"),
         "titleAllTag": MessageLookupByLibrary.simpleMessage("全部标签"),
         "titleDevTool": MessageLookupByLibrary.simpleMessage("解析服务"),

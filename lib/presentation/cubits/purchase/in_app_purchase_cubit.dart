@@ -13,7 +13,10 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_iap_verificator/flutter_iap_verificator.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
+import 'package:in_app_purchase_storekit/in_app_purchase_storekit.dart';
+import 'package:in_app_purchase_storekit/store_kit_wrappers.dart';
 import 'package:oktoast/oktoast.dart';
+import 'package:pocket/utils/extensions/remeber_stream_controller.dart';
 import 'package:pocket/utils/functions.dart';
 import 'package:pocket/utils/logger.dart';
 
@@ -22,6 +25,7 @@ part 'in_app_purchase_state.dart';
 class InAppPurchaseCubit extends Cubit<InAppPurchaseState> {
   final Set<String> _kIds = <String>{'product1', 'product2'};
   final String _orderKey = "orderInfo";
+  final RememberStreamController<bool> _inServicingPeriod = RememberStreamController();
 
   final _secureStorage = const FlutterSecureStorage(
       aOptions: AndroidOptions(
@@ -39,9 +43,9 @@ class InAppPurchaseCubit extends Cubit<InAppPurchaseState> {
       if (value != null && value.isNotEmpty) {
         try {
           List<_LocalPurchaseVerification> list = jsonDecode(value).map((e) => _LocalPurchaseVerification.fromJson(e)).toList();
-          bool anyUseableNow = await Future.any(list.map((e) => _verifyPurchase(e)));
+          bool anyUseableNow = await Future.any(list.map((e) => _verifyServicingPeriod(e)));
           if (anyUseableNow) {
-            emit(const InAppPurchaseResult(true));
+            _inServicingPeriod.add(true);
           }
         } on Exception catch (e) {
           logger.e(e);
@@ -80,11 +84,11 @@ class InAppPurchaseCubit extends Cubit<InAppPurchaseState> {
             emit(InAppPurchaseError(Exception(
                 "illegal purchase id:$purchaseID or date:$transactionDate")));
           } else {
-            var deliver =
+            var deliver = await
                 _productToDeliver(purchaseDetails, purchaseID, transactionDate);
             bool valid = await _verifyPurchase(deliver);
             if (valid) {
-              emit(const InAppPurchaseResult(true));
+              emit(InAppPurchaseResult(deliver.purchaseTime, deliver.periodNum, deliver.periodUnit));
               await _deliverProduct(deliver);
             } else {
               emit(InAppPurchaseError(Exception("purchase valid fail")));
@@ -103,8 +107,29 @@ class InAppPurchaseCubit extends Cubit<InAppPurchaseState> {
     showToast(iapError.message);
   }
 
-  _LocalPurchaseVerification _productToDeliver(PurchaseDetails purchaseDetails,
-      String purchaseID, String transactionDate) {
+  Future<_LocalPurchaseVerification> _productToDeliver(PurchaseDetails purchaseDetails,
+      String purchaseID, String transactionDate) async {
+    var product = (await InAppPurchase.instance.queryProductDetails(<String>{purchaseID})).productDetails[0];
+    PeriodUnit unit = PeriodUnit.month;
+    var numberOfUnits = 0;
+    if (product is AppStoreProductDetails) {
+      numberOfUnits = product.skProduct.subscriptionPeriod?.numberOfUnits ?? 1;
+      switch (product.skProduct.subscriptionPeriod?.unit) {
+        case null:
+          break;
+        case SKSubscriptionPeriodUnit.day:
+          unit = PeriodUnit.day;
+          break;
+        case SKSubscriptionPeriodUnit.week:
+          unit = PeriodUnit.week;
+          break;
+        case SKSubscriptionPeriodUnit.month:
+          unit = PeriodUnit.month;
+          break;
+        case SKSubscriptionPeriodUnit.year:
+          unit = PeriodUnit.year;
+        }
+    }
     return _LocalPurchaseVerification(
         serverVerificationData:
             purchaseDetails.verificationData.serverVerificationData,
@@ -114,18 +139,8 @@ class InAppPurchaseCubit extends Cubit<InAppPurchaseState> {
         purchaseId: purchaseID,
         productId: purchaseDetails.productID,
         purchaseTime: transactionDate,
-        periodNum: 1,
-        periodUnit: _PeriodUnit.day);
-  }
-
-  _deliverProduct(_LocalPurchaseVerification deliver) async {
-    List<_LocalPurchaseVerification> list = [];
-    var old = await _secureRead(_orderKey);
-    if (old!= null && old.isNotEmpty) {
-      list = jsonDecode(old).map((e) => _LocalPurchaseVerification.fromJson(e)).toList();
-    }
-    list.insert(0, deliver);
-    _secureSave(_orderKey, jsonEncode(list.map((e) => e.toJson())));
+        periodNum: numberOfUnits,
+        periodUnit: unit);
   }
 
   void _handleInvalidPurchase(PurchaseDetails purchaseDetails) {
@@ -133,6 +148,11 @@ class InAppPurchaseCubit extends Cubit<InAppPurchaseState> {
   }
 
   _verifyPurchase(_LocalPurchaseVerification verification) async {
+    return FlutterIapVerificator().verify(
+        Uint8List.fromList(utf8.encode(verification.localVerificationData)));
+  }
+
+  _verifyServicingPeriod(_LocalPurchaseVerification verification) async {
     var legalTime = await retry(() async {
       Dio dio = Dio();
       Response response = await dio.get('https://www.apple.com');
@@ -153,14 +173,40 @@ class InAppPurchaseCubit extends Cubit<InAppPurchaseState> {
       return false;
     }
 
-    // todo verify order time and service period
-    return FlutterIapVerificator().verify(
-        Uint8List.fromList(utf8.encode(verification.localVerificationData)));
+    var expireTime = DateTime.now().subtract(const Duration(minutes: 1));
+    var purchaseTime = DateTime.fromMillisecondsSinceEpoch(int.parse(verification.purchaseTime));
+    switch (verification.periodUnit) {
+      case PeriodUnit.day:
+        expireTime = purchaseTime._copyWith(day: purchaseTime.day);
+        break;
+      case PeriodUnit.month:
+        expireTime = purchaseTime._copyWith(month: purchaseTime.month + verification.periodNum);
+        break;
+      case PeriodUnit.year:
+        expireTime = purchaseTime._copyWith(year: purchaseTime.year + verification.periodNum);
+        break;
+      case PeriodUnit.week:
+        expireTime = purchaseTime._copyWith(day: purchaseTime.day + verification.periodNum * 7);
+        break;
+      }
+    return expireTime.isAfter(DateTime.now());
+  }
+
+  _deliverProduct(_LocalPurchaseVerification deliver) async {
+    if (_verifyServicingPeriod(deliver)) {
+      _inServicingPeriod.add(true);
+      List<_LocalPurchaseVerification> list = [];
+      var old = await _secureRead(_orderKey);
+      if (old!= null && old.isNotEmpty) {
+        list = jsonDecode(old).map((e) => _LocalPurchaseVerification.fromJson(e)).toList();
+      }
+      list.insert(0, deliver);
+      _secureSave(_orderKey, jsonEncode(list.map((e) => e.toJson())));
+    }
   }
 
   bool isPurchased() {
-    return state is InAppPurchaseResult &&
-        (state as InAppPurchaseResult).purchased;
+    return _inServicingPeriod.lastValue == true;
   }
 
   Future<ProductDetailsResponse> fetchProductions() {
@@ -197,7 +243,7 @@ class _LocalPurchaseVerification {
   final String purchaseId;
   final String productId;
   final String purchaseTime;
-  final _PeriodUnit periodUnit;
+  final PeriodUnit periodUnit;
   final int periodNum;
 
   Map<String, dynamic> toJson() {
@@ -221,13 +267,13 @@ class _LocalPurchaseVerification {
         purchaseId: json["purchaseId"],
         productId: json["productId"],
         purchaseTime: json["purchaseTime"],
-        periodUnit: _PeriodUnit.values
+        periodUnit: PeriodUnit.values
             .firstWhere((e) => e.toString() == json["periodUnit"]),
         periodNum: json["periodNum"]);
   }
 }
 
-enum _PeriodUnit {
+enum PeriodUnit {
   day,
   week,
   month,
@@ -249,4 +295,30 @@ String _decryptAES(String encrypted) {
       IV(Uint8List.fromList(base64.decode(encrypted.substring(0, ivLength))));
   final encryptedText = encrypted.substring(ivLength);
   return _encrypter.decrypt64(encryptedText, iv: extractedIV);
+}
+
+
+extension _DateTimeCopy on DateTime {
+  DateTime _copyWith({
+    int? year,
+    int? month,
+    int? day,
+    int? hour,
+    int? minute,
+    int? second,
+    int? millisecond,
+    int? microsecond,
+    bool? isUtc,
+  }) {
+    return ((isUtc ?? this.isUtc) ? DateTime.utc : DateTime.new)(
+      year ?? this.year,
+      month ?? this.month,
+      day ?? this.day,
+      hour ?? this.hour,
+      minute ?? this.minute,
+      second ?? this.second,
+      millisecond ?? this.millisecond,
+      microsecond ?? this.microsecond,
+    );
+  }
 }

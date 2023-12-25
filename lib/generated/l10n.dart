@@ -639,6 +639,66 @@ class S {
       args: [],
     );
   }
+
+  /// `Pay Success`
+  String get paySuccess {
+    return Intl.message(
+      'Pay Success',
+      name: 'paySuccess',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{time} subscribe for {num}{unit}`
+  String payDescFmt(Object time, Object num, Object unit) {
+    return Intl.message(
+      '$time subscribe for $num$unit',
+      name: 'payDescFmt',
+      desc: '',
+      args: [time, num, unit],
+    );
+  }
+
+  /// `Day`
+  String get timeDay {
+    return Intl.message(
+      'Day',
+      name: 'timeDay',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Month`
+  String get timeMonth {
+    return Intl.message(
+      'Month',
+      name: 'timeMonth',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Year`
+  String get timeYear {
+    return Intl.message(
+      'Year',
+      name: 'timeYear',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Week`
+  String get timeWeek {
+    return Intl.message(
+      'Week',
+      name: 'timeWeek',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {
