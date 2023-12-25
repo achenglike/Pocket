@@ -137,6 +137,8 @@ dependencies:
   encrypt: 5.0.3
   # in_app_purchase BSD-3-Clause
   in_app_purchase: 3.1.11
+  # validate iap locally only iOS MIT
+  flutter_iap_verificator: 0.0.1
 
   # Icons
   ionicons: 0.2.2

@@ -4,10 +4,12 @@
 
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_iap_verificator/flutter_iap_verificator.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:oktoast/oktoast.dart';
 import 'package:pocket/utils/logger.dart';
@@ -123,7 +125,6 @@ class InAppPurchaseCubit extends Cubit<InAppPurchaseState> {
   }
 
   _verifyPurchase(PurchaseDetails purchaseDetails) {
-    // todo verify purchase
     purchaseDetails.verificationData;
     logger.e(purchaseDetails.productID);
     logger.e(purchaseDetails.purchaseID);
@@ -131,7 +132,7 @@ class InAppPurchaseCubit extends Cubit<InAppPurchaseState> {
     logger.e(purchaseDetails.verificationData.source);
     logger.e(purchaseDetails.verificationData.localVerificationData);
     logger.e(purchaseDetails.verificationData.serverVerificationData);
-    return true;
+    return FlutterIapVerificator().verify(Uint8List.fromList(utf8.encode(purchaseDetails.verificationData.localVerificationData)));
   }
 
   bool isPurchased() {
