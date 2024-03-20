@@ -23,49 +23,54 @@ class PhotoView extends HookWidget {
     _controller  = PageController(initialPage: position);
     final currentIndex = useState(position);
 
-    return Container(
-      height: double.infinity,
-      child: Stack(
-        alignment: Alignment.bottomRight,
-        children: [
-          PhotoViewGallery.builder(
-            scrollPhysics: const BouncingScrollPhysics(),
-            builder: (BuildContext context, int index) {
-              return PhotoViewGalleryPageOptions(
-                imageProvider: imgs[index].imageProvider(),
-                initialScale: PhotoViewComputedScale.contained,
-                heroAttributes: PhotoViewHeroAttributes(tag: imgs[index]),
-              );
-            },
-            itemCount: imgs.length,
-            loadingBuilder: (context, event) => Center(
-              child: SizedBox(
-                width: 20.0,
-                height: 20.0,
-                child: CircularProgressIndicator(
-                  value: event == null
-                      ? 0
-                      : event.cumulativeBytesLoaded /
-                          (event.expectedTotalBytes ?? 100),
+    return GestureDetector(
+      onTap: () {
+        Navigator.of(context).pop();
+      },
+      child: SizedBox(
+        height: double.infinity,
+        child: Stack(
+          alignment: Alignment.bottomRight,
+          children: [
+            PhotoViewGallery.builder(
+              scrollPhysics: const BouncingScrollPhysics(),
+              builder: (BuildContext context, int index) {
+                return PhotoViewGalleryPageOptions(
+                  imageProvider: imgs[index].imageProvider(),
+                  initialScale: PhotoViewComputedScale.contained,
+                  heroAttributes: PhotoViewHeroAttributes(tag: imgs[index]),
+                );
+              },
+              itemCount: imgs.length,
+              loadingBuilder: (context, event) => Center(
+                child: SizedBox(
+                  width: 20.0,
+                  height: 20.0,
+                  child: CircularProgressIndicator(
+                    value: event == null
+                        ? 0
+                        : event.cumulativeBytesLoaded /
+                        (event.expectedTotalBytes ?? 100),
+                  ),
                 ),
               ),
+              onPageChanged: (page) => {currentIndex.value = page},
+              pageController: _controller,
             ),
-            onPageChanged: (page) => {currentIndex.value = page},
-            pageController: _controller,
-          ),
-          Container(
-            padding: const EdgeInsets.all(20.0),
-            alignment: Alignment.bottomCenter,
-            child: Text(
-              "${currentIndex.value + 1}/${imgs.length}",
-              style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 14.0,
-                  fontWeight: FontWeight.normal,
-                  decoration: TextDecoration.none),
+            Container(
+              padding: const EdgeInsets.all(20.0),
+              alignment: Alignment.bottomCenter,
+              child: Text(
+                "${currentIndex.value + 1}/${imgs.length}",
+                style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 14.0,
+                    fontWeight: FontWeight.normal,
+                    decoration: TextDecoration.none),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
