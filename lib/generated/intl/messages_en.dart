@@ -69,6 +69,8 @@ class MessageLookup extends MessageLookupByLibrary {
         "pageStateEmpty": MessageLookupByLibrary.simpleMessage("No Data"),
         "payDescFmt": m4,
         "paySuccess": MessageLookupByLibrary.simpleMessage("Pay Success"),
+        "spiderInitFail":
+            MessageLookupByLibrary.simpleMessage("spider node init fail"),
         "spiderInputHint": MessageLookupByLibrary.simpleMessage("input url"),
         "spiderStoreUrl":
             MessageLookupByLibrary.simpleMessage("Set spider store url"),

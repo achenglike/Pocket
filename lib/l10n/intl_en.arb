@@ -63,5 +63,6 @@
   "timeDay": "Day",
   "timeMonth": "Month",
   "timeYear": "Year",
-  "timeWeek": "Week"
+  "timeWeek": "Week",
+  "spiderInitFail": "spider node init fail"
 }

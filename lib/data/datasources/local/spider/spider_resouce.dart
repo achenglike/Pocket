@@ -7,7 +7,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
-import 'package:get_storage/get_storage.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:pocket/domain/models/spider_model.dart';
 import 'package:pocket/utils/constants/strings.dart';
@@ -33,9 +32,7 @@ class SpiderResource {
   SpiderResource._internal() {
     getLocalSpiderScript().then((locals) async {
       _localSpiders.add(locals);
-      if (locals.isEmpty) {
-        _spiderInitial.add(SpiderInitResult.initializing());
-      }
+      _spiderInitial.add(SpiderInitResult.initializing());
       try {
         final remotes = await getNetSpiderScript();
         final localDate = locals.fold<Map<String, String>>({}, (map, e) {
@@ -55,13 +52,22 @@ class SpiderResource {
         _spiderInitial.add(SpiderInitResult.success());
       } catch(e) {
         logger.e(e);
-        _spiderInitial.add(SpiderInitResult.fail(e));
+        if (locals.isEmpty) {
+          // only no local spider node found
+          _spiderInitial.add(SpiderInitResult.fail(e));
+        } else {
+          _spiderInitial.add(SpiderInitResult.success());
+        }
       }
     });
   }
 
   StreamController<List<SpiderScript>> localSpidersStream() {
     return _localSpiders;
+  }
+
+  Stream<SpiderInitResult> spiderInitStream() {
+    return _spiderInitial.stream;
   }
 
   Future<Directory> _parseScriptFolder() async {
@@ -133,30 +139,5 @@ class SpiderResource {
       }
     });
     return scripts;
-  }
-}
-
-enum SpiderInitStatus {
-  initializing,
-  success,
-  error,
-}
-
-class SpiderInitResult {
-  final SpiderInitStatus status;
-  final Object? error;
-
-  const SpiderInitResult._(this.status, {this.error});
-
-  static SpiderInitResult initializing() {
-    return const SpiderInitResult._(SpiderInitStatus.initializing);
-  }
-
-  static SpiderInitResult success() {
-    return const SpiderInitResult._(SpiderInitStatus.success);
-  }
-
-  static SpiderInitResult fail(Object error) {
-    return SpiderInitResult._(SpiderInitStatus.error, error: error);
   }
 }

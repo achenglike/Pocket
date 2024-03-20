@@ -55,6 +55,6 @@ Future<void> initializeDependencies() async {
   );
 
   locator.registerSingleton<NsfwService>(
-    NsfwService()..init(nsfwModel),
+    NsfwService(),
   );
 }

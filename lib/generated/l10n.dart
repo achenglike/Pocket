@@ -699,6 +699,16 @@ class S {
       args: [],
     );
   }
+
+  /// `spider node init fail`
+  String get spiderInitFail {
+    return Intl.message(
+      'spider node init fail',
+      name: 'spiderInitFail',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {

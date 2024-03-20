@@ -62,5 +62,6 @@
   "timeDay": "天",
   "timeMonth": "月",
   "timeYear": "年",
-  "timeWeek": "周"
+  "timeWeek": "周",
+  "spiderInitFail": "爬虫加载失败"
 }

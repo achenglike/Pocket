@@ -18,6 +18,11 @@ class SpiderRepositoryImpl extends SpiderRepository {
 
   SpiderRepositoryImpl(this.spiderService);
 
+
+  @override
+  Stream<SpiderInitResult> spiderInitStream() =>
+      spiderService.spiderInitStream();
+
   @override
   Future<DataState<List<SpiderScript>>> getNetSpiderScript() async {
     try {

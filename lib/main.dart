@@ -23,6 +23,7 @@ import 'package:pocket/presentation/cubits/clipboard/clipboard_cubit.dart';
 import 'package:pocket/presentation/cubits/purchase/in_app_purchase_cubit.dart';
 import 'package:pocket/presentation/cubits/setting/devtool_cubit.dart';
 import 'package:pocket/presentation/cubits/setting/nsfw_blur_cubit.dart';
+import 'package:pocket/presentation/cubits/spider/spiders_init_cubit.dart';
 import 'package:pocket/presentation/cubits/spider/spiders_local_cubit.dart';
 import 'package:pocket/presentation/cubits/spider/spiders_net_cubit.dart';
 import 'package:pocket/presentation/cubits/spider/url_content_cubit.dart';
@@ -117,6 +118,11 @@ class MyApp extends StatelessWidget {
         ),
         BlocProvider(
           create: (context) => SpidersNetCubit(
+            locator<SpiderRepository>(),
+          ),
+        ),
+        BlocProvider(
+          create: (context) => SpidersInitCubit(
             locator<SpiderRepository>(),
           ),
         ),

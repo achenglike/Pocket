@@ -20,6 +20,9 @@ class SpiderService {
     SpiderEngine();
   }
 
+  Stream<SpiderInitResult> spiderInitStream() =>
+      SpiderResource().spiderInitStream();
+
   Future<List<SpiderScript>> getLocalSpiderScript() =>
       SpiderResource().getLocalSpiderScript();
 

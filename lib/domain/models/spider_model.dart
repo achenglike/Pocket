@@ -55,3 +55,29 @@ class SpiderScript {
     });
   }
 }
+
+
+enum SpiderInitStatus {
+  initializing,
+  success,
+  error,
+}
+
+class SpiderInitResult {
+  final SpiderInitStatus status;
+  final Object? error;
+
+  const SpiderInitResult._(this.status, {this.error});
+
+  static SpiderInitResult initializing() {
+    return const SpiderInitResult._(SpiderInitStatus.initializing);
+  }
+
+  static SpiderInitResult success() {
+    return const SpiderInitResult._(SpiderInitStatus.success);
+  }
+
+  static SpiderInitResult fail(Object error) {
+    return SpiderInitResult._(SpiderInitStatus.error, error: error);
+  }
+}

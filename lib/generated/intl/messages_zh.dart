@@ -62,6 +62,7 @@ class MessageLookup extends MessageLookupByLibrary {
         "pageStateEmpty": MessageLookupByLibrary.simpleMessage("没有内容"),
         "payDescFmt": m4,
         "paySuccess": MessageLookupByLibrary.simpleMessage("支付成功"),
+        "spiderInitFail": MessageLookupByLibrary.simpleMessage("爬虫加载失败"),
         "spiderInputHint": MessageLookupByLibrary.simpleMessage("输入url"),
         "spiderStoreUrl": MessageLookupByLibrary.simpleMessage("设置爬虫商店url"),
         "taskDeleteContent": MessageLookupByLibrary.simpleMessage("确定删除?"),

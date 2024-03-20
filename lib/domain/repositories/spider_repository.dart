@@ -11,6 +11,8 @@ import '../../utils/resources/data_state.dart';
 import '../models/spider_model.dart';
 
 abstract class SpiderRepository {
+  Stream<SpiderInitResult> spiderInitStream();
+
   Future<DataState<List<SpiderScript>>> getLocalSpiderScript();
 
   Future<DataState<List<SpiderScript>>> getNetSpiderScript();

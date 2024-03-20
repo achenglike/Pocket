@@ -21,6 +21,7 @@ import 'package:pocket/presentation/views/task_view.dart';
 import 'package:pocket/presentation/views/tasks_view.dart';
 import 'package:pocket/presentation/views/webdav_view.dart';
 import 'package:pocket/presentation/widgets/clipboard_listen_widget.dart';
+import 'package:pocket/presentation/widgets/spider_init_widget.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../presentation/cubits/webdav/webdav_cubit.dart';
@@ -29,7 +30,7 @@ class Routes {
   static GoRouter goRouter = GoRouter(routes: [
     GoRoute(
       path: '/',
-      builder: (context, state) => ClipboardListenWidget(TasksView()),
+      builder: (context, state) => SpiderInitWidget(ClipboardListenWidget(TasksView())),
     ),
     GoRoute(
       path: '/spiders',
