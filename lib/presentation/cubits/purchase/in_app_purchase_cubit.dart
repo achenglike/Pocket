@@ -23,7 +23,7 @@ import 'package:pocket/utils/logger.dart';
 part 'in_app_purchase_state.dart';
 
 class InAppPurchaseCubit extends Cubit<InAppPurchaseState> {
-  final Set<String> _kIds = <String>{'product1', 'product2'};
+  final Set<String> _kIds = <String>{'com.imooc.testflutter.product2'};
   final String _orderKey = "orderInfo";
   final RememberStreamController<bool> _inServicingPeriod = RememberStreamController();
 
@@ -104,6 +104,8 @@ class InAppPurchaseCubit extends Cubit<InAppPurchaseState> {
   }
 
   void _handleError(IAPError iapError) {
+    logger.e(iapError);
+    // IAPError(code: purchase_error, source: app_store, message: SKErrorDomain, details: {NSLocalizedDescription: An unknown error occurred, NSUnderlyingError: {domain: ASDServerErrorDomain, userInfo: {NSLocalizedFailureReason: 你目前已订阅此项目}, code: 3532}})
     showToast(iapError.message);
   }
 

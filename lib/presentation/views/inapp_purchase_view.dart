@@ -8,6 +8,7 @@ import 'package:in_app_purchase_storekit/in_app_purchase_storekit.dart';
 import 'package:ionicons/ionicons.dart';
 import 'package:pocket/generated/l10n.dart';
 import 'package:pocket/presentation/cubits/purchase/in_app_purchase_cubit.dart';
+import 'package:pocket/utils/logger.dart';
 
 class InappPurchaseView extends HookWidget {
   const InappPurchaseView({Key? key}) : super(key: key);
@@ -123,8 +124,9 @@ class InappPurchaseView extends HookWidget {
     if (details is AppStoreProductDetails) {
       var priceLocale = details.skProduct.priceLocale;
       var subscriptionPeriod = details.skProduct.subscriptionPeriod;
+      // todo 根据details.id拉取商品的封面介绍等信息
       text =
-          "${details.price}${details.currencySymbol}购买${details.id} 时限:${subscriptionPeriod?.numberOfUnits}${subscriptionPeriod?.unit}";
+          "${details.price}${details.currencySymbol}购买${details.id} 时限:${subscriptionPeriod?.numberOfUnits} unit: ${subscriptionPeriod?.unit}";
     } else {
       text = "${details.price}${details.currencySymbol}购买${details.id}";
     }
