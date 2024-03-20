@@ -35,19 +35,6 @@ class SpidersView extends HookWidget {
         title: Text(
           S.of(context).titleSpiders,
         ),
-        actions: [
-          IconButton(
-            icon: const Icon(Ionicons.settings_outline),
-            onPressed: () async {
-              var nowUrl = await spidersNetCubit.getSpiderSource();
-              var url = await _spiderSourceSet(context, nowUrl);
-              if (url != null) {
-                await spidersNetCubit.updateSpiderSource(url);
-                await spidersNetCubit.fetch();
-              }
-            },
-          ),
-        ],
       ),
       body: BlocBuilder<SpidersLocalCubit, SpidersState>(
           builder: (_, localState) {
@@ -118,58 +105,6 @@ class SpidersView extends HookWidget {
       return SpiderStatus.uninstall;
     }
   }
-}
-
-Future<String?> _spiderSourceSet(BuildContext context, String hintUrl) {
-  TextEditingController _controllerFilled = TextEditingController();
-  return showDialog<String>(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: Text(S.of(context).spiderStoreUrl),
-      content: TextField(
-        controller: _controllerFilled,
-        decoration: InputDecoration(
-            suffixIcon: IconButton(
-              icon: const Icon(Icons.clear),
-              onPressed: () => _controllerFilled.clear(),
-            ),
-            hintText: S.of(context).spiderInputHint,
-            helperText: hintUrl,
-            helperStyle: const TextStyle(overflow: TextOverflow.visible),
-            filled: true,
-            border: const UnderlineInputBorder()),
-      ),
-      actions: <Widget>[
-        TextButton(
-          child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        FilledButton(
-          child: Text(MaterialLocalizations.of(context).okButtonLabel),
-          onPressed: () {
-            var value = _controllerFilled.text;
-            if (value.isNotEmpty) {
-              if (value.startsWith('http://') || value.startsWith('https://')) {
-                Navigator.of(context).pop(_controllerFilled.text);
-              } else {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(S.of(context).toastUrlSchemeError),
-                  ),
-                );
-              }
-            } else {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(S.of(context).toastUrlEmpty),
-                ),
-              );
-            }
-          },
-        ),
-      ],
-    ),
-  );
 }
 
 enum SpiderStatus {

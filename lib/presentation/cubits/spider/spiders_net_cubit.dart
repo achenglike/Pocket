@@ -26,10 +26,4 @@ class SpidersNetCubit extends BaseCubit<SpidersState, List<SpiderScript>> {
       }
     });
   }
-
-  Future<void> updateSpiderSource(String url) {
-    return _spiderRepository.updateSpiderSource(url);
-  }
-
-  Future<String> getSpiderSource() => _spiderRepository.getSpiderSource();
 }

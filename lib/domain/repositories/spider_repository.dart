@@ -34,8 +34,4 @@ abstract class SpiderRepository {
   Future<HtmlData> getUrlContent(String url);
 
   Future<String> runJSCode(String jsCode, String entry, String data);
-
-  Future<void> updateSpiderSource(String url);
-
-  Future<String> getSpiderSource();
 }

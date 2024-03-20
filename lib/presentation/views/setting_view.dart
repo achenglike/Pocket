@@ -84,14 +84,6 @@ List<_DrawerDestination> createMenu(BuildContext context) {
       }, // onTap
     ),
     _DrawerDestination(
-      S.of(context).menuSpiderStore, // label
-      const Icon(Icons.storefront_outlined), // icon
-      const Icon(Icons.storefront_rounded), // selectedIcon
-      (BuildContext context) {
-        context.push("/spiders");
-      }, // onTap
-    ),
-    _DrawerDestination(
         S.of(context).menuPendingTask,
         const Icon(Icons.pending_actions_outlined),
         const Icon(Icons.pending_actions_rounded), (context) {
@@ -162,6 +154,13 @@ List<_DrawerDestination> createMenu(BuildContext context) {
         );
       });
     }),
+    _DrawerDestination(
+      S.of(context).menuSpiderStore, // label
+      const Icon(Icons.storefront_outlined), // icon
+      const Icon(Icons.storefront_rounded), // selectedIcon
+          (BuildContext context) {
+        context.push("/spiders");
+      }, dev: true),
     _DrawerDestination(
         S.of(context).menuTaskLog,
         const Icon(Icons.feed_outlined),

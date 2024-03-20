@@ -92,14 +92,4 @@ class SpiderRepositoryImpl extends SpiderRepository {
   Future<String> runJSCode(String jsCode, String entry, String data) {
     return spiderService.runJSCode(jsCode, entry, data);
   }
-
-  @override
-  Future<void> updateSpiderSource(String url) {
-    return spiderService.updateSpiderSource(url);
-  }
-
-  @override
-  Future<String> getSpiderSource() {
-    return spiderService.getSpiderSource();
-  }
 }

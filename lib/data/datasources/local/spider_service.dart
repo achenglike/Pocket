@@ -4,7 +4,6 @@
 
 import 'dart:async';
 
-import 'package:flutter_js/extensions/fetch.dart';
 import 'package:flutter_js/flutter_js.dart';
 import 'package:pocket/data/datasources/local/spider/spider_browser.dart';
 import 'package:pocket/data/datasources/local/spider/spider_js.dart';
@@ -20,11 +19,6 @@ class SpiderService {
   SpiderService() {
     SpiderEngine();
   }
-
-  Future<void> updateSpiderSource(String url) =>
-      SpiderResource().updateSpiderSource(url);
-
-  Future<String> getSpiderSource() => SpiderResource().getSpiderSource();
 
   Future<List<SpiderScript>> getLocalSpiderScript() =>
       SpiderResource().getLocalSpiderScript();

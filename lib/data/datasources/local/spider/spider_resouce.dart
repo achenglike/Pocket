@@ -12,14 +12,18 @@ import 'package:path_provider/path_provider.dart';
 import 'package:pocket/domain/models/spider_model.dart';
 import 'package:pocket/utils/constants/strings.dart';
 import 'package:pocket/utils/extensions/github_proxy_extensions.dart';
+import 'package:pocket/utils/logger.dart';
 import 'package:pocket/utils/net/net_client.dart';
 
 class SpiderResource {
   final StreamController<List<SpiderScript>> _localSpiders =
       StreamController.broadcast();
+
+  final StreamController<SpiderInitResult> _spiderInitial =
+      StreamController.broadcast();
+
   final String _spiderConfigExt = "spider.node.json";
   final String _spiderFolder = "parseScript";
-  final String _prefUrlKey = "spider_source_url";
   final _dio = Dio()..interceptors.add(LogInterceptor());
 
   factory SpiderResource() => _instance;
@@ -27,8 +31,32 @@ class SpiderResource {
   static late final SpiderResource _instance = SpiderResource._internal();
 
   SpiderResource._internal() {
-    getLocalSpiderScript().then((value) {
-      _localSpiders.add(value);
+    getLocalSpiderScript().then((locals) async {
+      _localSpiders.add(locals);
+      if (locals.isEmpty) {
+        _spiderInitial.add(SpiderInitResult.initializing());
+      }
+      try {
+        final remotes = await getNetSpiderScript();
+        final localDate = locals.fold<Map<String, String>>({}, (map, e) {
+          map[e.id] = e.updateTime;
+          return map;
+        });
+        // compare and update
+        await Future.forEach<SpiderScript>(remotes, (element) async {
+          if (localDate.containsKey(element.id)) {
+            if (localDate[element.id] != element.updateTime) {
+              await saveSpiderScript(element);
+            }
+          } else {
+            await saveSpiderScript(element);
+          }
+        });
+        _spiderInitial.add(SpiderInitResult.success());
+      } catch(e) {
+        logger.e(e);
+        _spiderInitial.add(SpiderInitResult.fail(e));
+      }
     });
   }
 
@@ -73,7 +101,7 @@ class SpiderResource {
   }
 
   Future<List<SpiderScript>> getNetSpiderScript() async {
-    return NetClient().get((await getSpiderSource()), (data) {
+    return NetClient().get(appConfig, (data) {
       var json = jsonDecode(data);
       List extensions = json['extensions'];
       return extensions.map((element) => SpiderScript.fromJson(jsonEncode(element))).toList();
@@ -106,17 +134,29 @@ class SpiderResource {
     });
     return scripts;
   }
+}
 
-  Future<void> updateSpiderSource(String url) async {
-    await GetStorage().write(_prefUrlKey, url);
-    return;
+enum SpiderInitStatus {
+  initializing,
+  success,
+  error,
+}
+
+class SpiderInitResult {
+  final SpiderInitStatus status;
+  final Object? error;
+
+  const SpiderInitResult._(this.status, {this.error});
+
+  static SpiderInitResult initializing() {
+    return const SpiderInitResult._(SpiderInitStatus.initializing);
   }
 
-  Future<String> getSpiderSource() async {
-    var url = await GetStorage().read(_prefUrlKey);
-    if (url == null || url.isEmpty) {
-      url = appConfig;
-    }
-    return url;
+  static SpiderInitResult success() {
+    return const SpiderInitResult._(SpiderInitStatus.success);
+  }
+
+  static SpiderInitResult fail(Object error) {
+    return SpiderInitResult._(SpiderInitStatus.error, error: error);
   }
 }
