@@ -11,8 +11,8 @@ NS_ASSUME_NONNULL_BEGIN
 
 @protocol IapHelperDelegate <NSObject>
 
-- (void)purchaseSuccess;
-- (void)restoreSuceess;
+- (void)purchaseSuccess:(NSString *) data;
+- (void)restoreSuceess:(NSString *) data;
 
 @end
 

@@ -114,7 +114,7 @@
                 [[SKPaymentQueue defaultQueue] finishTransaction:transaction];
                 
                 if (self.delegate) {
-                    [self.delegate purchaseSuccess];
+                    [self.delegate purchaseSuccess: receipt];
                 }
             }
                 
@@ -136,7 +136,7 @@
                 [[SKPaymentQueue defaultQueue] finishTransaction:transaction];
                 
                 if (self.delegate) {
-                    [self.delegate restoreSuceess];
+                    [self.delegate restoreSuceess: receipt];
                 }
 
             }
