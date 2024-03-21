@@ -20,6 +20,7 @@ import 'package:pocket/domain/repositories/task_repository.dart';
 import 'package:pocket/domain/repositories/sync_cloud_repository.dart';
 import 'package:pocket/generated/l10n.dart';
 import 'package:pocket/presentation/cubits/clipboard/clipboard_cubit.dart';
+import 'package:pocket/presentation/cubits/purchase/in_app_purchase_cubit.dart';
 import 'package:pocket/presentation/cubits/setting/devtool_cubit.dart';
 import 'package:pocket/presentation/cubits/setting/nsfw_blur_cubit.dart';
 import 'package:pocket/presentation/cubits/spider/spiders_init_cubit.dart';
@@ -42,6 +43,7 @@ import 'package:pocket/presentation/cubits/url/pre_url_cubit.dart';
 import 'package:pocket/presentation/cubits/setting/version_cubit.dart';
 import 'package:pocket/presentation/cubits/webdav/sync_pending_cubit.dart';
 import 'package:pocket/presentation/cubits/webdav/webdav_cubit.dart';
+import 'package:pocket/presentation/service/purchase_service.dart';
 import 'package:pocket/utils/constants/color.dart';
 
 import 'config/application.dart';
@@ -171,6 +173,11 @@ class MyApp extends StatelessWidget {
         ),
         BlocProvider(
           create: (context) => DevtoolCubit(),
+        ),
+        BlocProvider(
+          create: (context) => InAppPurchaseCubit(
+            locator<PurchaseService>(),
+          ),
         ),
       ],
       child: OKToast(

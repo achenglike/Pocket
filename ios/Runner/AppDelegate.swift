@@ -67,7 +67,7 @@ extension AppDelegate: IapHelperDelegate {
             fatalError("rootViewController is not type FlutterViewController")
         }
         
-        let paramaters:[String : Any] = ["receipt":receipt, "date": date, "pid": pid, "type": type]
+        let paramaters:[String : Any] = ["receipt":receipt, "date": date, "pid": pid, "type": type] // type 0 购买 1 恢复
         
         let messageChannel = FlutterBasicMessageChannel(name: "com.imooc/purchase_success", binaryMessenger: controller.binaryMessenger)
         messageChannel.sendMessage(paramaters)

@@ -104,7 +104,7 @@
                 NSLog(@"交易完成了，需要验证一下内购凭证开通业务功能。");
                 
                 NSString *productId = transaction.payment.productIdentifier;
-                NSDate   *date      = transaction.transactionDate
+                NSDate   *date      = transaction.transactionDate;
                 NSString *receipt   = [[NSData dataWithContentsOfURL:[[NSBundle mainBundle] appStoreReceiptURL]] base64EncodedStringWithOptions:0];
                 
                 NSLog(@"交易凭证===%@",receipt);

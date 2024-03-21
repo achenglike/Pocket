@@ -4,9 +4,10 @@
 
 import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pocket/domain/models/tag_model.dart';
+import 'package:pocket/locator.dart';
+import 'package:pocket/presentation/service/purchase_service.dart';
 import 'package:pocket/presentation/views/about_view.dart';
 import 'package:pocket/presentation/views/inapp_purchase_view.dart';
 import 'package:pocket/presentation/views/inbrowser_view.dart';
@@ -23,7 +24,6 @@ import 'package:pocket/presentation/widgets/clipboard_listen_widget.dart';
 import 'package:pocket/presentation/widgets/spider_init_widget.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../presentation/cubits/webdav/webdav_cubit.dart';
 
 class Routes {
   static GoRouter goRouter = GoRouter(routes: [
@@ -43,12 +43,11 @@ class Routes {
       path: '/webdav',
       builder: (context, state) => const WebDAVView(),
       redirect: (BuildContext context, GoRouterState state) {
-        // if (!BlocProvider.of<InAppPurchaseCubit>(context).isPurchased()) {
-        //   return '/purchase';
-        // } else {
-        //   return null; // return "null" to display the intended route without redirecting
-        // }
-        return '/purchase';
+        if (!locator<PurchaseService>().inServicing()) {
+          return '/purchase';
+        } else {
+          return null; // return "null" to display the intended route without redirecting
+        }
       },
     ),
     GoRoute(

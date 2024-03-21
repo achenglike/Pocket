@@ -1,11 +1,9 @@
 import 'package:flutter/services.dart';
 
 class IOSPurchaseHelper {
-  static const BasicMessageChannel<String> purchaseSuccessChannel =
-      BasicMessageChannel('com.imooc/purchase_success', StringCodec());
+  static const BasicMessageChannel purchaseSuccessChannel =
+      BasicMessageChannel('com.imooc/purchase_success', StandardMessageCodec());
 
-  static const BasicMessageChannel<String> restoreSuccessChannel =
-      BasicMessageChannel('com.imooc/restore_success', StringCodec());
   static const MethodChannel _channel =
       MethodChannel("com.imooc/in_app_purchase");
 
