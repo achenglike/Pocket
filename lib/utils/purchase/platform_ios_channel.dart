@@ -11,6 +11,7 @@ class IOSPurchaseHelper {
 
   static Future<void> startPurchase(String productId) async {
     try {
+      print("called startPurchase");
       await _channel.invokeMethod('startPurchase', {'productId': productId});
     } on PlatformException catch (e) {
       print("Failed to invoke method: '${e.message}'.");

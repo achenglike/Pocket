@@ -7,7 +7,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pocket/domain/models/tag_model.dart';
-import 'package:pocket/presentation/cubits/purchase/in_app_purchase_cubit.dart';
 import 'package:pocket/presentation/views/about_view.dart';
 import 'package:pocket/presentation/views/inapp_purchase_view.dart';
 import 'package:pocket/presentation/views/inbrowser_view.dart';
@@ -44,11 +43,12 @@ class Routes {
       path: '/webdav',
       builder: (context, state) => const WebDAVView(),
       redirect: (BuildContext context, GoRouterState state) {
-        if (!BlocProvider.of<InAppPurchaseCubit>(context).isPurchased()) {
-          return '/purchase';
-        } else {
-          return null; // return "null" to display the intended route without redirecting
-        }
+        // if (!BlocProvider.of<InAppPurchaseCubit>(context).isPurchased()) {
+        //   return '/purchase';
+        // } else {
+        //   return null; // return "null" to display the intended route without redirecting
+        // }
+        return '/purchase';
       },
     ),
     GoRoute(
