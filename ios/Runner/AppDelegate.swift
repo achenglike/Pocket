@@ -61,24 +61,16 @@ import Flutter
 }
 
 extension AppDelegate: IapHelperDelegate {
-    func purchaseSuccess(_ data: String) {
+    func purchaseSuccess(withReceipt receipt: String, date: TimeInterval, productId pid: String, type: Int) {
         
         guard let controller = window?.rootViewController as? FlutterViewController else {
             fatalError("rootViewController is not type FlutterViewController")
         }
-
+        
+        let paramaters:[String : Any] = ["receipt":receipt, "date": date, "pid": pid, "type": type]
+        
         let messageChannel = FlutterBasicMessageChannel(name: "com.imooc/purchase_success", binaryMessenger: controller.binaryMessenger)
-        messageChannel.sendMessage(data)
-
-    }
-
-    func restoreSuceess(_ data: String) {
-        guard let controller = window?.rootViewController as? FlutterViewController else {
-            fatalError("rootViewController is not type FlutterViewController")
-        }
-
-        let messageChannel = FlutterBasicMessageChannel(name: "com.imooc/restore_success", binaryMessenger: controller.binaryMessenger)
-        messageChannel.sendMessage(data)
+        messageChannel.sendMessage(paramaters)
 
     }
 }

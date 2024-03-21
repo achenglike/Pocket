@@ -11,8 +11,8 @@ NS_ASSUME_NONNULL_BEGIN
 
 @protocol IapHelperDelegate <NSObject>
 
-- (void)purchaseSuccess:(NSString *) data;
-- (void)restoreSuceess:(NSString *) data;
+// 0 是原始购买  1 恢复
+- (void)purchaseSuccessWithReceipt:(NSString *)receipt date:(NSTimeInterval) date productId:(NSString *)pid type:(NSInteger)type;
 
 @end
 

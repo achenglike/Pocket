@@ -104,7 +104,7 @@
                 NSLog(@"交易完成了，需要验证一下内购凭证开通业务功能。");
                 
                 NSString *productId = transaction.payment.productIdentifier;
-                NSString *apun      = transaction.payment.applicationUsername?:@"";
+                NSDate   *date      = transaction.transactionDate
                 NSString *receipt   = [[NSData dataWithContentsOfURL:[[NSBundle mainBundle] appStoreReceiptURL]] base64EncodedStringWithOptions:0];
                 
                 NSLog(@"交易凭证===%@",receipt);
@@ -114,7 +114,7 @@
                 [[SKPaymentQueue defaultQueue] finishTransaction:transaction];
                 
                 if (self.delegate) {
-                    [self.delegate purchaseSuccess: receipt];
+                    [self.delegate purchaseSuccessWithReceipt:receipt date:date.timeIntervalSince1970 productId:productId type:0];
                 }
             }
                 
@@ -129,14 +129,14 @@
                 NSLog(@"回复购买");
                 
                 NSString *productId = transaction.payment.productIdentifier;
-                NSString *apun      = transaction.payment.applicationUsername?:@"";
+                NSDate   *date      = transaction.transactionDate;
                 NSString *receipt   = [[NSData dataWithContentsOfURL:[[NSBundle mainBundle] appStoreReceiptURL]] base64EncodedStringWithOptions:0];
                 
                 NSLog(@"恢复交易凭证===%@",receipt);
                 [[SKPaymentQueue defaultQueue] finishTransaction:transaction];
                 
                 if (self.delegate) {
-                    [self.delegate restoreSuceess: receipt];
+                    [self.delegate purchaseSuccessWithReceipt:receipt date:date.timeIntervalSince1970 productId:productId type:1];
                 }
 
             }
