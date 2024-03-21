@@ -16,6 +16,7 @@ import 'package:pocket/domain/repositories/tag_repository.dart';
 import 'package:pocket/domain/repositories/task_repository.dart';
 import 'package:pocket/domain/repositories/sync_cloud_repository.dart';
 import 'package:pocket/presentation/service/nsfw_service.dart';
+import 'package:pocket/presentation/service/purchase_service.dart';
 import 'package:pocket/utils/constants/strings.dart';
 
 final locator = GetIt.instance;
@@ -56,5 +57,8 @@ Future<void> initializeDependencies() async {
 
   locator.registerSingleton<NsfwService>(
     NsfwService(),
+  );
+  locator.registerSingleton<PurchaseService>(
+      PurchaseService()..init()
   );
 }

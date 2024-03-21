@@ -9,6 +9,7 @@ import 'package:ionicons/ionicons.dart';
 import 'package:pocket/generated/l10n.dart';
 import 'package:pocket/presentation/cubits/purchase/in_app_purchase_cubit.dart';
 import 'package:pocket/utils/logger.dart';
+import 'package:pocket/utils/purchase/platform_ios_channel.dart';
 
 class InappPurchaseView extends HookWidget {
   const InappPurchaseView({Key? key}) : super(key: key);
@@ -33,9 +34,11 @@ class InappPurchaseView extends HookWidget {
 
     return Scaffold(
         appBar: AppBar(
-            title: Text(
-          S.of(context).titlePurchase,
-        )),
+          title: Text(S.of(context).titlePurchase,),
+          actions: [
+            IconButton(onPressed: () => IOSPurchaseHelper.startPurchase("com.imooc.testflutter.product2"), icon: const Icon(Icons.search))
+          ],
+        ),
         body: BlocBuilder<InAppPurchaseCubit, InAppPurchaseState>(
             builder: (context, state) {
           if (state is InAppPurchaseResult) {
