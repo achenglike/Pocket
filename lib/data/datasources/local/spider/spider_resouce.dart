@@ -5,7 +5,10 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data' show ByteData;
 
+import 'package:flutter/services.dart' show rootBundle;
+import 'package:archive/archive_io.dart';
 import 'package:dio/dio.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:pocket/domain/models/spider_model.dart';
@@ -33,6 +36,10 @@ class SpiderResource {
     getLocalSpiderScript().then((locals) async {
       _localSpiders.add(locals);
       _spiderInitial.add(SpiderInitResult.initializing());
+      if (locals.isEmpty) {
+        // first init, use local assets
+        await _initLocalSpiders();
+      }
       try {
         final remotes = await getNetSpiderScript();
         final localDate = locals.fold<Map<String, String>>({}, (map, e) {
@@ -77,6 +84,65 @@ class SpiderResource {
     return scriptFolder;
   }
 
+  Future<String?> _extractInitSpiderToTemporaryDirectory() async {
+    // 获取临时目录路径
+    Directory tempDir = await getTemporaryDirectory();
+    String tempPath = tempDir.path;
+    // 读取assets中的zip文件为字节流
+    ByteData data = await rootBundle.load('assets/initial/spiders.zip');
+    List<int> bytes = data.buffer.asUint8List();
+
+    // 创建临时文件并写入字节流
+    File zipFile = File('$tempPath/spiders.zip');
+    await zipFile.writeAsBytes(bytes);
+    // 目标目录路径
+    String targetDirPath = '$tempPath/spiders';
+
+    try {
+      final inputStream = InputFileStream(zipFile.path);
+      final archive = ZipDecoder().decodeBuffer(inputStream);
+      extractArchiveToDisk(archive, targetDirPath);
+      return targetDirPath;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // sync save spider script to local
+  Future<void> _saveInitSpiderScript(SpiderScript script, String sourceFolder) async {
+    var scriptFolder = await _parseScriptFolder();
+    var jsonFile =
+    File(scriptFolder.path + '/${_fmtScriptNodeName(script.id)}');
+    await jsonFile.writeAsString(script.toJson());
+
+    // copy script.parseAsset file from sourceFolder to scriptFolder
+
+    // script.parseAsset 是一个路径资源地址字符串，取最后的文件名
+    var parseAsset = script.parseAsset.split('/').last;
+    var parseAssetFile = File(sourceFolder + '/' + parseAsset);
+    var file = File(scriptFolder.path + '/' + _fmtScriptName(script.id));
+    await parseAssetFile.copy(file.path);
+  }
+
+  // use assets scripts to save to local
+  Future<void> _initLocalSpiders() async {
+    // unzip assets/initial/spiders.zip to tmp dir
+    String? localFolder = await _extractInitSpiderToTemporaryDirectory();
+    if (localFolder != null) {
+      // read config.json in directory _localSpiders
+      var files = await Directory(localFolder).list().toList();
+      var jonsFile = files.firstWhere((element) => element.path.endsWith("config.json"));
+      if (jonsFile is File) {
+        var json = await jonsFile.readAsString();
+        var initScripts = _json2Spiders(json);
+        await Future.forEach<SpiderScript>(initScripts, (element) async {
+          await _saveInitSpiderScript(element, localFolder);
+        });
+        _localSpiders.add(await getLocalSpiderScript());
+      }
+    }
+  }
+
   // sync save spider script to local
   Future<void> saveSpiderScript(SpiderScript script) async {
     var scriptFolder = await _parseScriptFolder();
@@ -108,10 +174,14 @@ class SpiderResource {
 
   Future<List<SpiderScript>> getNetSpiderScript() async {
     return NetClient().get(appConfig, (data) {
-      var json = jsonDecode(data);
-      List extensions = json['extensions'];
-      return extensions.map((element) => SpiderScript.fromJson(jsonEncode(element))).toList();
+      return _json2Spiders(data);
     });
+  }
+
+  List<SpiderScript> _json2Spiders(data) {
+    var json = jsonDecode(data);
+    List extensions = json['extensions'];
+    return extensions.map((element) => SpiderScript.fromJson(jsonEncode(element))).toList();
   }
 
   String _fmtScriptName(String id) {
