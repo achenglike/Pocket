@@ -4,6 +4,7 @@
 
 import 'dart:async';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:intl/intl.dart';
 import 'package:isar/isar.dart';
@@ -18,15 +19,9 @@ import 'package:remove_emoji/remove_emoji.dart';
 class DatabaseService {
   final Isar _isar;
   late Stream<List<TagBean>> _tagStream;
-  final Completer<void> _segmentCompletion = Completer<void>();
-  late JiebaSegmenter _jiebaSegmenter;
 
   DatabaseService(this._isar) {
     _tagStream = _isar.tagBeans.where().watch(fireImmediately: true);
-    JiebaSegmenter.init().then((value) {
-      _jiebaSegmenter = JiebaSegmenter();
-      _segmentCompletion.complete();
-    });
   }
 
   Stream<List<TagBean>> allTag() {
@@ -88,7 +83,7 @@ class DatabaseService {
       if (segmentValue.length > 200) {
         segmentValue = segmentValue.substring(0, 200);
       }
-      taskBean.contentWords = await _segment(segmentValue);
+      taskBean.contentWords = await _segmentIsolate(segmentValue);
       await _isar.writeTxn(() async {
         await _isar.taskBeans.put(taskBean);
       });
@@ -128,7 +123,7 @@ class DatabaseService {
     } else {
       // should not reach here
       taskBean.contentWords =
-          await _segment("${taskBean.title} ${taskBean.content}");
+          await _segmentIsolate("${taskBean.title} ${taskBean.content}");
       await _isar.writeTxn(() async {
         await _isar.taskBeans.put(taskBean);
         await _isar.tagBeans.putAll(list);
@@ -217,13 +212,23 @@ class DatabaseService {
     return input.replaceAll(pattern, '');
   }
 
-  Future<List<String>> _segment(String text) async {
-    await _segmentCompletion.future;
-    var chinese = _jiebaSegmenter
+  Future<List<String>> _segmentIsolate(String content) async {
+    final resultPort = ReceivePort();
+    await Isolate.spawn(_segment, [resultPort.sendPort, content]);
+    return (await resultPort.first as List<String>);
+  }
+
+  Future<List<String>> _segment(List<dynamic> args) async {
+    await JiebaSegmenter.init();
+    var jiebaSegmenter = JiebaSegmenter();
+    SendPort resultPort = args[0];
+    String text = args[1];
+    var chinese = jiebaSegmenter
         .process(text, SegMode.SEARCH)
         .map((e) => e.word)
         .toList();
-    return Isar.splitWords(_filterChineseCharacters(text))..addAll(chinese);
+    var result = Isar.splitWords(_filterChineseCharacters(text))..addAll(chinese);
+    Isolate.exit(resultPort, result);
   }
 
   static Future<Isar> initDatabase() async {
