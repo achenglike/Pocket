@@ -44,8 +44,8 @@ class PurchaseService {
     if (_buying.isCompleted) {
       _buying = Completer();
     }
-    // 设置30s超时异常
-    Future<bool> future = _buying.future.timeout(const Duration(seconds: 30), onTimeout: () {
+    // 设置30s超时异常,先设置个300s超时，这个地方的逻辑后面再处理
+    Future<bool> future = _buying.future.timeout(const Duration(seconds: 300), onTimeout: () {
       return Future.error('Operation timed out');
     });
 
