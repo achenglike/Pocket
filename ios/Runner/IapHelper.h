@@ -14,6 +14,8 @@ NS_ASSUME_NONNULL_BEGIN
 // 0 是原始购买  1 恢复
 - (void)purchaseSuccessWithReceipt:(NSString *)receipt date:(NSTimeInterval) date productId:(NSString *)pid type:(NSInteger)type;
 
+- (void)purchaseFailWithError:(NSString *)msg;
+
 @end
 
 @interface IapHelper : NSObject

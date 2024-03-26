@@ -74,6 +74,9 @@
     if (myproduct == nil ||  myproduct.count == 0) {
         /// 没有商品信息
         ///  不能交易，需要告知客户端不能购买
+        if (self.delegate) {
+            [self.delegate purchaseFailWithError:@"获取商品信息失败，请稍候重试"];
+        }
         return;
     } else {
         /// 开始内购流程
@@ -90,6 +93,10 @@
 
 - (void)request:(SKRequest *)request didFailWithError:(NSError *)error {
     
+    if (self.delegate) {
+        [self.delegate purchaseFailWithError:error.localizedDescription?:@"获取商品信息失败，请稍后重试"];
+    }
+
 }
 
 
@@ -122,6 +129,13 @@
             case SKPaymentTransactionStateFailed:            //交易失败
             {
                 NSLog(@"交易失败");
+                
+                if (self.delegate) {
+                    [self.delegate purchaseFailWithError:@"交易失败，请稍后重试"];
+                }
+                
+                [[SKPaymentQueue defaultQueue] finishTransaction:transaction];
+
             }
                 break;
             case SKPaymentTransactionStateRestored:          //恢复购买
