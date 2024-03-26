@@ -73,4 +73,14 @@ extension AppDelegate: IapHelperDelegate {
         messageChannel.sendMessage(paramaters)
 
     }
+    
+    func purchaseFailWithError(_ msg: String) {
+        
+        guard let controller = window?.rootViewController as? FlutterViewController else {
+            fatalError("rootViewController is not type FlutterViewController")
+        }
+        
+        let messageChannel = FlutterBasicMessageChannel(name: "com.imooc/purchase_fail", binaryMessenger: controller.binaryMessenger)
+        messageChannel.sendMessage(msg)
+    }
 }
