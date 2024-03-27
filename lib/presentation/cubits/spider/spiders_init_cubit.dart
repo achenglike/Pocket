@@ -20,20 +20,14 @@ class SpidersInitCubit extends Cubit<SpidersInitState> {
           break;
         case SpiderInitStatus.success:
           emit(SpidersInitSuccess());
-          _loadNsfw();
           break;
         case SpiderInitStatus.error:
           logger.e(event.error);
           emit(SpidersInitFail(error: event.error));
-          _loadNsfw();
           break;
       }
     }, onError: (e) {
       emit(SpidersInitFail(error: e));
     });
-  }
-
-  void _loadNsfw() {
-    locator<NsfwService>().init(nsfwModel);
   }
 }
