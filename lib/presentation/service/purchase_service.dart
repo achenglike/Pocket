@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
@@ -26,17 +27,24 @@ class PurchaseService {
     _loadOrder();
     IOSPurchaseHelper.purchaseSuccessChannel.setMessageHandler((dynamic message) async {
       // 处理购买成功的逻辑
-      logger.e(message);
       //  ["receipt":receipt, "date": date, "pid": pid, "type": type]
-      var map = message as Map;
-      _processTransaction(_LocalPurchaseVerification(verificationData: map['receipt'], productId: map['pid'], purchaseTime: map['date']), map['type']);
+      //  string                double      string        int
+      var verification = _LocalPurchaseVerification(verificationData: message['receipt'], productId: message['pid'], purchaseTime: (message['date'] as double).round());
+
+      _processTransaction(verification, message['type'] == 1);
+      return '';
+    });
+    IOSPurchaseHelper.purchaseFailChannel.setMessageHandler((dynamic message) async {
+      // 处理购买失败的逻辑
+      logger.e(message);
+      _buying.completeError("message");
       return '';
     });
   }
 
   // is in service period
   bool inServicing() {
-    return _inServicingPeriod.lastValue == true;
+    return _inServicingPeriod.lastValue == true || !Platform.isIOS;
   }
 
   Completer<bool> _buying = Completer();
@@ -89,7 +97,8 @@ class PurchaseService {
         }
       }
     } else if (!restore){
-      showToast('Invalid Purchase for ${deliver.productId}');
+      // todo 提取国际化
+      _buying.completeError("交易验证失败: ${deliver.productId}");
     }
   }
 
@@ -110,6 +119,7 @@ class PurchaseService {
       Duration difference = currentDateTime.difference(responseDateTime);
       // 检查时间差是否超过1天
       if (difference.inDays.abs() > 1) {
+        // todo 提取国际化
         showToast("Device time error, please check your device time");
         return false;
       }
@@ -117,6 +127,7 @@ class PurchaseService {
     });
 
     if (!legalTime) {
+      // todo 提取国际化
       showToast("Check Device Time Error");
       return false;
     }
