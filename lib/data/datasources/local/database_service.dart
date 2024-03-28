@@ -6,13 +6,14 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:isolate';
 
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:isar/isar.dart';
-import 'package:jieba_flutter/analysis/jieba_segmenter.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:pocket/data/datasources/local/database/beans.dart';
 import 'package:pocket/domain/models/tag_model.dart';
 import 'package:pocket/domain/models/task_model.dart';
+import 'package:pocket/utils/jieba/analysis/jieba_segmenter.dart';
 import 'package:pocket/utils/logger.dart';
 import 'package:remove_emoji/remove_emoji.dart';
 
@@ -207,28 +208,13 @@ class DatabaseService {
         .findAll();
   }
 
-  String _filterChineseCharacters(String input) {
-    final pattern = RegExp(r'[\u4e00-\u9fa5]');
-    return input.replaceAll(pattern, '');
-  }
-
   Future<List<String>> _segmentIsolate(String content) async {
     final resultPort = ReceivePort();
-    await Isolate.spawn(_segment, [resultPort.sendPort, content]);
-    return (await resultPort.first as List<String>);
-  }
-
-  Future<List<String>> _segment(List<dynamic> args) async {
-    await JiebaSegmenter.init();
-    var jiebaSegmenter = JiebaSegmenter();
-    SendPort resultPort = args[0];
-    String text = args[1];
-    var chinese = jiebaSegmenter
-        .process(text, SegMode.SEARCH)
-        .map((e) => e.word)
-        .toList();
-    var result = Isar.splitWords(_filterChineseCharacters(text))..addAll(chinese);
-    Isolate.exit(resultPort, result);
+    String dictValue = await rootBundle.loadString("assets/jieba/dict.txt");
+    String probEmitValue = await rootBundle.loadString("assets/jieba/prob_emit.txt");
+    await Isolate.spawn(_segment, [resultPort.sendPort, content, dictValue, probEmitValue]);
+    var result = await resultPort.first as List<String>;
+    return result;
   }
 
   static Future<Isar> initDatabase() async {
@@ -240,4 +226,25 @@ class DatabaseService {
       directory: dbFolder.path,
     );
   }
+}
+
+Future<void> _segment(List<dynamic> args) async {
+  SendPort resultPort = args[0];
+  String text = args[1];
+  String dictValue = args[2];
+  String probEmitValue = args[3];
+  // 初始化和执行分词操作
+  await JiebaSegmenter.init(dictValue,probEmitValue);
+  var jiebaSegmenter = JiebaSegmenter();
+  var chinese = jiebaSegmenter
+      .process(text, SegMode.SEARCH)
+      .map((e) => e.word)
+      .toList();
+  var result = Isar.splitWords(_filterChineseCharacters(text))..addAll(chinese);
+  Isolate.exit(resultPort, result);
+}
+
+String _filterChineseCharacters(String input) {
+  final pattern = RegExp(r'[\u4e00-\u9fa5]');
+  return input.replaceAll(pattern, '');
 }
