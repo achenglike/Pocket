@@ -19,7 +19,11 @@ class TaskRepositoryImpl extends TaskRepository {
   final TaskService _taskService;
   final DatabaseService _databaseService;
 
-  TaskRepositoryImpl(this._taskService, this._databaseService);
+  TaskRepositoryImpl(this._taskService, this._databaseService) {
+    _taskService.exceptionRemove().listen((taskId) {
+      _databaseService.taskDeleteById(taskId);
+    });
+  }
 
 
   @override

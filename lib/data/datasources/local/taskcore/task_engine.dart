@@ -157,19 +157,6 @@ class TaskEngine {
 
   Directory taskDirectory(String taskId) => _localFolder(taskId);
 
-  Future<List<Task>> readTasks(List<String> list) async {
-    List<Task> tasks = [];
-    for (var id in list) {
-      try {
-        var task = await readTask(id);
-        tasks.add(task);
-      } catch (e) {
-        logger.e(e);
-      }
-    }
-    return tasks;
-  }
-
   Future<Task> readTaskDir(String dir) async {
     var task = await _readTaskConfig(dir);
     if (task == null) {

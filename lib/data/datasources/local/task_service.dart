@@ -5,10 +5,13 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:pocket/data/datasources/local/taskcore/exceptions.dart';
 import 'package:pocket/data/datasources/local/taskcore/task_engine.dart';
 import 'package:pocket/domain/models/task_model.dart';
+import 'package:pocket/utils/logger.dart';
 
 class TaskService {
+  StreamController<String> _exceptionRemoveTask = StreamController.broadcast();
   TaskService() {
     TaskEngine();
   }
@@ -45,8 +48,20 @@ class TaskService {
     TaskEngine().retryTask(task);
   }
 
-  Future<List<Task>> tasksByIds(List<String> list) {
-    return TaskEngine().readTasks(list);
+  Future<List<Task>> tasksByIds(List<String> list) async {
+    List<Task> tasks = [];
+    for (var id in list) {
+      try {
+        var task = await TaskEngine().readTask(id);
+        tasks.add(task);
+      } on LocalTaskNoFoundException catch (e) {
+        logger.e("not found ${e.taskId}, run remove");
+        _exceptionRemoveTask.add(e.taskId);
+      } catch (e) {
+        logger.e(e);
+      }
+    }
+    return tasks;
   }
 
   setUpdateTaskCallback(UpdateTaskCall callback) {
@@ -55,5 +70,9 @@ class TaskService {
 
   StreamController<Task> completeTaskEvent() {
     return TaskEngine().completeTaskEvent;
+  }
+
+  Stream<String> exceptionRemove() {
+    return _exceptionRemoveTask.stream;
   }
 }
