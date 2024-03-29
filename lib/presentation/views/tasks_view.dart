@@ -216,7 +216,7 @@ class TagTasksView extends HookWidget {
 
     useEffect(() {
       tasksCubit
-        ..tag = tag
+        ..setTag(tag)
         ..getTagTasks();
       scrollController.onScrollEndsListener(() {
         tasksCubit.getTagTasks();

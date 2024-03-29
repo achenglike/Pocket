@@ -19,10 +19,13 @@ class TagTasksCubit extends BaseCubit<TasksState, List<TaskView>> {
   TagTasksCubit(this._taskRepository) : super(const TasksLoading(), []);
 
   int _page = 0;
-  Tag? tag;
+  Tag? _tag;
 
   void setTag(Tag tag) {
-    this.tag = tag;
+    _tag = tag;
+    emit(const TasksLoading());
+    data.clear();
+    _page = 0;
   }
 
   Future<void> getTagTasks() async {
@@ -30,7 +33,7 @@ class TagTasksCubit extends BaseCubit<TasksState, List<TaskView>> {
     if (state is TasksSuccess && state.noMoreData) return;
     await run(() async {
       final DataState<List<Task>> response = await _taskRepository
-          .taskByTag(TagTaskListRequest(_page, defaultPageSize, tag: tag));
+          .taskByTag(TagTaskListRequest(_page, defaultPageSize, tag: _tag));
       if (response is DataSuccess) {
         final tasks = await from(response.data ?? []);
         final noMoreData = tasks.length < defaultPageSize;
