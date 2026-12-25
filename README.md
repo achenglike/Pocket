@@ -4,21 +4,21 @@
 
 <p align="center">
 Save your favorite content to Pocket.
-<a href="https://github.com/AGMAIL/Pocket/blob/main/doc/USERMANUAL.md">User Manual</a>
-<a href="https://github.com/AGMAIL/Pocket/blob/main/README_zh.md">中文</a>
-<a href="https://github.com/AGMAIL/Pocket/blob/main/doc/USERMANUAL_zh.md">使用手册</a>
+<a href="doc/USERMANUAL.md">User Manual</a>
+<a href="README_zh.md">中文</a>
+<a href="doc/USERMANUAL_zh.md">使用手册</a>
 </p>
 
 ## Stay Up-to-Date
 
-<p align="center"><img src="https://github.com/AGMAIL/Pocket/blob/main/doc/img/howtostar.gif" alt="how to star the repo" width="100%" /></p>
+<p align="center"><img src="doc/img/howtostar.gif" alt="how to star the repo" width="100%" /></p>
 
 ## Roadmap
 
 * webdev login loading
 
-If you'd like to propose a feature, submit a feature request [here](https://github.com/AGMAIL/Pocket/issues/new?assignees=&labels=&template=feature_request.yaml&title=%5BFR%5D+) <br/>
-If you'd like to report a bug, submit a bug report [here](https://github.com/AGMAIL/Pocket/issues/new?assignees=&labels=&template=bug_report.yaml&title=%5BBug%5D+)
+If you'd like to propose a feature, submit a feature request [here](https://github.com/achenglike/Pocket/issues/new) <br/>
+If you'd like to report a bug, submit a bug report [here](https://github.com/achenglike/Pocket/issues/new)
 
 ## **Releases**
 ### 2023-10-24 **1.0.0**
@@ -38,7 +38,7 @@ Everyone is welcome to collaborate on improving the code structure, functionalit
 
 This application was created during my personal journey of learning Flutter, and I'm eager to exchange and learn together with everyone. The project also has its own challenges, such as the less-than-optimal elegance of pagination and network requests in certain pages, as well as limitations in the design of the underlying data layer when dealing with large amounts of data. These are all aspects that need gradual refinement with better solutions. Undoubtedly, there are many other issues to address, and numerous implementations might not be the most optimal. I look forward to engaging in discussions with everyone to collectively improve and progress together.
 
-read [CONTRIBUTE](https://github.com/AGMAIL/Pocket/blob/main/doc/CONTRIBUTE.md) for more details.
+read [CONTRIBUTE](doc/CONTRIBUTE.md) for more details.
 
 ## Why Building This?
 
@@ -50,4 +50,4 @@ This is the original intention behind developing this project.
 
 ## License
 
-[AGPL-3.0 license](https://github.com/AGMAIL/Pocket/blob/main/LICENSE)
+[AGPL-3.0 license](LICENSE)

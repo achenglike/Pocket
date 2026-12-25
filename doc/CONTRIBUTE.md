@@ -1,18 +1,18 @@
 ## Introduction
-The [Pocket](https://github.com/AGMAIL/Pocket) and [Pocket Sources](https://github.com/AGMAIL/PocketSources) projects together form the foundation of the Pocket project to be implemented.
+The [Pocket](https://github.com/achenglike/Pocket) and [Pocket Sources](https://github.com/achenglike/PocketSources) projects together form the foundation of the Pocket project to be implemented.
 
 * Pocket
-  The [Pocket](https://github.com/AGMAIL/Pocket) application core implements functions such as downloading, storing, displaying, and tagging the content to be aggregated. It is a standalone and runnable application.
+  The [Pocket](https://github.com/achenglike/Pocket) application core implements functions such as downloading, storing, displaying, and tagging the content to be aggregated. It is a standalone and runnable application.
 
 * Pocket sources
-  The data sources used by the [Pocket](https://github.com/AGMAIL/Pocket) application contain parser code for website content. It serves as a repository specifically for parsing content from websites.
+  The data sources used by the [Pocket](https://github.com/achenglike/Pocket) application contain parser code for website content. It serves as a repository specifically for parsing content from websites.
 
 ## Contributing
 
 ### Pocket
-[Pocket](https://github.com/AGMAIL/Pocket) is a project developed using Flutter, and its UI design follows the Material Design 3.0 style.
+[Pocket](https://github.com/achenglike/Pocket) is a project developed using Flutter, and its UI design follows the Material Design 3.0 style.
 
-Here are some open-source libraries used in [Pocket](https://github.com/AGMAIL/Pocket), which provide insight into the project's technology stack.
+Here are some open-source libraries used in [Pocket](https://github.com/achenglike/Pocket), which provide insight into the project's technology stack.
 
   * [retrofit](https://pub.dev/packages/retrofit)
   * [flutter_bloc](https://pub.dev/packages/flutter_bloc)
@@ -30,7 +30,7 @@ Here are some open-source libraries used in [Pocket](https://github.com/AGMAIL/P
 Improvements to the project's UI should adhere to the design principles of Material Design 3.0, while the code should follow Flutter's coding conventions.
 
 ### Pocket sources
-[Pocket Sources](https://github.com/AGMAIL/PocketSources) is a collection of content parsing nodes implemented in JavaScript. The `config.json` file provides information about these nodes:
+[Pocket Sources](https://github.com/achenglike/PocketSources) is a collection of content parsing nodes implemented in JavaScript. The `config.json` file provides information about these nodes:
 
 ```
 {
@@ -53,7 +53,7 @@ Improvements to the project's UI should adhere to the design principles of Mater
 * **name**: Node's name, used for display in the UI.
 * **description**: Node's description, used for display in the UI.
 * **triggerRegex**: Regular expression that triggers the node. When content is being collected, if the URL of the webpage matches this regular expression, the corresponding node will be triggered.
-* **parseAsset**: Node's parsing script, which will be executed in [Pocket](https://github.com/AGMAIL/Pocket) to parse the content of the webpage.
+* **parseAsset**: Node's parsing script, which will be executed in [Pocket](https://github.com/achenglike/Pocket) to parse the content of the webpage.
 * **entryMethod**: Node's entry method, the entry method for the script in parseAsset. The method name should be related to the node and maintain uniqueness. (For example, if the node is http://demo.com , the entry method can be named demo_process).
 * **updateTime**: Node's update time, used for display in the UI.
 * **versionCode**: Node's version number, used for display in the UI and can be used for version updates.
@@ -140,7 +140,7 @@ function mediaNode(url, type) {
 ```
 
 **demo_process:**
-The entry method is called when [Pocket](https://github.com/AGMAIL/Pocket) trigger this node, and it receives the input (the URL extracted from user-pasted content) as an argument.
+The entry method is called when [Pocket](https://github.com/achenglike/Pocket) trigger this node, and it receives the input (the URL extracted from user-pasted content) as an argument.
 
 **sendMessage('browserHtml', url):**
 The app provides web page parsing functionality, and the returned data includes the web page's URL, the redirected URL, the web page's title, the HTML content of the web page, and partially captured XHR (XMLHttpRequest) requests.
@@ -184,14 +184,14 @@ The app provides web page parsing functionality, and the returned data includes 
 }
 ```
 
-The success data is a JSON object containing information such as the web page's title, description, cover image, images, videos, files, and more. This is the data structure that needs to be returned to [Pocket](https://github.com/AGMAIL/Pocket).
+The success data is a JSON object containing information such as the web page's title, description, cover image, images, videos, files, and more. This is the data structure that needs to be returned to [Pocket](https://github.com/achenglike/Pocket).
 * **title**: The title of the content.
 * **description**: The main text content of the content.
 * **richText**: A boolean indicating whether the description content is in rich text format.
 * **cover**: The cover image of the content.
 * **medias**: Nodes representing images, videos, or files contained in the content. If the description is rich text, it should be consistent with the addresses in the description.
 
-> In the case of rich text content, the addresses in medias should match the addresses in the description. This ensures that multimedia content can be properly displayed and constructed for presentation in [Pocket](https://github.com/AGMAIL/Pocket).
+> In the case of rich text content, the addresses in medias should match the addresses in the description. This ensures that multimedia content can be properly displayed and constructed for presentation in [Pocket](https://github.com/achenglike/Pocket).
 > The addresses in medias should be absolute URLs.
 
 **Media Node Structure:**
@@ -216,8 +216,8 @@ The success data is a JSON object containing information such as the web page's 
 * **ext**: This is also optional and serves as an extension field. Currently, when the contentMainType is video, it might encounter situations like HLS (e.g., Pornhub) or separating audio and video (e.g., YouTube). Hence, the ext field provides additional details when contentMainType is video. When contentMainType is video, it checks the videoType within the ext field.
 > videoType currently includes: 
   - single:default.The URL is a complete video address.
-  - hls:In this case, the URL should be an M3U8 address. Refer to [pornhublink.js](https://github.com/AGMAIL/PocketSources/blob/main/pornhublink.js).
-  - videoAudio:Audio and video are separated. The URL is the video address, and there's an additional audioUrl in the ext field for the audio address. Refer to [youtube.js](https://github.com/AGMAIL/PocketSources/blob/main/youtube.js).
+  - hls:In this case, the URL should be an M3U8 address. Refer to [pornhublink.js](https://github.com/achenglike/PocketSources/blob/main/pornhublink.js).
+  - videoAudio:Audio and video are separated. The URL is the video address, and there's an additional audioUrl in the ext field for the audio address. Refer to [youtube.js](https://github.com/achenglike/PocketSources/blob/main/youtube.js).
 
 **Advanced Usage**
 The parsing script can directly call APIs:
@@ -240,4 +240,4 @@ This way, you can place the parsing service on a server to address complex parsi
 ## Warning
 * The purpose of app development is for learning and communication purposes only. It should not be used for commercial purposes. Otherwise, the consequences will be at your own risk.
 * The provided node parsing might have potential copyright issues. Pull requests will also be reviewed, and if any copyright problems are identified, they will be rejected.
-* We don't mind if everyone builds their own parsing service. [Pocket](https://github.com/AGMAIL/Pocket) provides the configuration for set your self `config.json` .
+* We don't mind if everyone builds their own parsing service. [Pocket](https://github.com/achenglike/Pocket) provides the configuration for set your self `config.json` .

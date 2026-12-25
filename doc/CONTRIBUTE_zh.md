@@ -1,16 +1,16 @@
 ## 介绍
-[Pocket](https://github.com/AGMAIL/Pocket) 和 [Pocket Sources](https://github.com/AGMAIL/PocketSources) 两个项目构成了要实现的Pocket工程。
+[Pocket](https://github.com/achenglike/Pocket) 和 [Pocket Sources](https://github.com/achenglike/PocketSources) 两个项目构成了要实现的Pocket工程。
 
 * Pocket
-[Pocket](https://github.com/AGMAIL/Pocket) 应用主体，实现对了对要整合的内容的下载、存储、展示、打标签等功能。是一个独立可运行的应用。
+[Pocket](https://github.com/achenglike/Pocket) 应用主体，实现对了对要整合的内容的下载、存储、展示、打标签等功能。是一个独立可运行的应用。
 
 * Pocket sources
-[Pocket](https://github.com/AGMAIL/Pocket) 应用用到的数据源，里面提供针对网站的内容的解析器代码。知识一个仓库。
+[Pocket](https://github.com/achenglike/Pocket) 应用用到的数据源，里面提供针对网站的内容的解析器代码。知识一个仓库。
 
 ## Contributing
 
 ### Pocket
-[Pocket](https://github.com/AGMAIL/Pocket) 是基于flutter开发的项目，UI设计上使用了Material Design 3.0的设计风格。
+[Pocket](https://github.com/achenglike/Pocket) 是基于flutter开发的项目，UI设计上使用了Material Design 3.0的设计风格。
 以下是Pocket使用到的一些开源库，从中你可以了解到Pocket的技术栈。
 
   * [retrofit](https://pub.dev/packages/retrofit)
@@ -52,7 +52,7 @@ Pocket sources是一个js实现的内容解析节点的集合。config.json 中�
 * **name**: 节点的名称，用于在UI上展示。
 * **description**: 节点的描述，用于在UI上展示。
 * **triggerRegex**: 触发节点的正则表达式，当收藏内容时，如果网页的url匹配了这个正则表达式，那么就会触发这个节点。
-* **parseAsset**: 节点的解析脚本，这个脚本会在[Pocket](https://github.com/AGMAIL/Pocket)中执行，用于解析网页的内容。
+* **parseAsset**: 节点的解析脚本，这个脚本会在[Pocket](https://github.com/achenglike/Pocket)中执行，用于解析网页的内容。
 * **entryMethod**: 节点的入口方法，`parseAsset`中的脚本的入口方法。方法名要和节点有关系，保持唯一性。(比如节点是http://demo.com ，那么入口方法就可以命名为demo_process)。
 * **updateTime**: 节点的更新时间，用于在UI上展示。
 * **versionCode**: 节点的版本号，用于在UI上展示，可用于版本更新。
@@ -139,7 +139,7 @@ function mediaNode(url, type) {
 ```
 
 **demo_process:**
-   入口方法名[Pocket](https://github.com/AGMAIL/Pocket)在触发此节点时调用，传入的input(用户粘贴内容中提取到的url)
+   入口方法名[Pocket](https://github.com/achenglike/Pocket)在触发此节点时调用，传入的input(用户粘贴内容中提取到的url)
 
 **sendMessage('browserHtml', url):**
    App提供的解析网页的功能，返回的数据包含了网页的url，重定向的url，网页的标题，网页的html内容，部分抓取到的xhr请求
@@ -181,14 +181,14 @@ function mediaNode(url, type) {
   medias: medias,
 }
 ```
-返回的数据是一个json对象，包含了网页的标题，描述，封面，图片，视频，文件等信息，这就是要返回给[Pocket](https://github.com/AGMAIL/Pocket)的数据结构。
+返回的数据是一个json对象，包含了网页的标题，描述，封面，图片，视频，文件等信息，这就是要返回给[Pocket](https://github.com/achenglike/Pocket)的数据结构。
 * **title**: 内容的标题。
 * **description**: 内容的正文。
 * **richText**: description 内容是否是富文本。
 * **cover**: 内容的封面。
 * **medias**: 内容中包含的图片、视频、文件节点。如果description是富文本，要与description中的地址一致。
 
-> medias 中的地址在富文本的情况下，要和description中的图片地址一致，这样才能在[Pocket](https://github.com/AGMAIL/Pocket)中存在多媒体内容，再构建展示。
+> medias 中的地址在富文本的情况下，要和description中的图片地址一致，这样才能在[Pocket](https://github.com/achenglike/Pocket)中存在多媒体内容，再构建展示。
 > medias 中的地址需要是绝对地址。
 
 **媒体节点结构体:**
@@ -214,8 +214,8 @@ function mediaNode(url, type) {
 
 > videoType 目前有:
   - single：默认值此，url就是一个完整的视频地址。
-  - hls：这个时候url应该是一个M3U8地址， 参考[pornhublink.js](https://github.com/AGMAIL/PocketSources/blob/main/pornhublink.js)。
-  - videoAudio：音视频分离，url为视频地址，ext中新增audioUrl为音频地址， 参考[youtube.js](https://github.com/AGMAIL/PocketSources/blob/main/youtube.js)。
+  - hls：这个时候url应该是一个M3U8地址， 参考[pornhublink.js](https://github.com/achenglike/PocketSources/blob/main/pornhublink.js)。
+  - videoAudio：音视频分离，url为视频地址，ext中新增audioUrl为音频地址， 参考[youtube.js](https://github.com/achenglike/PocketSources/blob/main/youtube.js)。
 
 **高级用法：**
 
@@ -239,4 +239,4 @@ try {
 ## Warning
 * 应用开发的目的是为了学习和交流，不要用于商业用途，否则后果自负。
 * 提供的节点解析有可能会存在一些版权问题，提交的pr也会进行审核，如果发现有版权问题，会拒绝。
-* 不介意大家自行构建解析服务。[Pocket](https://github.com/AGMAIL/Pocket)提供了解析服务的接口配置。
+* 不介意大家自行构建解析服务。[Pocket](https://github.com/achenglike/Pocket)提供了解析服务的接口配置。
