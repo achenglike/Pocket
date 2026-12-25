@@ -1,4 +1,4 @@
-// Copyright (c) 2023, Cage. https://github.com/AGMAIL
+// Copyright (c) 2023, Cage. https://github.com/achenglike
 // for details. All rights reserved. Use of this source code is governed by a
 // AGPL-3.0 license that can be found in the LICENSE file.
 
@@ -118,7 +118,7 @@ class AboutView extends HookWidget {
                       child: IconButton(
                           iconSize: 40,
                           onPressed: () =>
-                              openUrl("https://github.com/AGMAIL/Pocket"),
+                              openUrl("https://github.com/achenglike/Pocket"),
                           icon: const Icon(Ionicons.logo_github)),
                     ),
                   ],
@@ -130,7 +130,7 @@ class AboutView extends HookWidget {
               right: 0,
               child: Center(
                 child: Text(
-                  "https://github.com/AGMAIL",
+                  "https://github.com/achenglike",
                   style: Theme.of(context).textTheme.labelMedium,
                 ),
               )),
